@@ -127,3 +127,42 @@ body.playing .topbar .clock { display: none; }
 .vc-speed b { color: #38e8ff; }
 .vc-online b { color: #7dff6a; margin-left: 3px; }
 @media (max-width: 640px) { .vc-hud { top: 56px; transform: scale(.75); transform-origin: top right; } }
+
+/* ---------- Telefon / dokunmatik düzen ----------
+   sol alt: joystick · sağ alt: radar, üstünde ▲▼ · alt orta: 💬 · sohbet açılınca üstte (klavye altta kalır) */
+@media (pointer: coarse) {
+  #hud button, .joy, .map-panel, .topbar { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+  .joy { left: calc(16px + env(safe-area-inset-left)); bottom: calc(20px + env(safe-area-inset-bottom)); width: 136px; height: 136px; }
+  .joy div { left: 41px; top: 41px; width: 54px; height: 54px; }
+  .map-panel { right: calc(6px + env(safe-area-inset-right)); bottom: calc(6px + env(safe-area-inset-bottom)); transform: scale(.6); transform-origin: bottom right; }
+  .fly { right: calc(18px + env(safe-area-inset-right)); bottom: calc(146px + env(safe-area-inset-bottom)); }
+  .fly button { width: 62px; height: 62px; font-size: 22px; background: rgba(15, 28, 61, .7); }
+  .fly button[hidden] { display: none; }
+  .prompt { top: auto; bottom: calc(176px + env(safe-area-inset-bottom)); font-size: 14px; padding: 10px 16px; }
+  .chat { z-index: 30; }
+  .chat[data-open="false"] { left: 50%; transform: translateX(-50%); bottom: calc(26px + env(safe-area-inset-bottom)); width: 56px; height: 56px; border-radius: 50%; }
+  .chat[data-open="false"] .chat-toggle { position: relative; width: 56px; height: 56px; padding: 0; font-size: 0; justify-content: center; align-items: center; }
+  .chat[data-open="false"] .chat-toggle::before { content: '💬'; font-size: 24px; }
+  .chat-toggle[data-unread]::after { content: ''; position: absolute; top: 8px; right: 8px; width: 11px; height: 11px; border-radius: 50%; background: #ff2e88; box-shadow: 0 0 6px #ff2e88; }
+  .chat[data-open="true"] { top: calc(54px + env(safe-area-inset-top)); bottom: auto; left: 8px; right: 8px; width: auto; transform: none; }
+  .chat[data-open="true"] .chat-toggle::after { content: '✕'; position: static; width: auto; height: auto; background: none; box-shadow: none; }
+  .chat-toggle small { display: none; }
+  .chat-log { max-height: 28vh; }
+  .chat-form input { font-size: 16px; } /* iOS'ta odaklanınca yakınlaşmasın */
+  .topbar { padding-top: env(safe-area-inset-top); }
+}
+/* Telefon yatay: araç düğmeleri üstte yan yana, göstergeler küçük */
+@media (pointer: coarse) and (max-height: 500px) {
+  .modes { flex-direction: row; left: 50%; transform: translateX(-50%); top: 50px; bottom: auto; }
+  .modes button { min-width: 0; padding: 4px 8px; }
+  .modes button span { display: none; }
+  .vc-hud { top: 50px; transform: scale(.62); transform-origin: top right; }
+  .joy { width: 120px; height: 120px; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .joy div { left: 33px; top: 33px; }
+  .map-panel { transform: scale(.5); }
+  .fly { bottom: calc(118px + env(safe-area-inset-bottom)); flex-direction: row; }
+  .prompt { bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .chat[data-open="false"] { left: auto; right: calc(130px + env(safe-area-inset-right)); transform: none; bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .chat[data-open="true"] { left: 50%; right: auto; width: min(460px, 70vw); transform: translateX(-50%); top: 50px; }
+  .chat-log { max-height: 22vh; }
+}

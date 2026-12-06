@@ -9,7 +9,8 @@ const data = await fetch('campus-data.json').then((r) => r.json());
 
 // ---------- Renderer, sahne, kamera ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const TOUCH = matchMedia('(pointer: coarse)').matches;
+renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2)); // telefonda daha akıcı, daha az pil
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('viewport').appendChild(renderer.domElement);
@@ -29,7 +30,10 @@ const world = await buildWorld(scene, data, renderer);
 
 function resize() {
   const w = $('viewport').clientWidth, h = $('viewport').clientHeight;
-  renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.setSize(w, h); camera.aspect = w / h;
+  // Dikey ekranda yatay görüş daralmasın: yatay açıyı ~60°'de tut (dikey açı en fazla 95°)
+  camera.fov = camera.aspect < 1 ? Math.min(95, THREE.MathUtils.radToDeg(2 * Math.atan(Math.tan(THREE.MathUtils.degToRad(30)) / camera.aspect))) : 60;
+  camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
 
@@ -103,6 +107,12 @@ function freeSpot(x, z, r = 0.8) {
   }
   return [x, z];
 }
+// Dokunmatikte yürürken ▲ zıplatır; halıda ▲▼ yükselir/alçalır
+function updateFlyButtons(v) {
+  $('fly').hidden = !(v === 2 || (TOUCH && v === 0));
+  $('fly-down').hidden = v !== 2;
+  $('fly-up').setAttribute('aria-label', v === 2 ? 'Yüksel' : 'Zıpla');
+}
 function setMode(v) {
   if (!playing || v === player.v) return;
   // Otobüse yer: gövde ve önündeki 6 m boş olmalı (hareket edebilsin)
@@ -127,7 +137,7 @@ function setMode(v) {
   setRide(meEnt, v);
   cam.dist = CAM_DIST[v];
   for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', String(+b.dataset.v === (v === 4 ? 0 : v)));
-  $('fly').hidden = v !== 2;
+  updateFlyButtons(v);
   $('vc-icon').textContent = MODE_ICON[v];
   lastState = '';
 }
@@ -433,8 +443,9 @@ function updateLabels(now) {
 }
 
 // ---------- Sohbet ----------
-function openChat(open) { $('chat').dataset.open = open; }
+function openChat(open) { $('chat').dataset.open = open; if (open) delete $('chat-toggle').dataset.unread; }
 function chatLine(cls, who, text) {
+  if (cls !== 'sys' && $('chat').dataset.open !== 'true') $('chat-toggle').dataset.unread = '1'; // kapalıyken okunmamış işareti
   const li = document.createElement('li'); li.className = cls;
   if (who) { const b = document.createElement('b'); b.textContent = who; li.appendChild(b); }
   li.appendChild(document.createTextNode(text));
@@ -489,7 +500,10 @@ $('prompt').addEventListener('click', () => { promptAct?.(); canvas.focus(); });
 for (const b of document.querySelectorAll('#modes button')) b.addEventListener('click', () => { setMode(+b.dataset.v); canvas.focus(); });
 for (const [id, k] of [['fly-up', 'up'], ['fly-down', 'down']]) {
   const el = $(id);
-  el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); fly[k] = true; });
+  el.addEventListener('pointerdown', (e) => {
+    el.setPointerCapture(e.pointerId); fly[k] = true;
+    if (k === 'up' && player.v === 0 && player.jy === 0) player.vy = 5.2; // yürürken zıpla
+  });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { fly[k] = false; });
 }
 
@@ -618,6 +632,7 @@ $('welcome-form').addEventListener('submit', (e) => {
   playing = true; cam.auto = false; cam.dist = 9; cam.pitch = 0.3; cam.yaw = 0;
   meTag.nm.textContent = name; meTag.tag.hidden = false;
   $('hud').hidden = false; document.body.classList.add('playing');
+  if (TOUCH) { openChat(false); updateFlyButtons(player.v); } // telefonda sohbet kapalı başlar; zıplama düğmesi görünür
   if (SOLO) { $('online').dataset.state = 'offline'; $('online-count').textContent = 'Tek kişilik'; sysMsg('Tek kişilik moddasın: kampüsü özgürce gez. Çok oyunculu için sunuculu sürüm gerekir.'); }
   else net.connect(name, look);
   canvas.focus();
