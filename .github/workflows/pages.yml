@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '0 3 * * *' # her gün yemek listesini tazele
 permissions:
   contents: read
   pages: write
@@ -21,6 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run yemek || echo 'Yemek listesi alınamadı, eski dosya kullanılacak'
       - run: npm run build
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

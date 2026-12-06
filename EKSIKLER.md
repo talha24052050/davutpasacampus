@@ -64,3 +64,9 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Ortabahçe bölgesi olarak kışla iç avlusu çokgeni (OSM 625567217) kullanılıyor; bayrak ve tabela iki süs ağacının ortasında (-185, -50), yeri tahmini.
 - Fakülte seçimi doğrulanmıyor: herkes istediği fakülteyi seçebilir. Hakimiyet yalnızca o an bağlı oyunculara göre, kaydedilmez.
 - Tek kişilik modda bölgeyi yalnızca kendin alabilirsin (rakip yok).
+## Yemekhane panosu ve yemek takviyesi
+- Liste SKS'nin sitesinin kendi kullandığı `https://sks.yildiz.edu.tr/api/food-menu` adresinden geliyor (resmî/belgeli bir API değil; değişirse pano "Menü alınamadı" der). Oyun sunucusu `/yemek.json` ile saatte bir tazeler; GitHub Pages her gün 03:00 UTC'de yeniden derlenip `public/yemek.json`'ı günceller.
+- SKS menüyü birkaç gün önceden yayımlıyor; bugünün menüsü yoksa son yayımlanan gün "son menü: …" diye gösteriliyor.
+- Yemek saatleri gerçek saat değil, kampüs saati (bir gün 24 dk): öğle 11:30–14:30, akşam 17:00–19:15 → gerçekte birkaç dakikalık pencereler.
+- Pano yeri (Yemekhane'nin Ortabahçe'ye bakan kuzeydoğu cephesi önü) tahmini; gerçek kapı yeri doğrulanmadı.
+- Takviye: 90 sn %40 hızlı yürüme ve kendi etiketinde 🍲. Diğer oyuncular senin 🍲 simgeni görmüyor (sunucuya iletilmiyor).
