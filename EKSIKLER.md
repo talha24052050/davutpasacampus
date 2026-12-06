@@ -1,0 +1,39 @@
+# Eksikler ve sonra bakılacaklar
+
+Yapılan bir işte eksik kalan, tahmine dayanan ya da doğrulanmayan her şey buraya yazılır. Biri bitince satırı silinir.
+
+## Binalar (drone modellerinden işlenenler)
+Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel referans).
+İşlenecek modeller: ~~1-2-3 E.Elektronik/Fen-Edb/Kimya~~, ~~4 Kütüphane~~, ~~5 İnşaat~~, ~~6 Kapalı Spor Salonu~~, 7 Kapalı Yüzme Havuzu, 8 İİBF, 9 Yemekhane, 10 Kız Yurdu, 11 Eğitim, 12 Yabancı Diller YO, 13 İdari Bina.
+
+- Dış ayrıntı sistemi eklendi (cephe tipi, uç cephe rengi, korkuluk, kat silmesi, sütun, saçak, ışıklık). Bununla ilgili kalanlar:
+  - Kütüphane: sütunların hangi cephede olduğu (giriş yönü) tahmin; ekranda yalnızca uzaktan görüldü.
+  - Elektrik-Elektronik, Fen-Edebiyat ve İnşaat ayrıntıları ekranda tek tek kontrol edilmedi; yalnızca spor salonu ve kütüphane görüldü.
+  - Spor salonu bordo uç cephesindeki bant pencereler koyu cam yerine gri görünüyor; renk ayarı gerekebilir. Saçağın hangi cephede olduğu tahmin.
+  - Henüz yapılamayanlar: eğik/kavisli cepheler, balkonlar, merdivenler, giriş kapıları, cephe kaplama dokusu.
+- **Tahmin olanlar (kampüsü bilen biri kontrol etmeli):**
+  - Elektrik-Elektronik blokları 4 kat (14 m) — yan açıdan net görülemedi.
+  - Fen-Edebiyat A, D, E blokları haritadaki konumla eşleştirildi; çatı renkleri (kırmızı / koyu kahve) yer değiştirmiş olabilir.
+  - Kütüphanenin ek binası (OSM 1133802116) konumdan eşleştirildi.
+  - İnşaat Fakültesi: hangi kare bloğun A/B/C, hangisinin D/E/F olduğu modelden ayırt edilemedi; hepsine aynı görünüm verildi. Kırmızı merdiven kuleleri haritadaki 10x10 m'lik küçük binalarla eşleştirildi.
+  - Kapalı Spor Salonu: OSM'de adı yok; havuz ve tenis kortlarının yanındaki 38x49 m'lik bina (OSM 1052801544, etiketi 'commercial') olarak eşleştirildi ve adı verildi. Yanlışsa doğru bina söylenmeli.
+  - Kimya-Metalurji çatıları tonoz olarak duruyor; drone görüntüsünde alçak eğimli açık gri metal görünüyor.
+- Kampüste bir de "Merkez Kütüphanesi" (OSM 1389339349) var; hangi modelde olduğu belli değil, henüz işlenmedi.
+- Yapı İşleri'ne gönderilen vaziyet planı / kat bilgisi e-postasının cevabı bekleniyor.
+
+## Gezi menüsü
+- Aynı adlı binalardan yalnızca biri listeleniyor (ör. birden fazla "D Blok", "A Blok", "B Blok"). Adların yanına fakülte adı eklenmeli.
+
+## Ring (41AT)
+- Sağ (kapı) tarafı ekranda hiç görülmedi.
+- Görünür sekmede ileri sürüş test edilmedi (geri vites çalıştı).
+- Yolcuların koltukta oturuşu ekranda görülmedi (iki oyuncu gerekiyor).
+- Tekerlek üstündeki koltuklar gerçek otobüsteki gibi yükseltilmiş değil.
+- İETT / İBB logoları yazıyla çizilmiş benzerler, özgün logo dosyaları değil. Proje herkese açılırsa "İETT ve İBB ile bağlantısı yoktur" notu eklenmeli.
+
+## Radar ve gösterge
+- Radarın kamerayla doğru döndüğü ve tıklayınca doğru yere ışınladığı ekranda denenmedi (yalnızca hesap kontrol edildi).
+- Vice City tarzı için kullanıcının göndermek istediği referans görsel ulaşmadı; mevcut tasarım onaylandı ("böyle kalsın").
+
+## Uçan halı / scooter
+- Scooter ekranda denenmedi.

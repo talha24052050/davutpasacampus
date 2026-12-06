@@ -1,0 +1,468 @@
+{
+  "_aciklama": "Kaynağı belli elle düzeltmeler. Anahtar: OSM id. Alanlar: h (duvar yüksekliği, m), rs ('h' kırma çatı, 'v' tonoz), rh (çatı yüksekliği, m), wc (duvar rengi), rc (çatı rengi), ph (çatı katı yüksekliği, m), pf (çatı katının ayak izine oranı), n (ad). 'kaynak' ve 'not' yalnızca belgeleme içindir.",
+  "buildings": {
+    "7608704": {
+      "h": 9.6,
+      "rs": "v",
+      "rh": 2.2,
+      "rc": "#cfd4d8",
+      "wc": "#eceae4",
+      "kaynak": "https://www.splusarchitecture.com/academic/school-of-chemical-and-metallurgical-engineering-phase-2/ ; https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Üç kat; ağaç gruplarının etrafında şekillenen avlular; tonozlu metal çatı; yükseklik tarihi kışlanın çatı hizasının altında tutulmuş (kışla toplam 12 m). Drone görüntüsünde çatılar açık gri metal, cepheler beyaz."
+    },
+    "277000181": {
+      "h": 13.5,
+      "wc": "#f3f3f0",
+      "rc": "#e4e4e0",
+      "kaynak": "https://sketchfab.com/3d-models/7afbd0c810774a6c8e1799a8ba7e0b29 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Şehit Prof. Dr. İlhan Varank Kütüphanesi: beyaz küp, yaklaşık 3-4 kat, girişte boydan boya sütunlar, düz çatıda ışıklık şeritleri.",
+      "fs": 1,
+      "par": 1,
+      "col": {
+        "side": 1,
+        "s": 4.5,
+        "r": 0.45,
+        "off": 3,
+        "m": 3
+      },
+      "sk": {
+        "n": 6,
+        "w": 2.2,
+        "dir": "v",
+        "fr": 0.7,
+        "c": "#2c3a4a"
+      },
+      "sb": [
+        {
+          "y": 13.5,
+          "h": 0.6,
+          "c": "#ffffff"
+        }
+      ]
+    },
+    "521663484": {
+      "h": 14,
+      "rc": "#e6e6e2",
+      "wc": "#e9e9e6",
+      "not": "Elektrik-Elektronik Blok B: düz beyaz çatı.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "fs": 1,
+      "par": 1,
+      "sk": {
+        "n": 3,
+        "w": 1.6,
+        "dir": "u",
+        "fr": 0.8,
+        "c": "#3a4b5c"
+      }
+    },
+    "521663485": {
+      "h": 14,
+      "rc": "#a9b8c6",
+      "wc": "#e9e9e6",
+      "not": "Elektrik-Elektronik Blok A: yaklaşık 4 kat, düz mavi-gri metal çatı, beyaz cephe.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "fs": 1,
+      "par": 1,
+      "sk": {
+        "n": 3,
+        "w": 1.6,
+        "dir": "u",
+        "fr": 0.8,
+        "c": "#3a4b5c"
+      }
+    },
+    "521663486": {
+      "h": 14,
+      "rc": "#e6e6e2",
+      "wc": "#e9e9e6",
+      "not": "Elektrik-Elektronik Blok D: düz beyaz çatı.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "fs": 1,
+      "par": 1,
+      "sk": {
+        "n": 3,
+        "w": 1.6,
+        "dir": "u",
+        "fr": 0.8,
+        "c": "#3a4b5c"
+      }
+    },
+    "521663491": {
+      "h": 15,
+      "rs": "v",
+      "rh": 2,
+      "rc": "#7d9fbf",
+      "wc": "#9db8cc",
+      "not": "Elektrik-Elektronik: blokları bağlayan kavisli, camlı omurga.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "fs": 2,
+      "bay": 1.6
+    },
+    "521907219": {
+      "h": 13.2,
+      "rs": "h",
+      "rh": 1.6,
+      "rc": "#c9442c",
+      "wc": "#bdb3a3",
+      "ph": 3,
+      "pf": 0.4,
+      "not": "Fen-Edebiyat B Blok: yol kenarında, 4 kat, alçak kırmızı kırma çatı, ortada beyaz çatı katı.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "sb": [
+        {
+          "y": 3.3,
+          "h": 0.35
+        },
+        {
+          "y": 6.6,
+          "h": 0.35
+        },
+        {
+          "y": 9.9,
+          "h": 0.35
+        }
+      ]
+    },
+    "521908121": {
+      "h": 9.9,
+      "rs": "h",
+      "rh": 1.5,
+      "rc": "#5f4b42",
+      "wc": "#c4baa9",
+      "not": "Fen-Edebiyat E Blok: 3 kat, koyu kahve kırma çatı.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "sb": [
+        {
+          "y": 3.3,
+          "h": 0.35
+        },
+        {
+          "y": 6.6,
+          "h": 0.35
+        }
+      ]
+    },
+    "521908127": {
+      "h": 9.9,
+      "rs": "h",
+      "rh": 1.5,
+      "rc": "#c9442c",
+      "wc": "#cfc6b6",
+      "ph": 3,
+      "pf": 0.35,
+      "not": "Fen-Edebiyat A Blok (Dekanlık): kırmızı kırma çatı, ortada beyaz çatı katı.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "sb": [
+        {
+          "y": 3.3,
+          "h": 0.35
+        },
+        {
+          "y": 6.6,
+          "h": 0.35
+        }
+      ]
+    },
+    "521914690": {
+      "h": 9.9,
+      "rs": "h",
+      "rh": 1.5,
+      "rc": "#cc4a2e",
+      "wc": "#c9bfae",
+      "not": "Fen-Edebiyat D Blok: 3 kat, uzun kırmızı kırma çatı.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "sb": [
+        {
+          "y": 3.3,
+          "h": 0.35
+        },
+        {
+          "y": 6.6,
+          "h": 0.35
+        }
+      ]
+    },
+    "525244829": {
+      "wc": "#e6dcc4",
+      "rc": "#a8452f",
+      "kaynak": "OSM 525244829 (roof:shape=hipped)"
+    },
+    "624676665": {
+      "wc": "#dccaa0",
+      "rc": "#a8452f",
+      "kaynak": "https://en.wikipedia.org/wiki/Davutpa%C5%9Fa_Barracks ; OSM 624676665 (height=12, roof:shape=hipped)",
+      "not": "1826, II. Mahmud dönemi; taş yapı, avluyu çevreleyen halka plan."
+    },
+    "662484539": {
+      "h": 11.5,
+      "rs": "v",
+      "rh": 1.8,
+      "wc": "#55585d",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi F Blok - Çevre: 3 kat, koyu gri cephe, beyaz alçak tonoz çatı.",
+      "fs": 1,
+      "fh": 3.8,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        },
+        {
+          "y": 7.6,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        }
+      ]
+    },
+    "662484569": {
+      "h": 13.5,
+      "wc": "#8e3b30",
+      "rc": "#7a2e26",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi: blok uçlarındaki kırmızı merdiven kulesi.",
+      "fs": 4,
+      "par": 0.6
+    },
+    "662486378": {
+      "h": 11.5,
+      "rs": "v",
+      "rh": 1.8,
+      "wc": "#55585d",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi E Blok - İnşaat: 3 kat, koyu gri cephe, beyaz alçak tonoz çatı.",
+      "fs": 1,
+      "fh": 3.8,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        },
+        {
+          "y": 7.6,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        }
+      ]
+    },
+    "662487710": {
+      "h": 13.5,
+      "wc": "#8e3b30",
+      "rc": "#7a2e26",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi: blok uçlarındaki kırmızı merdiven kulesi.",
+      "fs": 4,
+      "par": 0.6
+    },
+    "662487711": {
+      "wc": "#d9dcdf",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi: bloklar arası açık renk bağlantı."
+    },
+    "662488989": {
+      "h": 11.5,
+      "rs": "v",
+      "rh": 1.8,
+      "wc": "#55585d",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi D Blok - Harita: 3 kat, koyu gri cephe, beyaz alçak tonoz çatı.",
+      "fs": 1,
+      "fh": 3.8,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        },
+        {
+          "y": 7.6,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        }
+      ]
+    },
+    "662488990": {
+      "h": 13.5,
+      "wc": "#8e3b30",
+      "rc": "#7a2e26",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi: blok uçlarındaki kırmızı merdiven kulesi.",
+      "fs": 4,
+      "par": 0.6
+    },
+    "662488991": {
+      "wc": "#d9dcdf",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi: bloklar arası açık renk bağlantı."
+    },
+    "662489834": {
+      "h": 13.5,
+      "wc": "#8e3b30",
+      "rc": "#7a2e26",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi: blok uçlarındaki kırmızı merdiven kulesi.",
+      "fs": 4,
+      "par": 0.6
+    },
+    "662489835": {
+      "h": 10,
+      "wc": "#f1f1ee",
+      "rc": "#e8e8e5",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi laboratuvar binası: uzun, beyaz, düz çatı.",
+      "fs": 1,
+      "par": 0.9
+    },
+    "662489838": {
+      "h": 13.5,
+      "wc": "#8e3b30",
+      "rc": "#7a2e26",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi: blok uçlarındaki kırmızı merdiven kulesi.",
+      "fs": 4,
+      "par": 0.6
+    },
+    "662619048": {
+      "h": 11.5,
+      "rs": "v",
+      "rh": 1.8,
+      "wc": "#55585d",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi B Blok: 3 kat, koyu gri cephe, beyaz alçak tonoz çatı.",
+      "fs": 1,
+      "fh": 3.8,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        },
+        {
+          "y": 7.6,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        }
+      ]
+    },
+    "662619050": {
+      "h": 11.5,
+      "rs": "v",
+      "rh": 1.8,
+      "wc": "#55585d",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi C Blok: 3 kat, koyu gri cephe, beyaz alçak tonoz çatı.",
+      "fs": 1,
+      "fh": 3.8,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        },
+        {
+          "y": 7.6,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        }
+      ]
+    },
+    "662619052": {
+      "h": 11.5,
+      "rs": "v",
+      "rh": 1.8,
+      "wc": "#55585d",
+      "rc": "#e3e4e2",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İnşaat Fakültesi A Blok: 3 kat, koyu gri cephe, beyaz alçak tonoz çatı.",
+      "fs": 1,
+      "fh": 3.8,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        },
+        {
+          "y": 7.6,
+          "h": 0.35,
+          "c": "#cfd1d3"
+        }
+      ]
+    },
+    "663503212": {
+      "h": 11,
+      "rs": "v",
+      "rh": 2.5,
+      "wc": "#f2f2ef",
+      "rc": "#eceeed",
+      "kaynak": "https://sketchfab.com/3d-models/9a46816c55e34e94a24bd6d427e88f40 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Hidrolik Laboratuvarı: yol kenarındaki beyaz hangar, tonoz çatı, çatı ortasında mavi-gri ışıklık şeridi.",
+      "fs": 3,
+      "sk": {
+        "n": 1,
+        "w": 2.4,
+        "dir": "u",
+        "fr": 0.85,
+        "c": "#7f95a8",
+        "h": 0.6
+      }
+    },
+    "1052801544": {
+      "n": "Kapalı Spor Salonu",
+      "h": 9,
+      "rs": "h",
+      "rh": 1.4,
+      "wc": "#e8e6e1",
+      "rc": "#d9dde0",
+      "kaynak": "https://sketchfab.com/3d-models/bacd253e37d743d3b11dd1d6ce129df5 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Kapalı Spor Salonu: dikdörtgen salon, beyaz cephe ve üst sırada pencere bandı, uçlarda bordo cephe ve koyu cam, çok alçak eğimli açık gri çatı. Bina konumdan eşleştirildi (OSM'de adı yok).",
+      "fs": 3,
+      "ec": "#7a2833",
+      "es": 1,
+      "fh": 4.5,
+      "bay": 3.2,
+      "can": {
+        "side": -1,
+        "d": 3,
+        "y": 3.8,
+        "w": 0.35,
+        "c": "#7a2833"
+      }
+    },
+    "1052805338": {
+      "h": 14,
+      "rc": "#a9b8c6",
+      "wc": "#e9e9e6",
+      "not": "Elektrik-Elektronik Blok C: düz mavi-gri çatı.",
+      "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "fs": 1,
+      "par": 1,
+      "sk": {
+        "n": 3,
+        "w": 1.6,
+        "dir": "u",
+        "fr": 0.8,
+        "c": "#3a4b5c"
+      }
+    },
+    "1133802116": {
+      "h": 4.5,
+      "wc": "#efeee9",
+      "rc": "#d8d8d3",
+      "kaynak": "https://sketchfab.com/3d-models/7afbd0c810774a6c8e1799a8ba7e0b29 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Kütüphanenin yanındaki tek katlı ek bina, düz açık renk çatı.",
+      "fs": 2,
+      "par": 0.8
+    }
+  },
+  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri"
+}

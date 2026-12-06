@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#0f1c3d">
+  <title>YTÜ Davutpaşa Kampüsü — yıldız.</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <span class="brand"><span class="brand-mark">★</span> yıldız<span class="gold">.</span> <small>Davutpaşa</small></span>
+  <span id="clock" class="clock" title="Kampüs saati · bir gün 24 dakika sürer, herkes aynı saati görür">--:--</span>
+  <span class="spacer"></span>
+  <button id="places-btn" class="tbtn" title="Gezi menüsü · G">🧭 <span>Gezi</span></button>
+  <button id="map-btn" class="tbtn" aria-pressed="true" title="Harita · M">🗺️ <span>Harita</span></button>
+  <span id="online" class="online" data-state="offline"><i></i><span id="online-count">Çevrimdışı</span></span>
+</header>
+
+<main id="viewport" class="viewport" tabindex="0" aria-label="Üç boyutlu YTÜ Davutpaşa kampüsü; sürükle, yakınlaş, WASD ile yürü"></main>
+<div id="labels" class="labels" aria-hidden="true"></div>
+<div id="loading" class="loading">Kampüs yükleniyor…</div>
+
+<div id="hud" hidden>
+  <section id="chat" class="chat" data-open="true" aria-label="Sohbet">
+    <button id="chat-toggle" class="chat-toggle" type="button">Sohbet <small>Enter</small></button>
+    <ol id="chat-log" class="chat-log" aria-live="polite"></ol>
+    <form id="chat-form" class="chat-form">
+      <input id="chat-input" type="text" maxlength="160" autocomplete="off" enterkeyhint="send" placeholder="Herkese yaz…" aria-label="Mesaj">
+      <button type="submit">Gönder</button>
+    </form>
+  </section>
+  <section id="map-panel" class="map-panel" aria-label="Kampüs radarı">
+    <canvas id="minimap" title="Radar · tıkla: oraya ışınlan · tekerlek: yakınlaş/uzaklaş"></canvas>
+  </section>
+  <div class="vc-hud" aria-label="Gösterge">
+    <div id="vc-icon" class="vc-icon" aria-hidden="true">🚶</div>
+    <div class="vc-col">
+      <div id="vc-clock" class="vc-clock">--:--</div>
+      <div class="vc-meter" title="Hız"><i id="vc-bar"></i></div>
+      <div class="vc-row"><span class="vc-speed"><b id="vc-speed">0</b> km/sa</span><span class="vc-online" title="Çevrimiçi kişi">👥<b id="vc-online">001</b></span></div>
+    </div>
+  </div>
+  <nav id="modes" class="modes" aria-label="Ulaşım">
+    <button type="button" data-v="0" aria-pressed="true" title="Yürü · 1">🚶<span>Yürü</span><kbd>1</kbd></button>
+    <button type="button" data-v="1" aria-pressed="false" title="Scooter · 2">🛴<span>Scooter</span><kbd>2</kbd></button>
+    <button type="button" data-v="2" aria-pressed="false" title="Uçan halı · 3 · Boşluk yüksel, C alçal">🧞<span>Uçan halı</span><kbd>3</kbd></button>
+    <button type="button" data-v="3" aria-pressed="false" title="Ring otobüsünü kendin sür · 4">🚌<span>Ring sür</span><kbd>4</kbd></button>
+  </nav>
+  <button id="prompt" class="prompt" type="button" hidden></button>
+  <div id="fly" class="fly" hidden><button id="fly-up" type="button" aria-label="Yüksel">▲</button><button id="fly-down" type="button" aria-label="Alçal">▼</button><small>Boşluk / C</small></div>
+  <p class="help"><kbd>WASD</kbd> hareket · <kbd>Shift</kbd> hızlan · <kbd>Boşluk</kbd> zıpla/yüksel · <kbd>1–4</kbd> araç · <kbd>E</kbd> ringe bin/in · sürükle: bak</p>
+  <div id="joy" class="joy" aria-hidden="true"><div id="joy-knob"></div></div>
+</div>
+
+<section id="places" class="places" hidden aria-label="Gezi menüsü">
+  <header><h2>🧭 Nereye gidelim?</h2><button id="places-close" type="button" aria-label="Kapat">✕</button></header>
+  <ul id="places-list"></ul>
+</section>
+
+<section id="welcome" class="welcome">
+  <form id="welcome-form" class="card">
+    <h1><span class="gold">★</span> YTÜ Davutpaşa Kampüsü</h1>
+    <p class="lead">Kampüsü 3B gez, diğer ziyaretçilerle aynı anda dolaş ve sohbet et.</p>
+    <label for="name">Takma adın</label>
+    <div class="row">
+      <input id="name" maxlength="20" autocomplete="off" spellcheck="false">
+      <button id="name-dice" type="button" class="ghost" title="Rastgele ad">🎲</button>
+    </div>
+    <p id="name-error" class="error" role="alert"></p>
+    <div class="look-head"><span>Karakterin</span><button id="look-dice" type="button" class="ghost">🎲 Karıştır</button></div>
+    <div id="look-options"></div>
+    <button type="submit" class="primary">Kampüse gir →</button>
+    <details>
+      <summary>Gizlilik ve bilgi</summary>
+      <p>Hesap yok. Takma adın ve karakterin yalnızca bu tarayıcıda saklanır. Sunucu, bağlıyken adını, karakterini, konumunu ve mesajlarını o an bağlı kişilere iletir; hiçbir şey kaydedilmez.</p>
+      <p>Bu, Yıldız Teknik Üniversitesi'nin resmî uygulaması olmayan bağımsız bir projedir. Binalar harita verisinden üretilmiş stilize modellerdir.</p>
+      <p class="credit">Harita verisi © OpenStreetMap katkıcıları · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">lisans</a></p>
+      <p class="credit">Arazi: Tilezen/Mapzen Terrain Tiles, SRTM (USGS) · Kimya-Metalurji Fakültesi'nin avlu ve tonoz çatı bilgisi: <a href="https://www.splusarchitecture.com/academic/school-of-chemical-and-metallurgical-engineering-phase-2/" target="_blank" rel="noopener noreferrer">S+ Architecture</a> · Davutpaşa Kışlası: <a href="https://en.wikipedia.org/wiki/Davutpa%C5%9Fa_Barracks" target="_blank" rel="noopener noreferrer">Vikipedi</a></p>
+    </details>
+  </form>
+</section>
+<script type="module" src="bundle.js"></script>
+</body>
+</html>

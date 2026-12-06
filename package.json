@@ -1,0 +1,21 @@
+{
+  "name": "ytu-kampus",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "YTÜ Davutpaşa Kampüsü — tarayıcıda çok oyunculu 3B kampüs (bağımsız proje)",
+  "scripts": {
+    "data": "node scripts/build-data.mjs",
+    "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=public/bundle.js",
+    "dev": "esbuild src/main.js --bundle --format=esm --sourcemap --outfile=public/bundle.js && node server.js",
+    "start": "node server.js"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.180.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  }
+}
