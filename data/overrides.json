@@ -250,6 +250,52 @@
       "kaynak": "https://sketchfab.com/3d-models/8-ytu-davutpasa-iibf-54e573c9039f4f1e95ede53e6680e8da (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
       "not": "İİBF arka kanat: 4 kat, beyaz, parmak şeklinde kademeli bloklar."
     },
+    "524378571": {
+      "h": 9.8,
+      "rs": "h",
+      "rh": 2.6,
+      "wc": "#d81f2a",
+      "rc": "#c55c42",
+      "fs": 0,
+      "fh": 3.2,
+      "bay": 3.6,
+      "sb": [
+        {
+          "y": 9.7,
+          "h": 0.35,
+          "c": "#ecebe7"
+        }
+      ],
+      "can": {
+        "side": -1,
+        "d": 2.4,
+        "y": 3.3,
+        "w": 0.24,
+        "c": "#e2e2de"
+      },
+      "kaynak": "https://sketchfab.com/3d-models/10-ytu-davutpasa-kz-yurdu-158ee0456dd24928a83688e9e1927d96 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Çağdaş Yaşam Sennur-Selçuk Öztap Kız Öğrenci Yurdu: 3 kat, parlak kırmızı cephe, kiremit rengi kırma çatı, yol tarafında gri-beyaz giriş saçağı."
+    },
+    "524380650": {
+      "h": 7.2,
+      "rs": "h",
+      "rh": 1.1,
+      "wc": "#de242b",
+      "rc": "#f1f0eb",
+      "fs": 0,
+      "fh": 3.5,
+      "bay": 3.8,
+      "sk": {
+        "n": 1,
+        "w": 2.4,
+        "dir": "u",
+        "fr": 0.65,
+        "c": "#26323f",
+        "h": 0.5
+      },
+      "kaynak": "https://sketchfab.com/3d-models/10-ytu-davutpasa-kz-yurdu-158ee0456dd24928a83688e9e1927d96 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İstanbul Kız Liseliler Kadın Öğrenci Yurdu: 2 kat, parlak kırmızı cephe, çok alçak eğimli beyaz çatı, çatıda koyu renk güneş kolektörü dizisi."
+    },
     "524504140": {
       "h": 14,
       "wc": "#c13a2f",
@@ -630,6 +676,43 @@
         "w": 0.35,
         "c": "#7a2833"
       }
+    },
+    "1052805325": {
+      "h": 3.6,
+      "wc": "#ededeb",
+      "rc": "#f3f3f0",
+      "fs": 2,
+      "bay": 2.8,
+      "par": 0.25,
+      "parc": "#dcdcd8",
+      "kaynak": "https://sketchfab.com/3d-models/10-ytu-davutpasa-kz-yurdu-158ee0456dd24928a83688e9e1927d96 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Kız yurtları arasındaki uzun tek/iki katlı bloğun ön sundurma/balkon bandı."
+    },
+    "1052805326": {
+      "h": 6.8,
+      "rs": "h",
+      "rh": 0.8,
+      "wc": "#d8262e",
+      "rc": "#f4f4f1",
+      "ec": "#c8cdd2",
+      "es": 4,
+      "fs": 0,
+      "fh": 3.3,
+      "bay": 3.4,
+      "sb": [
+        {
+          "y": 3.4,
+          "h": 0.35,
+          "c": "#f2f2ef"
+        },
+        {
+          "y": 6.7,
+          "h": 0.3,
+          "c": "#f2f2ef"
+        }
+      ],
+      "kaynak": "https://sketchfab.com/3d-models/10-ytu-davutpasa-kz-yurdu-158ee0456dd24928a83688e9e1927d96 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Kız yurtları arasındaki dar uzun 2 katlı blok: kırmızı-beyaz cephe, gri yan kalkan duvarlar, alçak eğimli beyaz çatı."
     },
     "1052805338": {
       "h": 14,

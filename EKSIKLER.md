@@ -4,7 +4,7 @@ Yapılan bir işte eksik kalan, tahmine dayanan ya da doğrulanmayan her şey bu
 
 ## Binalar (drone modellerinden işlenenler)
 Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel referans).
-İşlenecek modeller: ~~1-2-3 E.Elektronik/Fen-Edb/Kimya~~, ~~4 Kütüphane~~, ~~5 İnşaat~~, ~~6 Kapalı Spor Salonu~~, ~~7 Kapalı Yüzme Havuzu~~, ~~8 İİBF~~, ~~9 Yemekhane~~, 10 Kız Yurdu, 11 Eğitim, 12 Yabancı Diller YO, 13 İdari Bina.
+İşlenecek modeller: ~~1-2-3 E.Elektronik/Fen-Edb/Kimya~~, ~~4 Kütüphane~~, ~~5 İnşaat~~, ~~6 Kapalı Spor Salonu~~, ~~7 Kapalı Yüzme Havuzu~~, ~~8 İİBF~~, ~~9 Yemekhane~~, ~~10 Kız Yurdu~~, 11 Eğitim, 12 Yabancı Diller YO, 13 İdari Bina.
 
 - Dış ayrıntı sistemi eklendi (cephe tipi, uç cephe rengi, korkuluk, kat silmesi, sütun, saçak, ışıklık). Bununla ilgili kalanlar:
   - Kütüphane: sütunların hangi cephede olduğu (giriş yönü) tahmin; ekranda yalnızca uzaktan görüldü.
@@ -21,6 +21,7 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
   - Kapalı Yüzme Havuzu: teknik bölüm (çatısı makineli alçak kısım) otopark tarafındaki kısa uca konuldu; derinliği (%22, ~11 m) ve yüksekliği (7 m) tahmin. Çatı makinelerinin yerleri rastgele.
   - İİBF: cephedeki bej köşe panelleri ve camlı merdiven yarıkları çizilmedi (cephe düz turuncu, bej yalnızca silmelerde). Avlunun içindeki alçak bej çatılı bölüm OSM'de yok, çizilmedi. Arka kanat 4 kat (14,4 m) tahmin.
   - Yemekhane: girişteki içeri çekilmiş orta bölüm ve camlı giriş saçağı çizilmedi (cephe düz). Yanındaki uzun yapının önündeki kemerli açıklıklar çizilmedi.
+  - Kız Yurdu (10. model): soldaki 3 katlı yurt (OSM 524378571, duvar 9,8 m + çatı 2,6 m), sağdaki 2 katlı yurt (OSM 524380650, duvar 7,2 m + çatı 1,1 m) ve ortadaki uzun ek yapı (OSM 1052805326 + 1052805325) yükseklikleri tahmin edildi. Ortadaki bloğun açık merdivenleri ve kırmızı-beyaz dikey cephe panelleri kat silmesi ve düz bitişik kutu olarak sadeleştirildi; sağdaki yurdun çatısındaki güneş kolektörü `sk` ile, yol cephesindeki büyük camlı köşe girişi ise standart pencerelerle temsil edildi.
   - Büyük Ev: drone modeli yok; görünüm uydu görüntüsünden (kiremit kırma çatı, teras eki) ve kışlaya benzetilerek yapıldı. Duvar rengi, pencere biçimi ve yüksekliği (5,5 m + çatı) tahmin. Gerçek bir fotoğraf olursa düzeltilmeli.
   - Kimya-Metalurji çatıları tonoz olarak duruyor; drone görüntüsünde alçak eğimli açık gri metal görünüyor.
 - Kampüste bir de "Merkez Kütüphanesi" (OSM 1389339349) var; hangi modelde olduğu belli değil, henüz işlenmedi.
