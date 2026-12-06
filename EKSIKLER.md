@@ -70,3 +70,8 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Yemek saatleri gerçek saat değil, kampüs saati (bir gün 24 dk): öğle 11:30–14:30, akşam 17:00–19:15 → gerçekte birkaç dakikalık pencereler.
 - Pano yeri (Yemekhane'nin Ortabahçe'ye bakan kuzeydoğu cephesi önü) tahmini; gerçek kapı yeri doğrulanmadı.
 - Takviye: 90 sn %40 hızlı yürüme ve kendi etiketinde 🍲. Diğer oyuncular senin 🍲 simgeni görmüyor (sunucuya iletilmiyor).
+## Kampüs kedileri ve köpekleri
+- 7 kedi (Tekir, Pamuk, Zeytin, Paşa, Duman, Mırmır, Karamel) ve 2 köpek (Karabaş, Çomar); isimler, renkler ve yuva yerleri (Ortabahçe, Büyük Ev, Hokka, Kayıntı çevresi) uydurma/tahmini.
+- Dolaşma ortak saate bağlı, herkes aynı yerde görür. Ama "takip" yalnızca seveninin ekranında: diğer oyuncular hayvanı yuvasında dolaşırken görür (sunucuya iletilmiyor).
+- Hayvanlar binalara girmez ama ağaç, bank gibi küçük engellerin içinden geçebilir; takipte çok hızlı koşarsan (scooter/halı) geride kalır, sonra yuvasına döner.
+- Görünmez tarayıcı Büyük Ev çevresinde saniyede 1 kare çizdiği için takip, oyun adımları elle ilerletilerek doğrulandı; gerçek tarayıcıda/telefonda denenmedi.
