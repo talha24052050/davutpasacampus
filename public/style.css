@@ -188,3 +188,6 @@ body.playing .topbar .clock { display: none; }
   .decor-colors button { width: 32px; height: 32px; }
 }
 @media (pointer: coarse) and (max-height: 500px) { .decor { bottom: 4px; } .decor-hint { display: none; } .decor-kinds { padding-top: 6px; } }
+
+/* Yemekhane: yemek yiyenin etiketinde tepsi */
+.name-tag[data-tepsi="1"] b::after { content: ' 🍲'; }

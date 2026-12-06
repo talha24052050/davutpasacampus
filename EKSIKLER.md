@@ -58,3 +58,10 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Kötüye kullanıma karşı yalnızca hız sınırı (0,2 sn) ve ağaç başına 400 süs sınırı var; süsleri silen bir yönetici aracı yok (gerekirse `kayit/susler.json` silinip sunucu yeniden başlatılır).
 - GitHub Pages (tek kişilik) sürümünde süsler yalnızca o tarayıcıda saklanır; arkadaşlar birbirinin süsünü görmez.
 - Gerçek telefonda dokunarak süs takma denenmedi (yalnızca masaüstü görünmez tarayıcıda denendi).
+
+## Yemekhane panosu ve yemek takviyesi
+- Liste SKS'nin sitesinin kendi kullandığı `https://sks.yildiz.edu.tr/api/food-menu` adresinden geliyor (resmî/belgeli bir API değil; değişirse pano "Menü alınamadı" der). Oyun sunucusu `/yemek.json` ile saatte bir tazeler; GitHub Pages her gün 03:00 UTC'de yeniden derlenip `public/yemek.json`'ı günceller.
+- SKS menüyü birkaç gün önceden yayımlıyor; bugünün menüsü yoksa son yayımlanan gün "son menü: …" diye gösteriliyor.
+- Yemek saatleri gerçek saat değil, kampüs saati (bir gün 24 dk): öğle 11:30–14:30, akşam 17:00–19:15 → gerçekte birkaç dakikalık pencereler.
+- Pano yeri (Yemekhane'nin Ortabahçe'ye bakan kuzeydoğu cephesi önü) tahmini; gerçek kapı yeri doğrulanmadı.
+- Takviye: 90 sn %40 hızlı yürüme ve kendi etiketinde 🍲. Diğer oyuncular senin 🍲 simgeni görmüyor (sunucuya iletilmiyor).

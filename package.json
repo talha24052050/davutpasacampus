@@ -8,7 +8,8 @@
     "data": "node scripts/build-data.mjs",
     "build": "esbuild src/main.js --bundle --minify --format=esm --outfile=public/bundle.js",
     "dev": "esbuild src/main.js --bundle --format=esm --sourcemap --outfile=public/bundle.js && node server.js",
-    "start": "node server.js"
+    "start": "node server.js",
+    "yemek": "node scripts/yemek.mjs"
   },
   "license": "MIT",
   "dependencies": {

@@ -7,6 +7,7 @@ import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { yemekCek } from './scripts/yemek-cek.mjs';
 import { SUS_TUR, SUS_MAX, susTemizle } from './src/susler-ortak.js';
 
 const PORT = Number(process.env.PORT) || 8080;
@@ -23,11 +24,23 @@ const SECURITY = {
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()',
 };
 
+let yemekOnbellek = null, yemekZaman = 0, yemekIs = null;
+async function yemekGetir() {
+  if (yemekOnbellek && Date.now() - yemekZaman < 3600000) return yemekOnbellek;
+  yemekIs ??= yemekCek().then((d) => { yemekOnbellek = JSON.stringify(d); yemekZaman = Date.now(); }).catch((e) => { console.warn('Yemek listesi alınamadı:', e.message); yemekZaman = Date.now() - 3000000; }).finally(() => { yemekIs = null; });
+  await yemekIs;
+  return yemekOnbellek;
+}
+
 const server = http.createServer(async (req, res) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405, SECURITY); return res.end(); }
   let p;
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch { res.writeHead(400, SECURITY); return res.end(); }
   if (p === '/') p = '/index.html';
+  if (p === '/yemek.json') { // SKS yemek listesi: saatte bir tazelenir, olmazsa public/yemek.json
+    const d = await yemekGetir();
+    if (d) { res.writeHead(200, { ...SECURITY, 'Content-Type': MIME['.json'], 'Cache-Control': 'no-cache' }); return res.end(req.method === 'HEAD' ? undefined : d); }
+  }
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403, SECURITY); return res.end(); }
   try {

@@ -3,6 +3,7 @@ import { buildWorld } from './world.js';
 import { makeAvatar, randomLook, validLook, LOOK_OPTIONS } from './avatar.js';
 import { Net } from './net.js';
 import { createDecor } from './decor.js';
+import { createYemekhane } from './yemekhane.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -44,6 +45,7 @@ let clockOffset = 0;
 const sharedNow = () => Date.now() + clockOffset;
 const fixedHour = parseFloat(new URLSearchParams(location.search).get('saat')); // ör. ?saat=14 (test için saati sabitler)
 const hourNow = () => (fixedHour >= 0 && fixedHour < 24 ? fixedHour : (((sharedNow() + DAY_MS * 0.3) % DAY_MS) / DAY_MS) * 24); // 00:00 UTC ≈ 07:12
+const yemek = createYemekhane({ scene, world, hourNow }); // yemekhane panosu + hız takviyesi
 
 const SKY = { day: new THREE.Color(0x9ccbf0), dusk: new THREE.Color(0xf2a36e), night: new THREE.Color(0x0c1630) };
 const tmpC = new THREE.Color();
@@ -256,7 +258,7 @@ function updatePlayer(dt) {
     let dx = 0, dz = 0;
     if (mag > 0.05) { const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), n = Math.hypot(fw, rt); dx = (-sy * fw + cy * rt) / n; dz = (-cy * fw - sy * rt) / n; }
     if (v === 0) {
-      speed = mag * (run ? 11 : 4.5);
+      speed = mag * (run ? 11 : 4.5) * yemek.hiz();
       if (mag > 0.05) {
         const rise = world.heightAt(player.x + dx, player.z + dz) - world.heightAt(player.x, player.z); // yokuş yukarı yavaşla
         const k = (speed * dt) / (1 + Math.max(0, rise) * 1.4);
@@ -437,6 +439,7 @@ function place(el, x, y, z) {
   return true;
 }
 function updateLabels(now) {
+  yemek.update(); meTag.tag.dataset.tepsi = yemek.aktif() ? '1' : '';
   const near = bLabels.map((l) => ({ l, d: Math.hypot(l.x - player.x, l.z - player.z) })).sort((a, b) => a.d - b.d);
   near.forEach(({ l, d }, i) => { if (i < 8 && d < 180 + cam.dist) place(l.el, l.x, l.y, l.z); else l.el.hidden = true; });
   for (const o of others.values()) {
@@ -515,6 +518,13 @@ function updatePrompt() {
         const i = decor.nearTree(player.x, player.z);
         if (i >= 0) { text = `🎄 E: ${world.bigTrees[i].ad} · süsle`; act = () => openDecor(i); }
       }
+    }
+    // Yemekhane kapısı: yemek saatinde yemek al, 90 sn hızlı yürü
+    if (!text && player.v === 0 && yemek.yakin(player.x, player.z)) {
+      const og = yemek.acikOgun();
+      if (yemek.aktif()) text = `🍲 Karnın tok · ${yemek.kalan()} sn daha hızlısın`;
+      else if (og) { text = `🍲 E: ${og.ad.toLowerCase()} yemeğini al`; act = () => { yemek.al(); sysMsg('🍲 Afiyet olsun! 90 saniye boyunca daha hızlı yürüyorsun.'); }; }
+      else text = '🍽 Yemekhane kapalı · öğle 11:30, akşam 17:00 (kampüs saati)';
     }
   }
   promptAct = act;
