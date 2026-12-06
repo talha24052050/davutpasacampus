@@ -42,3 +42,8 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 
 ## Uçan halı / scooter
 - Scooter ekranda denenmedi.
+
+## Telefon
+- Yeni dokunmatik düzen yalnızca bilgisayarda telefon taklidiyle (390×844 dikey, 844×390 yatay) denendi; gerçek bir telefonda, özellikle iPhone Safari'de denenmedi.
+- Joystick ve ▲ düğmesine aynı anda basma (koşarken zıplama) gerçek dokunmayla denenmedi.
+- Telefonda kamera iki parmakla yakınlaştırılıyor; tek parmakla bakış ile joystick'in çakışıp çakışmadığı gerçek cihazda kontrol edilmeli.
