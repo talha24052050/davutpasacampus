@@ -793,6 +793,61 @@
       "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
       "not": "Yabancı Diller Yüksekokulu ana omurga: krem-sıcak bej cephe, çatıda boyuna beyaz üst örtü, ön cephedeki yarım silindir koyu gri merdiven/asansör kuleleri."
     },
+    "665161029": {
+      "n": "Kongre ve Kültür Merkezi",
+      "h": 11.2,
+      "wc": "#eb8d6e",
+      "rc": "#e4e7e6",
+      "fs": 0,
+      "fh": 3.5,
+      "bay": 3.2,
+      "par": 0.9,
+      "parc": "#d2d7da",
+      "sb": [
+        {
+          "y": 10.6,
+          "h": 1.1,
+          "c": "#d2d7da"
+        }
+      ],
+      "pir": [
+        {
+          "s": 30,
+          "h": 4.2,
+          "u": 0,
+          "v": 0.04,
+          "c": "#4f644d"
+        },
+        {
+          "s": 9.5,
+          "h": 2.6,
+          "u": 0.72,
+          "v": -0.62,
+          "c": "#7695a8"
+        },
+        {
+          "s": 10.5,
+          "h": 2.4,
+          "u": -0.74,
+          "v": 0.62,
+          "c": "#7695a8"
+        }
+      ],
+      "can": {
+        "side": 1,
+        "d": 3.5,
+        "y": 4.2,
+        "w": 0.14,
+        "u": 0.25,
+        "c": "#dce0e2"
+      },
+      "mk": {
+        "n": 10,
+        "fr": 0.75
+      },
+      "kaynak": "https://sketchfab.com/3d-models/13-ytu-davutpasa-idari-bina-e2939b0f375d46408cd88513006eaba3 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Kongre ve Kültür Merkezi (Sketchfab modelinde 'İdari Bina'): 3 kat, somon/mercan cephe, geniş gri çatı silmesi, ortada yeşil çatılı büyük oditoryum yükseltisi, kuzeybatı ve güneydoğu kanatlarda cam ışıklıklar."
+    },
     "900518084": {
       "h": 13.8,
       "wc": "#5a6066",
@@ -871,6 +926,25 @@
       },
       "kaynak": "https://sketchfab.com/3d-models/7-ytu-davutpasa-kapali-yuzme-havuzu-8730bbb99bf34a208775eac3840c3570",
       "not": "Ana salon alçak tonoz metal çatılı; otopark tarafındaki kısa uçta daha alçak, çatısı klima makineleriyle dolu teknik bölüm (kes ile ayrıldı, derinlik tahmini %22)."
+    },
+    "909265479": {
+      "h": 5.8,
+      "rs": "h",
+      "rh": 2.2,
+      "wc": "#ded5c0",
+      "rc": "#899aa8",
+      "fs": 0,
+      "fh": 2.9,
+      "bay": 3.4,
+      "sb": [
+        {
+          "y": 5.6,
+          "h": 0.35,
+          "c": "#c2b8a3"
+        }
+      ],
+      "kaynak": "https://sketchfab.com/3d-models/13-ytu-davutpasa-idari-bina-e2939b0f375d46408cd88513006eaba3 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Misafirhane (Kongre Merkezi arkasındaki U/E planlı yapı): 2 kat, taş-krem cephe, mavi-gri metal kırma çatı."
     },
     "1052801544": {
       "n": "Kapalı Spor Salonu",
@@ -959,7 +1033,7 @@
       "par": 0.8
     }
   },
-  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant",
+  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz, 5 dikey şerit); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; pir: cam piramit (ya da piramit dizisi); mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant",
   "susAgaclari": [
     {
       "ad": "Ortabahçe Ağacı (kuzey)",

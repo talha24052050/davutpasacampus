@@ -254,12 +254,14 @@ function buildingDetails(b, r, wall, out) {
     const [x, z] = at(u * r.L / 2, side * (r.W / 2 + d / 2));
     box(r.L * w, 0.35, d, x, b.b + y, z, r.a, cc);
   }
-  if (b.pir) { // çatı ortasında cam piramit: {s kenar, h yükseklik, u/v kayma oranı, c}
-    const { s = 8, h = 3, u = 0, v = 0, c: cc = '#86a9c0' } = b.pir;
-    const [x, z] = at((u * r.L) / 2, (v * r.W) / 2);
-    const g = new THREE.ConeGeometry(s / Math.SQRT2, h, 4, 1).rotateY(Math.PI / 4 - r.a).translate(x, top + h / 2 + 0.3, z);
-    g.deleteAttribute('uv'); out.push(tint(g, C(cc)));
-    box(s + 0.6, 0.5, s + 0.6, x, top + 0.2, z, r.a, '#d8dbdd');
+  if (b.pir) { // çatı ortasında cam piramit (ya da piramit dizisi): {s kenar, h yükseklik, u/v kayma oranı, c}
+    for (const p of Array.isArray(b.pir) ? b.pir : [b.pir]) {
+      const { s = 8, h = 3, u = 0, v = 0, c: cc = '#86a9c0' } = p;
+      const [x, z] = at((u * r.L) / 2, (v * r.W) / 2);
+      const g = new THREE.ConeGeometry(s / Math.SQRT2, h, 4, 1).rotateY(Math.PI / 4 - r.a).translate(x, top + h / 2 + 0.3, z);
+      g.deleteAttribute('uv'); out.push(tint(g, C(cc)));
+      box(s + 0.6, 0.5, s + 0.6, x, top + 0.2, z, r.a, '#d8dbdd');
+    }
   }
   if (b.mk) { // çatıda klima / havalandırma makineleri
     const { n = 8, c: cc = '#b9bec2', fr = 0.8 } = b.mk;
