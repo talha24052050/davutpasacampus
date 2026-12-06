@@ -8,6 +8,10 @@ import { createKediler } from './kediler.js';
 import { createRing } from './ring-durak.js';
 import { createRuzgar } from './ruzgar.js';
 import { createKutuphane } from './kutuphane.js';
+import { createEmote } from './emote.js';
+import { createTop } from './top.js';
+import { createYildiz } from './yildiz.js';
+import { createSahne } from './sahne.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -92,7 +96,7 @@ const TAG_Y = [2.4, 2.65, 1.9, 4.2, 4.2];
 function setRide(ent, v) {
   if (ent.v === v) return;
   if (ent.veh) ent.a.group.remove(ent.veh.group);
-  ent.veh = VEH[v] ? VEH[v]() : null;
+  ent.veh = VEH[v] ? VEH[v](Boolean(ent.altin)) : null; // altin: 10 Yıldız Parçası ödülü
   if (ent.veh) ent.a.group.add(ent.veh.group);
   // Şoför kendi koltuğunda; yolcu, kimliğinden türeyen sabit bir koltukta oturur
   const id = ent === meEnt ? myId : ent.id;
@@ -390,7 +394,7 @@ function addOther(p) {
   const nm = document.createElement('b'); renderNameBadge(nm, p.name, fak); tag.appendChild(nm);
   const bubble = document.createElement('span'); bubble.className = 'bubble'; bubble.hidden = true; tag.appendChild(bubble);
   labelLayer.appendChild(tag);
-  const o = { id: p.id, a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
+  const o = { id: p.id, a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, altin: p.altin === true, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
   others.set(p.id, o);
   setRide(o, VEH_OK(p.v));
   if (p.puan) ring.setPuan(o, p.puan);
@@ -427,7 +431,7 @@ const net = new Net({
       myId = m.id; if (typeof m.now === 'number') clockOffset = m.now - Date.now();
       $('online').dataset.state = 'online';
       m.players.forEach(addOther); updateCount();
-      kutuphane.welcome(m);
+      kutuphane.welcome(m); emote.welcome(m.players); top.welcome(m);
       if (Array.isArray(m.orn)) decor?.setAll(m.orn);
       if (m.zone) world.setZone(m.zone);
       if ('wind' in m) ruzgar.setStorm(m.wind);
@@ -446,6 +450,10 @@ const net = new Net({
     else if (m.t === 'kaptan') ring.onKaptan(m);
     else if (m.t === 'wind') ruzgar.setStorm(m.storm);
     else if (m.t === 'koltuk') kutuphane.onKoltuk(m);
+    else if (m.t === 'emote') emote.onEmote(m);
+    else if (m.t === 'top') top.onTop(m);
+    else if (m.t === 'gol') top.onGol(m);
+    else if (m.t === 'altin') { const o = others.get(m.id); if (o) { altinYap(o); sysMsg(`✨ ${o.name} 10 Yıldız Parçası'nı buldu; halısı artık altın!`); } }
     else if (m.t === 'pomo') kutuphane.onPomo(m);
     else if (m.t === 'unorn') decor?.remove(m.id);
     else if (m.t === 'zone') world.setZone(m);
@@ -533,6 +541,14 @@ const ruzgar = createRuzgar({ scene, camera, sharedNow, solo: SOLO, sysMsg, touc
 if (new URLSearchParams(location.search).has('test')) window.__ruzgar = ruzgar; // görünmez tarayıcı testleri için
 // ---------- Kütüphane: yer kapma ve Pomodoro ----------
 const kutuphane = createKutuphane({ scene, world, player, avatar: me, meTag, others, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg });
+// ---------- Emote'lar, sahalarda top, Yıldız Parçaları, Ortabahçe sahnesi ----------
+const emote = createEmote({ player, avatar: me, meTag, others, myId: () => myId, playing: () => playing, solo: SOLO, send: (m) => net.send(m), engel: () => kutuphane.oturuyor() || Boolean(decor?.isOpen()) });
+const top = createTop({ scene, world, data, player, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg });
+function altinYap(ent) { ent.altin = true; const v = ent.v; ent.v = -1; setRide(ent, v); }
+const yildiz = createYildiz({ scene, world, player, sysMsg, altinAc: () => { altinYap(meEnt); if (!SOLO && myId) net.send({ t: 'altin' }); } });
+meEnt.altin = yildiz.altin(); net.ekstra = () => ({ altin: yildiz.altin() });
+const sahne = createSahne({ scene, world, camera, sharedNow, playing: () => playing, sysMsg });
+if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { top, yildiz, emote, sahne, world, me, meEnt, cam });
 $('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
@@ -579,6 +595,8 @@ function updatePrompt() {
       else if (og) { text = `🍲 E: ${og.ad.toLowerCase()} yemeğini al`; act = () => { yemek.al(); sysMsg('🍲 Afiyet olsun! 90 saniye boyunca daha hızlı yürüyorsun.'); }; }
       else text = '🍽 Yemekhane kapalı · öğle 11:30, akşam 17:00 (kampüs saati)';
     }
+    // Sahadaki top: E ile şut / potaya at
+    if (!text && player.v === 0) { const t = top.istem(); if (t) { text = t.text; act = t.act; } }
     // Kampüs kedisi/köpeği: E ile sev, 1 dk peşinden gelsin
     if (!text && player.v === 0) {
       const h = kediler.yakin(player.x, player.z);
@@ -782,6 +800,7 @@ function frame() {
   ring.update(dt);
   ruzgar.update(dt);
   updateOthers(dt);
+  emote.update(); top.update(dt); yildiz.update(dt, playing); sahne.update();
   updateCamera(dt);
   if ((skyTimer -= dt) <= 0) { updateSky(player); skyTimer = 0.25; }
   updateSoloZone(dt);

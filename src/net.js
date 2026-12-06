@@ -9,7 +9,7 @@ export class Net {
     let ws;
     try { ws = new WebSocket(this.url()); } catch { return this.retry(); }
     this.ws = ws;
-    ws.onopen = () => { this.attempt = 0; ws.send(JSON.stringify({ t: 'hello', name: this.name, look: this.look, fak: this.fak })); };
+    ws.onopen = () => { this.attempt = 0; ws.send(JSON.stringify({ t: 'hello', name: this.name, look: this.look, fak: this.fak, ...(this.ekstra?.() || {}) })); };
     ws.onmessage = (e) => { let m; try { m = JSON.parse(e.data); } catch { return; } this.onMessage(m); };
     ws.onclose = () => { if (this.ws !== ws) return; this.ws = null; this.onStatus('offline'); this.retry(); };
     ws.onerror = () => {};

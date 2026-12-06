@@ -43,14 +43,35 @@ export function makeAvatar(look) {
   const head = part(geo.head, look.skin, 0, 1.76, 0);
   const hair = part(geo.hair, look.hair, 0, 1.99, -0.01);
   part(geo.eye, '#222', -0.1, 1.78, 0.215); part(geo.eye, '#222', 0.1, 1.78, 0.215);
-  let phase = 0, pose = 'stand', yOff = 0;
+  // Çay emote'u için ince belli bardak (sağ elde)
+  const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.038, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0xb4441e, transparent: true, opacity: 0.88 }));
+  cup.position.set(0, -0.7, 0.06); cup.visible = false; armR.add(cup);
+  let phase = 0, pose = 'stand', yOff = 0, emote = null, et = 0;
+  const to = (o, key, v, k) => { o[key] += (v - o[key]) * k; };
+  function animEmote(dt) {
+    et += dt; const k = 1 - Math.exp(-dt * 8), s = Math.sin;
+    let ry = 0, rx = 0, rz = 0, y = 0, lL = 0, lR = 0, sp = 0, aL = 0, aR = 0, zL = 0, zR = 0;
+    if (emote === 'cimen') { rx = -1.5; y = 0.24; aL = aR = -2.9; zL = -0.35; zR = 0.35; sp = 0.25; lR = 0.25 + s(et * 1.3) * 0.05; } // çimlere sırtüstü uzan, eller başın altında
+    else if (emote === 'cay') { y = -0.72; lL = lR = -1.45; sp = 0.35; aL = -0.3; aR = et % 5 < 1.2 ? -2.35 : -1.1; } // bağdaş kur, arada bir yudum
+    else if (emote === 'halay') { // omuz omuza halay: zıpla, omuz salla, kollar yanda
+      const b = s(et * 7); y = Math.abs(b) * 0.13; lL = b * 0.45; lR = -b * 0.45; zL = -1.15 - s(et * 3.5) * 0.15; zR = 1.15 + s(et * 3.5) * 0.15; ry = s(et * 3.5) * 0.3; rz = s(et * 7) * 0.05;
+    } else if (emote === 'kapan') { rx = 1.42; y = 0.24; aL = -2.9 + s(et * 9) * 0.35; aR = -2.9 - s(et * 9) * 0.35; } // vizeden çıkıp yere kapan, yumrukla yeri döv
+    to(rig.rotation, 'x', rx, k); to(rig.rotation, 'y', ry, k); to(rig.rotation, 'z', rz, k); to(rig.position, 'y', y, k);
+    to(legL.rotation, 'x', lL, k); to(legR.rotation, 'x', lR, k); to(legL.rotation, 'z', -sp, k); to(legR.rotation, 'z', sp, k);
+    to(armL.rotation, 'x', aL, k); to(armR.rotation, 'x', aR, k); to(armL.rotation, 'z', zL, k); to(armR.rotation, 'z', zR, k);
+    body.position.y = 1.18;
+  }
   return {
     group: g,
     setLook(l) { legL.material = legR.material = mat(l.pants); body.material = armL.material = armR.material = mat(l.shirt); head.material = mat(l.skin); hair.material = mat(l.hair); },
     // off: araç içindeki yer [x, z] (koltuk); yoksa merkez
     // off[2]: ek yükseklik (otobüste ayakta duran / tavanda oturan yolcu)
-    setPose(p, off = null) { pose = p; yOff = off?.[2] || 0; rig.visible = p !== 'hide'; rig.position.x = off ? off[0] : 0; rig.position.z = off ? off[1] - 0.04 : 0; if (off) rig.position.y = (POSES[p]?.y ?? 0) + yOff; },
+    setPose(p, off = null) { pose = p; if (p !== 'stand') { emote = null; cup.visible = false; } yOff = off?.[2] || 0; rig.visible = p !== 'hide'; rig.position.x = off ? off[0] : 0; rig.position.z = off ? off[1] - 0.04 : 0; if (off) rig.position.y = (POSES[p]?.y ?? 0) + yOff; },
+    // Kampüs emote'ları (yalnızca ayaktayken): cimen, cay, halay, kapan; null: bitir
+    setEmote(e) { emote = pose === 'stand' ? e : null; et = 0; cup.visible = emote === 'cay'; },
+    get emote() { return emote; },
     animate(dt, speed) {
+      if (emote) return animEmote(dt);
       const P = POSES[pose] || POSES.stand;
       const walking = pose === 'stand' && speed > 0.2;
       phase += dt * (walking ? 3 + speed * 1.1 : 0);
@@ -61,6 +82,8 @@ export function makeAvatar(look) {
       armL.rotation.x += (P.arm - a - armL.rotation.x) * k; armR.rotation.x += (P.arm + a - armR.rotation.x) * k;
       rig.position.y += (P.y + yOff - rig.position.y) * k;
       body.position.y = 1.18 + (walking ? Math.abs(Math.sin(phase)) * 0.04 : 0);
+      rig.rotation.x += -rig.rotation.x * k; rig.rotation.y += -rig.rotation.y * k; rig.rotation.z += -rig.rotation.z * k;
+      armL.rotation.z += -armL.rotation.z * k; armR.rotation.z += -armR.rotation.z * k;
     },
   };
 }

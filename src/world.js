@@ -1,5 +1,7 @@
 // Kampüs sahnesi: yükseklik ızgarasından arazi, üzerine çizilmiş zemin dokusu, teraslara oturan binalar.
 import * as THREE from 'three';
+import { orientedRect } from './top-ortak.js';
+import { SAHNE } from './sahne.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GOVDE_Y } from './susler-ortak.js';
 import { ORTABAHCE_MERKEZ } from './fakulte-ortak.js';
@@ -90,23 +92,6 @@ function terrainMesh(meta, H, texture) {
 }
 
 // ---------- Zemin dokusu (canvas) ----------
-// Bir dikdörtgen saha için en küçük alanlı yönlü sınır kutusu
-function orientedRect(pts) {
-  const [cx, cz] = centroid(pts);
-  let best = null;
-  for (let i = 0; i < pts.length; i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % pts.length];
-    const a = Math.atan2(bz - az, bx - ax), c = Math.cos(a), s = Math.sin(a);
-    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity;
-    for (const [x, z] of pts) { const u = (x - cx) * c + (z - cz) * s, v = -(x - cx) * s + (z - cz) * c; u0 = Math.min(u0, u); u1 = Math.max(u1, u); v0 = Math.min(v0, v); v1 = Math.max(v1, v); }
-    const area = (u1 - u0) * (v1 - v0);
-    if (!best || area < best.area) best = { area, a, cu: (u0 + u1) / 2, cv: (v0 + v1) / 2, L: u1 - u0, W: v1 - v0 };
-  }
-  if (best.W > best.L) { best.a += Math.PI / 2; [best.L, best.W] = [best.W, best.L]; [best.cu, best.cv] = [best.cv, -best.cu]; }
-  const c = Math.cos(best.a), s = Math.sin(best.a);
-  return { x: cx + best.cu * c - best.cv * s, z: cz + best.cu * s + best.cv * c, a: best.a, L: best.L, W: best.W };
-}
-
 function drawPitchLines(g, a, S) {
   const r = orientedRect(a.p);
   g.save();
@@ -448,7 +433,7 @@ export async function buildWorld(scene, data, renderer) {
   const isBlocked = (x, z, r = 0.35) => pointBlocked(x, z) || pointBlocked(x + r, z) || pointBlocked(x - r, z) || pointBlocked(x, z + r) || pointBlocked(x, z - r);
 
   // Ağaçlar (Ortabahçe meydanının önü açık kalsın)
-  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9);
+  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9 && Math.hypot(x - SAHNE.x, z - SAHNE.z) > 13); // bayrak ve sahne çevresi açık
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.26, 2.4, 6).translate(0, 1.2, 0), new THREE.MeshLambertMaterial({ color: 0x6b4b33 }), trees.length);
   const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 0).translate(0, 3.6, 0), new THREE.MeshLambertMaterial({ flatShading: true }), trees.length);
   const tm = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);

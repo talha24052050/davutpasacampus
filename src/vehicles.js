@@ -7,11 +7,12 @@ const M = (c, extra) => { const k = c + JSON.stringify(extra || {}); if (!mats.h
 const box = (g, w, h, d, c, x, y, z, extra) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), M(c, extra)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
 const wheel = (g, r, w, c, x, y, z) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 14).rotateZ(Math.PI / 2), M(c)); m.position.set(x, y, z); m.castShadow = true; g.add(m); return m; };
 
-export function makeScooter() {
-  const g = new THREE.Group();
-  box(g, 0.2, 0.06, 0.95, '#26292e', 0, 0.16, 0);
-  box(g, 0.21, 0.02, 0.6, '#3ad6b4', 0, 0.2, -0.05); // ayak basma yeri
-  const stem = box(g, 0.06, 1.0, 0.06, '#3ad6b4', 0, 0.66, 0.5); stem.rotation.x = -0.12;
+// altin: 10 Yıldız Parçası'nı bulanların altın scooter'ı
+export function makeScooter(altin = false) {
+  const g = new THREE.Group(), renk = altin ? '#f2c230' : '#3ad6b4', ek = altin ? { emissive: '#6a4a00' } : undefined;
+  box(g, 0.2, 0.06, 0.95, altin ? '#b8860b' : '#26292e', 0, 0.16, 0, ek);
+  box(g, 0.21, 0.02, 0.6, renk, 0, 0.2, -0.05, ek); // ayak basma yeri
+  const stem = box(g, 0.06, 1.0, 0.06, renk, 0, 0.66, 0.5, ek); stem.rotation.x = -0.12;
   box(g, 0.56, 0.05, 0.05, '#26292e', 0, 1.15, 0.56);
   box(g, 0.12, 0.05, 0.08, '#fff7c2', 0, 1.0, 0.58, { emissive: '#665d22' }); // far
   wheel(g, 0.11, 0.06, '#151515', 0, 0.11, 0.46);
@@ -20,10 +21,10 @@ export function makeScooter() {
 }
 
 // Halı deseni: kırmızı zemin, altın bordür, ortada madalyon
-function carpetTexture() {
+function carpetTexture(altin) {
   const c = document.createElement('canvas'); c.width = 128; c.height = 192;
   const g = c.getContext('2d');
-  g.fillStyle = '#8e1f24'; g.fillRect(0, 0, 128, 192);
+  g.fillStyle = altin ? '#d9a521' : '#8e1f24'; g.fillRect(0, 0, 128, 192);
   g.strokeStyle = '#e0b04a'; g.lineWidth = 8; g.strokeRect(6, 6, 116, 180);
   g.strokeStyle = '#1d3466'; g.lineWidth = 4; g.strokeRect(16, 16, 96, 160);
   g.fillStyle = '#e0b04a';
@@ -33,14 +34,19 @@ function carpetTexture() {
   g.fillStyle = '#f2e6c8'; g.beginPath(); g.arc(64, 96, 7, 0, Math.PI * 2); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-let carpetTex = null;
+const carpetTex = {};
 
-export function makeCarpet() {
+// altin: 10 Yıldız Parçası'nı bulanların parlayan altın halısı
+export function makeCarpet(altin = false) {
   const g = new THREE.Group();
-  carpetTex ||= carpetTexture();
+  carpetTex[altin] ||= carpetTexture(altin);
   const geo = new THREE.PlaneGeometry(1.5, 2.3, 6, 12).rotateX(-Math.PI / 2);
   const base = geo.attributes.position.array.slice();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: carpetTex, side: THREE.DoubleSide }));
+  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: carpetTex[altin], side: THREE.DoubleSide, ...(altin ? { emissive: 0x6a4a00, emissiveMap: carpetTex[altin] } : {}) }));
+  if (altin) { // ışık eklemek tüm gölgelendiricileri yeniden derletir; onun yerine parlayan hale
+    const hale = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+    hale.position.y = 0.02; g.add(hale);
+  }
   m.position.y = 0.05; m.castShadow = true; g.add(m);
   // Püsküller
   for (const z of [-1.15, 1.15]) for (let i = 0; i < 6; i++) box(g, 0.04, 0.02, 0.14, '#e0b04a', -0.62 + i * 0.25, 0.05, z + Math.sign(z) * 0.07);
