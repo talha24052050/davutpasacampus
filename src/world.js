@@ -256,9 +256,12 @@ function buildingDetails(b, r, wall, out) {
   if (b.mk) { // çatıda klima / havalandırma makineleri
     const { n = 8, c: cc = '#b9bec2', fr = 0.8 } = b.mk;
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < n; i++) {
+    const onRoof = (x, z) => [[0, 0], [2.5, 0], [-2.5, 0], [0, 2.5], [0, -2.5]].every(([dx, dz]) => pointInPoly(x + dx, z + dz, b.p) && !(b.ho || []).some((h) => pointInPoly(x + dx, z + dz, h)));
+    for (let i = 0, tries = 0; i < n && tries < n * 8; tries++) {
       const sx = 1.5 + rnd() * 3, sz = 1.2 + rnd() * 2.2, sy = 0.8 + rnd() * 1.4;
       const [x, z] = at((rnd() - 0.5) * (r.L * fr - sx), (rnd() - 0.5) * (r.W * fr - sz));
+      if (!onRoof(x, z)) continue;
+      i++;
       box(sx, sy, sz, x, top + sy / 2, z, r.a, i % 3 ? cc : '#8f969c');
     }
   }

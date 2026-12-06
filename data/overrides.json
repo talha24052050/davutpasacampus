@@ -1,6 +1,34 @@
 {
   "_aciklama": "Kaynağı belli elle düzeltmeler. Anahtar: OSM id. Alanlar: h (duvar yüksekliği, m), rs ('h' kırma çatı, 'v' tonoz), rh (çatı yüksekliği, m), wc (duvar rengi), rc (çatı rengi), ph (çatı katı yüksekliği, m), pf (çatı katının ayak izine oranı), n (ad). 'kaynak' ve 'not' yalnızca belgeleme içindir.",
   "buildings": {
+    "7552074": {
+      "h": 11,
+      "wc": "#d47c58",
+      "rc": "#bcc8d1",
+      "fs": 0,
+      "fh": 3.6,
+      "bay": 2.6,
+      "par": 0.9,
+      "parc": "#e6cdb6",
+      "sb": [
+        {
+          "y": 0.6,
+          "h": 1.2,
+          "c": "#e6cdb6"
+        },
+        {
+          "y": 10.6,
+          "h": 0.7,
+          "c": "#e6cdb6"
+        }
+      ],
+      "mk": {
+        "n": 16,
+        "fr": 0.7
+      },
+      "kaynak": "https://sketchfab.com/3d-models/8-ytu-davutpasa-iibf-54e573c9039f4f1e95ede53e6680e8da (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İİBF ana bina: 3 kat, somon/turuncu cephe, bej silme ve korkuluk, iç avlu, açık mavi-gri düz çatıda klima makineleri."
+    },
     "7608704": {
       "h": 9.6,
       "rs": "v",
@@ -206,6 +234,21 @@
           "h": 0.35
         }
       ]
+    },
+    "522276583": {
+      "h": 14.4,
+      "wc": "#efede8",
+      "rc": "#c4ced5",
+      "fs": 0,
+      "fh": 3.6,
+      "bay": 2.6,
+      "par": 0.9,
+      "mk": {
+        "n": 6,
+        "fr": 0.6
+      },
+      "kaynak": "https://sketchfab.com/3d-models/8-ytu-davutpasa-iibf-54e573c9039f4f1e95ede53e6680e8da (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "İİBF arka kanat: 4 kat, beyaz, parmak şeklinde kademeli bloklar."
     },
     "525244829": {
       "wc": "#e6dcc4",
