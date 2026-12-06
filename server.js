@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { SUS_TUR, SUS_MAX, susTemizle } from './src/susler-ortak.js';
+import { fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './src/fakulte-ortak.js';
 
 const PORT = Number(process.env.PORT) || 8080;
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
@@ -50,7 +51,15 @@ const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const cleanText = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const validColor = (c) => typeof c === 'string' && /^#[0-9a-f]{3,6}$/i.test(c);
 const cleanLook = (l) => (l && ['shirt', 'pants', 'skin', 'hair'].every((k) => validColor(l[k])) ? { shirt: l.shirt, pants: l.pants, skin: l.skin, hair: l.hair } : null);
-const pub = (p) => ({ id: p.id, name: p.name, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v });
+const pub = (p) => ({ id: p.id, name: p.name, fak: p.fak, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v });
+
+// ---------- Ortabahçe bölge hakimiyeti (yalnızca bellekte, kaydedilmez) ----------
+let zone = { o: null, c: {} };
+const sameCounts = (a, b) => {
+  const ka = Object.keys(a), kb = Object.keys(b);
+  return ka.length === kb.length && ka.every((k) => a[k] === b[k]);
+};
+
 // ---------- Ağaç süsleri ----------
 let trees = [];
 try { trees = JSON.parse(readFileSync(path.join(PUB, 'campus-data.json'), 'utf8')).bigTrees || []; } catch { console.warn('campus-data.json okunamadı: süs ağacı yok'); }
@@ -94,8 +103,9 @@ wss.on('connection', (ws) => {
       if (players.size >= MAX_PLAYERS) { send({ t: 'error', text: 'Kampüs şu an dolu, biraz sonra tekrar dene.' }); return ws.close(); }
       const name = cleanText(m.name, 20);
       if (name.length < 2) { send({ t: 'error', text: 'Geçersiz takma ad.' }); return ws.close(); }
-      me = { id: nextId++, ws, name, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0 };
-      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire) });
+      const fak = fakulteTemizle(m.fak, 'misafir');
+      me = { id: nextId++, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0 };
+      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
       return;
@@ -140,5 +150,19 @@ setInterval(() => {
   for (const pl of players.values()) if (pl.dirty) { p.push([pl.id, pl.x, pl.z, pl.r, pl.m, pl.h, pl.v]); pl.dirty = false; }
   if (p.length) broadcast({ t: 'snap', p });
 }, 100);
+
+// 1,5 saniyede bir Ortabahçe bölge hakimiyetini hesapla
+setInterval(() => {
+  const next = hakimiyetHesapla(players.values(), zone.o);
+  const ownerChanged = next.o !== zone.o;
+  if (!ownerChanged && sameCounts(next.c, zone.c)) return;
+  const prev = zone.o;
+  zone = next;
+  broadcast({ t: 'zone', o: zone.o, c: zone.c });
+  if (ownerChanged && zone.o) {
+    const text = hakimiyetMesaji(zone.o, prev);
+    if (text) broadcast({ t: 'sys', text });
+  }
+}, 1500);
 
 server.listen(PORT, () => console.log(`YTÜ kampüsü: http://localhost:${PORT}`));

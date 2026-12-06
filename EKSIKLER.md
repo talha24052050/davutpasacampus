@@ -58,3 +58,9 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Kötüye kullanıma karşı yalnızca hız sınırı (0,2 sn) ve ağaç başına 400 süs sınırı var; süsleri silen bir yönetici aracı yok (gerekirse `kayit/susler.json` silinip sunucu yeniden başlatılır).
 - GitHub Pages (tek kişilik) sürümünde süsler yalnızca o tarayıcıda saklanır; arkadaşlar birbirinin süsünü görmez.
 - Gerçek telefonda dokunarak süs takma denenmedi (yalnızca masaüstü görünmez tarayıcıda denendi).
+
+## Fakülte seçimi ve Ortabahçe hakimiyeti
+- Fakülte renkleri ve kısaltmaları (STF, TKP, EĞT…) uydurma; resmî renkler değil.
+- Ortabahçe bölgesi olarak kışla iç avlusu çokgeni (OSM 625567217) kullanılıyor; bayrak ve tabela iki süs ağacının ortasında (-185, -50), yeri tahmini.
+- Fakülte seçimi doğrulanmıyor: herkes istediği fakülteyi seçebilir. Hakimiyet yalnızca o an bağlı oyunculara göre, kaydedilmez.
+- Tek kişilik modda bölgeyi yalnızca kendin alabilirsin (rakip yok).

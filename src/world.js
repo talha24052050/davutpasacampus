@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GOVDE_Y } from './susler-ortak.js';
+import { ORTABAHCE_MERKEZ } from './fakulte-ortak.js';
+import { createOrtabahce } from './ortabahce.js';
 
 const C = (hex) => new THREE.Color(hex);
 
@@ -423,6 +425,9 @@ export async function buildWorld(scene, data, renderer) {
     return { ...t, y: y0, group: g, leaves };
   });
 
+  // Ortabahçe bayrak direği, dijital skor tabelası ve çevre ışıkları
+  const ortabahce = createOrtabahce({ root, heightAt, colliders });
+
   // Çarpışma ızgarası (20 m hücreler)
   const CELL = 20, grid = new Map();
   const key = (cx, cz) => cx * 100003 + cz;
@@ -442,8 +447,8 @@ export async function buildWorld(scene, data, renderer) {
   };
   const isBlocked = (x, z, r = 0.35) => pointBlocked(x, z) || pointBlocked(x + r, z) || pointBlocked(x - r, z) || pointBlocked(x, z + r) || pointBlocked(x, z - r);
 
-  // Ağaçlar
-  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1));
+  // Ağaçlar (Ortabahçe meydanının önü açık kalsın)
+  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9);
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.26, 2.4, 6).translate(0, 1.2, 0), new THREE.MeshLambertMaterial({ color: 0x6b4b33 }), trees.length);
   const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 0).translate(0, 3.6, 0), new THREE.MeshLambertMaterial({ flatShading: true }), trees.length);
   const tm = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
@@ -464,12 +469,16 @@ export async function buildWorld(scene, data, renderer) {
     if (pointInPoly(x, z, data.campus)) labels.push({ name: { soccer: '⚽ Futbol sahası', basketball: '🏀 Basketbol sahası', tennis: '🎾 Tenis kortu', volleyball: '🏐 Voleybol sahası' }[a.s] || '🏟️ Saha', x, z, y: a.y + 3, minor: true });
   }
   for (const t of bigTrees) labels.push({ name: `🎄 ${t.ad}`, x: t.x + t.r + 3, z: t.z, y: t.y + t.h + 1.5 });
+  labels.push({ name: '🚩 Ortabahçe', x: ORTABAHCE_MERKEZ.x, z: ORTABAHCE_MERKEZ.z, y: ortabahce.topY, minor: true });
   const seen = new Set();
-  const places = labels.filter((l) => !l.minor && !seen.has(l.name) && seen.add(l.name)).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
+  const places = [
+    { name: '🚩 Ortabahçe', x: ORTABAHCE_MERKEZ.x, z: ORTABAHCE_MERKEZ.z + 7.5 },
+    ...labels.filter((l) => !l.minor && !seen.has(l.name) && seen.add(l.name)),
+  ].sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
   const walkways = data.roads.filter((r) => r.w <= 5 && r.p.length > 1 && pointInPoly(...r.p[Math.floor(r.p.length / 2)], data.campus))
     .map((r) => { let L = 0; const seg = []; for (let i = 0; i < r.p.length - 1; i++) { const l = Math.hypot(r.p[i + 1][0] - r.p[i][0], r.p[i + 1][1] - r.p[i][1]); seg.push(l); L += l; } return { p: r.p, seg, L }; })
     .filter((w) => w.L > 40);
 
-  return { uniforms, isBlocked, topAt, heightAt, labels, places, walkways, bigTrees, update() {} };
+  return { uniforms, isBlocked, topAt, heightAt, labels, places, walkways, bigTrees, setZone: ortabahce.setZone, update: ortabahce.update };
 }

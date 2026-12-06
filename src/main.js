@@ -4,6 +4,7 @@ import { makeAvatar, randomLook, validLook, LOOK_OPTIONS } from './avatar.js';
 import { Net } from './net.js';
 import { createDecor } from './decor.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
+import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
 const $ = (id) => document.getElementById(id);
 const data = await fetch('campus-data.json').then((r) => r.json());
@@ -346,15 +347,29 @@ function updateNpcs(dt) {
 // ---------- Diğer oyuncular ----------
 const others = new Map();
 const labelLayer = $('labels');
+function renderNameBadge(bEl, name, fakId) {
+  const f = FAKULTE_MAP[fakulteTemizle(fakId)] || FAKULTE_MAP.misafir;
+  bEl.textContent = '';
+  bEl.style.setProperty('--fac', f.renk);
+  const badge = document.createElement('i');
+  badge.className = 'fac-tag';
+  badge.textContent = f.rozet;
+  badge.style.background = f.renk;
+  badge.style.color = f.yazi;
+  const txt = document.createElement('span');
+  txt.textContent = name;
+  bEl.append(badge, txt);
+}
 function addOther(p) {
   if (others.has(p.id) || p.id === myId) return;
   const a = makeAvatar(validLook(p.look) ? p.look : randomLook());
   scene.add(a.group);
+  const fak = fakulteTemizle(p.fak);
   const tag = document.createElement('div'); tag.className = 'name-tag';
-  const nm = document.createElement('b'); nm.textContent = p.name; tag.appendChild(nm);
+  const nm = document.createElement('b'); renderNameBadge(nm, p.name, fak); tag.appendChild(nm);
   const bubble = document.createElement('span'); bubble.className = 'bubble'; bubble.hidden = true; tag.appendChild(bubble);
   labelLayer.appendChild(tag);
-  const o = { id: p.id, a, veh: null, v: -1, name: p.name, tag, bubble, bubbleUntil: 0, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
+  const o = { id: p.id, a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
   others.set(p.id, o);
   setRide(o, VEH_OK(p.v));
 }
@@ -374,7 +389,7 @@ function updateOthers(dt) {
 }
 
 // ---------- Ağ ----------
-let myId = null, myName = '';
+let myId = null, myName = '', myFak = VARSAYILAN_FAKULTE;
 let decor = null; // ağaç süsleme (aşağıda kurulur)
 // Statik barındırmada (GitHub Pages) sunucu yok: tek kişilik çalış. ?sunucu=wss://... ile bir sunucuya bağlanılabilir.
 const SERVER = new URLSearchParams(location.search).get('sunucu');
@@ -391,6 +406,7 @@ const net = new Net({
       $('online').dataset.state = 'online';
       m.players.forEach(addOther); updateCount();
       if (Array.isArray(m.orn)) decor?.setAll(m.orn);
+      if (m.zone) world.setZone(m.zone);
       sysMsg('Kampüse bağlandın. Merhaba de! 👋');
     } else if (m.t === 'join') { addOther(m.p); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
     else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); updateCount(); }
@@ -403,6 +419,8 @@ const net = new Net({
       if (o) { o.bubble.textContent = m.text; o.bubble.hidden = false; o.bubbleUntil = performance.now() + 7000; }
     } else if (m.t === 'orn') decor?.onAdd(m.o);
     else if (m.t === 'unorn') decor?.remove(m.id);
+    else if (m.t === 'zone') world.setZone(m);
+    else if (m.t === 'sys') sysMsg(m.text);
     else if (m.t === 'error') sysMsg(m.text);
   },
 });
@@ -570,7 +588,7 @@ function drawMap() {
     const [x, y] = at(o.x, o.z);
     if (o.v === 4) continue;
     if (o.v === 3) { c.save(); c.translate(x, y); c.rotate(-o.r); c.fillStyle = '#ffc400'; c.fillRect(-1.3 * k - 1, -6 * k - 1, 2.6 * k + 2, 12 * k + 2); c.restore(); continue; }
-    c.beginPath(); c.arc(x, y, 3.2, 0, 7); c.fillStyle = '#38e8ff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#120c22'; c.stroke();
+    c.beginPath(); c.arc(x, y, 3.2, 0, 7); c.fillStyle = FAKULTE_MAP[o.fak]?.renk || '#38e8ff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#120c22'; c.stroke();
   }
   c.rotate(-player.rot + Math.PI); // oyuncu oku
   c.beginPath(); c.moveTo(0, -8); c.lineTo(5.5, 6); c.lineTo(0, 3); c.lineTo(-5.5, 6); c.closePath();
@@ -630,6 +648,25 @@ const nameInp = $('name');
 nameInp.value = store.get('ytu.name', '') || randName();
 $('name-dice').addEventListener('click', () => { nameInp.value = randName(); nameInp.focus(); });
 
+myFak = fakulteTemizle(store.get('ytu.fak', VARSAYILAN_FAKULTE), VARSAYILAN_FAKULTE);
+const facSel = $('faculty'), facBadge = $('fac-badge');
+for (const f of FAKULTELER) {
+  const opt = document.createElement('option');
+  opt.value = f.id; opt.textContent = f.ad;
+  facSel.appendChild(opt);
+}
+facSel.value = myFak;
+function syncFacBadge() {
+  myFak = fakulteTemizle(facSel.value, VARSAYILAN_FAKULTE);
+  const f = FAKULTE_MAP[myFak];
+  facBadge.textContent = f.rozet;
+  facBadge.style.background = f.renk;
+  facBadge.style.color = f.yazi;
+  facSel.style.setProperty('--fac', f.renk);
+}
+facSel.addEventListener('change', syncFacBadge);
+syncFacBadge();
+
 const LABELS = { shirt: 'Üst', pants: 'Alt', skin: 'Ten', hair: 'Saç' };
 function renderLookOptions() {
   const host = $('look-options'); host.textContent = '';
@@ -652,20 +689,36 @@ $('welcome-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = nameInp.value.replace(/\s+/g, ' ').trim();
   if (name.length < 2 || name.length > 20) { $('name-error').textContent = 'Takma ad 2–20 karakter olmalı.'; return; }
-  myName = name; store.set('ytu.name', name); store.set('ytu.look', look);
+  myFak = fakulteTemizle(facSel.value, VARSAYILAN_FAKULTE);
+  myName = name; store.set('ytu.name', name); store.set('ytu.look', look); store.set('ytu.fak', myFak);
   $('welcome').hidden = true;
   playing = true; cam.auto = false; cam.dist = 9; cam.pitch = 0.3; cam.yaw = 0;
-  meTag.nm.textContent = name; meTag.tag.hidden = false;
+  renderNameBadge(meTag.nm, name, myFak); meTag.tag.hidden = false;
   $('hud').hidden = false; document.body.classList.add('playing');
   if (TOUCH) { openChat(false); updateFlyButtons(player.v); } // telefonda sohbet kapalı başlar; zıplama düğmesi görünür
   if (SOLO) { $('online').dataset.state = 'offline'; $('online-count').textContent = 'Tek kişilik'; sysMsg('Tek kişilik moddasın: kampüsü özgürce gez. Çok oyunculu için sunuculu sürüm gerekir.'); }
-  else net.connect(name, look);
+  else net.connect(name, look, myFak);
   canvas.focus();
 });
 
 // ---------- Döngü ----------
 const clock = new THREE.Clock();
-let skyTimer = 0;
+let skyTimer = 0, soloTimer = 0, soloZone = { o: null, c: {} };
+function updateSoloZone(dt) {
+  if (!SOLO || !playing || performance.now() < soloTimer) return;
+  soloTimer = performance.now() + 1500;
+  const next = hakimiyetHesapla([{ x: player.x, z: player.z, fak: myFak }], soloZone.o);
+  const ownerChanged = next.o !== soloZone.o;
+  const ka = Object.keys(next.c), kb = Object.keys(soloZone.c);
+  if (!ownerChanged && ka.length === kb.length && ka.every((k) => next.c[k] === soloZone.c[k])) return;
+  const prev = soloZone.o;
+  soloZone = next;
+  world.setZone(soloZone);
+  if (ownerChanged && soloZone.o) {
+    const text = hakimiyetMesaji(soloZone.o, prev);
+    if (text) sysMsg(text);
+  }
+}
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), now = performance.now();
   updatePlayer(dt);
@@ -673,6 +726,7 @@ function frame() {
   updateOthers(dt);
   updateCamera(dt);
   if ((skyTimer -= dt) <= 0) { updateSky(player); skyTimer = 0.25; }
+  updateSoloZone(dt);
   world.update(clock.elapsedTime);
   renderer.render(scene, camera);
   updateLabels(now);
