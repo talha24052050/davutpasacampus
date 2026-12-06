@@ -250,6 +250,108 @@
       "kaynak": "https://sketchfab.com/3d-models/8-ytu-davutpasa-iibf-54e573c9039f4f1e95ede53e6680e8da (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
       "not": "İİBF arka kanat: 4 kat, beyaz, parmak şeklinde kademeli bloklar."
     },
+    "524504140": {
+      "h": 14,
+      "wc": "#c13a2f",
+      "rc": "#6b3d36",
+      "fs": 5,
+      "fh": 3.5,
+      "bay": 6.5,
+      "par": 0.6,
+      "parc": "#ecebe7",
+      "sb": [
+        {
+          "y": 0.5,
+          "h": 1,
+          "c": "#8e9499"
+        }
+      ],
+      "sk": {
+        "n": 2,
+        "w": 3.2,
+        "dir": "u",
+        "fr": 0.85,
+        "c": "#7f9bb0",
+        "h": 1
+      },
+      "pir": {
+        "s": 7,
+        "h": 3.2,
+        "c": "#9cb8cb"
+      },
+      "mk": {
+        "n": 3,
+        "fr": 0.6
+      },
+      "kaynak": "https://sketchfab.com/3d-models/9-ytu-davutpasa-yemekhane-315765f212bd4817a77afca18e65f43e (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yemekhane: 4 kat, kırmızı panel cephe, dikey gri pencere şeritleri, beyaz kenar, koyu bordo düz çatı, iki uzun cam ışıklık ve ortada cam piramit."
+    },
+    "524505348": {
+      "h": 4.8,
+      "rs": "h",
+      "rh": 2.4,
+      "wc": "#f0efea",
+      "rc": "#6f7880",
+      "fs": 0,
+      "fh": 4.8,
+      "bay": 4.5,
+      "kaynak": "https://sketchfab.com/3d-models/9-ytu-davutpasa-yemekhane-315765f212bd4817a77afca18e65f43e (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yemekhane yanındaki uzun yapı: tek kat, beyaz duvar, gri kırma çatı (OSM 10,9 m yazıyor; drone görüntüsünde tek kat)."
+    },
+    "524755836": {
+      "h": 4,
+      "wc": "#efeeea",
+      "rc": "#d6dadc",
+      "fs": 2,
+      "bay": 2.2,
+      "par": 0.4,
+      "parc": "#c9cdd0",
+      "kaynak": "https://sketchfab.com/3d-models/9-ytu-davutpasa-yemekhane-315765f212bd4817a77afca18e65f43e (Havadan Harita; yalnızca görsel referans)",
+      "not": "Yemekhane önündeki tek katlı kafe: beyaz, cam cepheli, açık renk düz çatı."
+    },
+    "524755839": {
+      "h": 4,
+      "wc": "#efeeea",
+      "rc": "#d6dadc",
+      "fs": 2,
+      "bay": 2.2,
+      "par": 0.4,
+      "parc": "#c9cdd0",
+      "kaynak": "https://sketchfab.com/3d-models/9-ytu-davutpasa-yemekhane-315765f212bd4817a77afca18e65f43e (Havadan Harita; yalnızca görsel referans)",
+      "not": "Yemekhane önündeki tek katlı kafe: beyaz, cam cepheli, açık renk düz çatı."
+    },
+    "525243971": {
+      "h": 5.5,
+      "rs": "h",
+      "rh": 3,
+      "wc": "#dccaa0",
+      "rc": "#b0553a",
+      "fs": 0,
+      "fh": 5.5,
+      "bay": 3.6,
+      "sb": [
+        {
+          "y": 0.4,
+          "h": 0.8,
+          "c": "#b9a57e"
+        },
+        {
+          "y": 5.2,
+          "h": 0.45,
+          "c": "#c9b58e"
+        }
+      ],
+      "can": {
+        "side": 1,
+        "d": 9,
+        "y": 3.4,
+        "w": 0.5,
+        "u": -0.45,
+        "c": "#e9e9e5"
+      },
+      "kaynak": "Esri World Imagery uydu görüntüsü (kırmızı kiremit kırma çatı, kuzeybatıda beyaz teras eki); OSM 525243971",
+      "not": "Büyük Ev: kışla yanındaki tek katlı tarihî görünümlü yapı; taş renk duvar, kiremit kırma çatı, camlı teras eki saçak olarak."
+    },
     "525244829": {
       "wc": "#e6dcc4",
       "rc": "#a8452f",
