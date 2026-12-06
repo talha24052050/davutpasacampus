@@ -5,6 +5,7 @@ import { Net } from './net.js';
 import { createDecor } from './decor.js';
 import { createYemekhane } from './yemekhane.js';
 import { createKediler } from './kediler.js';
+import { createRing } from './ring-durak.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -378,6 +379,7 @@ function addOther(p) {
   const o = { id: p.id, a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
   others.set(p.id, o);
   setRide(o, VEH_OK(p.v));
+  if (p.puan) ring.setPuan(o, p.puan);
 }
 const VEH_OK = (v) => (Number.isInteger(v) && v >= 0 && v <= 4 ? v : 0);
 function removeOther(id) { const o = others.get(id); if (!o) return; scene.remove(o.a.group); o.tag.remove(); others.delete(id); }
@@ -424,6 +426,8 @@ const net = new Net({
       const o = m.id === myId ? meTag : others.get(m.id);
       if (o) { o.bubble.textContent = m.text; o.bubble.hidden = false; o.bubbleUntil = performance.now() + 7000; }
     } else if (m.t === 'orn') decor?.onAdd(m.o);
+    else if (m.t === 'tepki') ring.onTepki(m);
+    else if (m.t === 'kaptan') ring.onKaptan(m);
     else if (m.t === 'unorn') decor?.remove(m.id);
     else if (m.t === 'zone') world.setZone(m);
     else if (m.t === 'sys') sysMsg(m.text);
@@ -503,6 +507,8 @@ function openDecor(i) {
   cam.auto = false; cam.yaw = Math.atan2(player.x - t.x, player.z - t.z); cam.pitch = Math.max(cam.pitch, 0.3); cam.dist = Math.max(cam.dist, 12);
 }
 decor = createDecor({ scene, camera, canvas, trees: world.bigTrees, solo: SOLO, send: (m) => { if (myId) net.send(m); else sysMsg('Çevrimdışısın; süs takılamadı.'); }, myId: () => myId, sysMsg, $ });
+// ---------- Ring durakları, kaptan puanı, yolcu tepkileri ----------
+const ring = createRing({ scene, world, data, others, meEnt, meTag, player, myId: () => myId, playing: () => playing, solo: SOLO, send: (m) => net.send(m), sysMsg, $ });
 $('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
@@ -514,12 +520,13 @@ function updatePrompt() {
     if (player.v === 4) {
       const o = others.get(player.bus);
       if (o) {
-        text = o.m < 1.5 ? `🚌 ${o.name} sürüyor · E: in` : `🚌 ${o.name} sürüyor · durunca inebilirsin`;
+        text = (o.m < 1.5 ? `🚌 ${o.name} sürüyor · E: in` : `🚌 ${o.name} sürüyor · durunca inebilirsin`) + (ring.durum() ? ` · ${ring.durum()}` : '');
         if (o.m < 1.5) act = () => setMode(0);
       }
     } else if (player.v === 3) {
       const n = passengersOf(myId);
-      text = n ? `🚌 ${n} yolcun var · durunca inip binebilirler` : '🚌 Durunca diğerleri ringine binebilir';
+      const d = ring.durakta(), yd = ring.yakinDurak();
+      text = d ? `🚏 ${d.ad} durağındasın · ${n ? n + ' yolcu · ' : ''}inen/binen her yolcu kaptan puanı` : yd ? `🚏 ${yd.ad} durağı · dur ki yolcular insin/binsin` : n ? `🚌 ${n} yolcun var · durunca inip binebilirler` : '🚌 Durunca diğerleri ringine binebilir · H: korna';
     } else if (player.v === 0) {
       let best = null, bd = 7;
       for (const [id, o] of others) if (o.v === 3 && o.m < 1.5) {
@@ -745,6 +752,7 @@ function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), now = performance.now();
   updatePlayer(dt);
   updateNpcs(dt);
+  ring.update(dt);
   updateOthers(dt);
   updateCamera(dt);
   if ((skyTimer -= dt) <= 0) { updateSky(player); skyTimer = 0.25; }

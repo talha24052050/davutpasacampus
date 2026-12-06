@@ -75,3 +75,9 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Dolaşma ortak saate bağlı, herkes aynı yerde görür. Ama "takip" yalnızca seveninin ekranında: diğer oyuncular hayvanı yuvasında dolaşırken görür (sunucuya iletilmiyor).
 - Hayvanlar binalara girmez ama ağaç, bank gibi küçük engellerin içinden geçebilir; takipte çok hızlı koşarsan (scooter/halı) geride kalır, sonra yuvasına döner.
 - Görünmez tarayıcı Büyük Ev çevresinde saniyede 1 kare çizdiği için takip, oyun adımları elle ilerletilerek doğrulandı; gerçek tarayıcıda/telefonda denenmedi.
+## Ring durakları, kaptan puanı, 08:30 kalabalığı
+- Durak yerleri (A Kapısı, Orta Bahçe, Yemekhane, Teknopark) tahmini; Antigravity yol kenarlarından seçti, gerçek IETT/ring durakları doğrulanmadı.
+- Kaptan puanı: durağa 20 m yakın ve 1,5 m/sn'den yavaş otobüse binen/inen her yolcu için +1; aynı yolcu-durak-iş 60 sn'de bir. Puan kaydedilmez, sunucu yeniden başlayınca sıfırlanır. Çok sayıda sahte bağlantıyla puan şişirilebilir.
+- Yolcunun hangi otobüste olduğu yakınlıktan (8 m) çıkarılıyor; iki ring yan yana durursa yolcular karışabilir.
+- Kalabalık: 27 koltuk, 14 ayakta, 2 kapıdan sarkan, 14 tavanda. Yerleşim kimlik sırasına göre, herkeste aynı. Ayaktakiler/tavandakiler otobüs giderken sallanmıyor (yalnızca tavandakiler hafifçe).
+- Tepki tuşları: Z "İnecek var!", X "Kaptan orta kapı!", şoför için H korna. Telefonda düğme. Tek kişilik modda anlamı yok (yolcu yok).
