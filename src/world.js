@@ -1,6 +1,7 @@
 // Kampüs sahnesi: yükseklik ızgarasından arazi, üzerine çizilmiş zemin dokusu, teraslara oturan binalar.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { GOVDE_Y } from './susler-ortak.js';
 
 const C = (hex) => new THREE.Color(hex);
 
@@ -404,6 +405,22 @@ export async function buildWorld(scene, data, renderer) {
   }
   if (wallGeo.length) { const wm = new THREE.Mesh(mergeGeometries(wallGeo), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.95 })); wm.castShadow = true; root.add(wm); }
 
+  // Süslenebilir büyük çamlar: gövde + 5 kat koni; yapraklar süs takmak için ışın hedefi
+  const bigTrees = (data.bigTrees || []).map((t) => {
+    const y0 = heightAt(t.x, t.z) - 0.3, H = t.h - GOVDE_Y, g = new THREE.Group();
+    g.position.set(t.x, y0, t.z);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.65, GOVDE_Y + 0.8, 10).translate(0, (GOVDE_Y + 0.8) / 2, 0), new THREE.MeshLambertMaterial({ color: 0x5a3b26 }));
+    const leafMat = new THREE.MeshLambertMaterial({ color: 0x1f5a32, flatShading: true });
+    const cones = [];
+    for (let i = 0; i < 5; i++) cones.push(new THREE.ConeGeometry(t.r * (1 - i * 0.19), H * 0.34, 14, 1).translate(0, GOVDE_Y + i * H * 0.165 + H * 0.17, 0));
+    const leaves = new THREE.Mesh(mergeGeometries(cones), leafMat);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(t.r + 1.2, t.r + 1.4, 0.5, 24).translate(0, 0.25, 0), new THREE.MeshLambertMaterial({ color: 0xb9ab8f })); // taş saksı halkası
+    trunk.castShadow = leaves.castShadow = true; leaves.receiveShadow = base.receiveShadow = true;
+    g.add(base, trunk, leaves); root.add(g);
+    const s = 0.9; colliders.push({ p: [[t.x - s, t.z - s], [t.x + s, t.z - s], [t.x + s, t.z + s], [t.x - s, t.z + s]], top: y0 + t.h, x0: t.x - s, x1: t.x + s, z0: t.z - s, z1: t.z + s });
+    return { ...t, y: y0, group: g, leaves };
+  });
+
   // Çarpışma ızgarası (20 m hücreler)
   const CELL = 20, grid = new Map();
   const key = (cx, cz) => cx * 100003 + cz;
@@ -444,6 +461,7 @@ export async function buildWorld(scene, data, renderer) {
     const [x, z] = centroid(a.p);
     if (pointInPoly(x, z, data.campus)) labels.push({ name: { soccer: '⚽ Futbol sahası', basketball: '🏀 Basketbol sahası', tennis: '🎾 Tenis kortu', volleyball: '🏐 Voleybol sahası' }[a.s] || '🏟️ Saha', x, z, y: a.y + 3, minor: true });
   }
+  for (const t of bigTrees) labels.push({ name: `🎄 ${t.ad}`, x: t.x + t.r + 3, z: t.z, y: t.y + t.h + 1.5 });
   const seen = new Set();
   const places = labels.filter((l) => !l.minor && !seen.has(l.name) && seen.add(l.name)).sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
@@ -451,5 +469,5 @@ export async function buildWorld(scene, data, renderer) {
     .map((r) => { let L = 0; const seg = []; for (let i = 0; i < r.p.length - 1; i++) { const l = Math.hypot(r.p[i + 1][0] - r.p[i][0], r.p[i + 1][1] - r.p[i][1]); seg.push(l); L += l; } return { p: r.p, seg, L }; })
     .filter((w) => w.L > 40);
 
-  return { uniforms, isBlocked, topAt, heightAt, labels, places, walkways, update() {} };
+  return { uniforms, isBlocked, topAt, heightAt, labels, places, walkways, bigTrees, update() {} };
 }

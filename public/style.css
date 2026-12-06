@@ -166,3 +166,25 @@ body.playing .topbar .clock { display: none; }
   .chat[data-open="true"] { left: 50%; right: auto; width: min(460px, 70vw); transform: translateX(-50%); top: 50px; }
   .chat-log { max-height: 22vh; }
 }
+
+/* Ağaç süsleme paneli */
+.decor { position: fixed; left: 12px; top: 60px; z-index: 25; width: min(300px, calc(100vw - 24px)); background: var(--glass); border: 1px solid var(--gold); border-radius: 12px; backdrop-filter: blur(8px); padding-bottom: 8px; }
+.decor header, .decor footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 12px; }
+.decor header { border-bottom: 1px solid var(--line); }
+.decor h2 { margin: 0; font-size: 14px; }
+.decor header button { background: none; border: 0; font-size: 16px; }
+.decor-kinds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; padding: 10px 12px 4px; }
+.decor-kinds button { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; font-size: 20px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); border-radius: 8px; }
+.decor-kinds button span { font-size: 11px; }
+.decor-kinds button[aria-pressed="true"], .decor-colors button[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 2px var(--gold); }
+.decor-colors { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+.decor-colors button { width: 28px; height: 28px; border-radius: 50%; border: 2px solid rgba(255, 255, 255, .5); padding: 0; }
+.decor-hint { margin: 2px 12px; font-size: 12px; opacity: .8; }
+.decor footer button { background: rgba(255, 255, 255, .08); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; font-size: 12px; }
+.decor footer small { opacity: .7; font-size: 11px; }
+@media (pointer: coarse) {
+  .decor { top: auto; bottom: 8px; left: 8px; width: min(290px, calc(100vw - 150px)); }
+  .decor-kinds button { padding: 8px 2px; }
+  .decor-colors button { width: 32px; height: 32px; }
+}
+@media (pointer: coarse) and (max-height: 500px) { .decor { bottom: 4px; } .decor-hint { display: none; } .decor-kinds { padding-top: 6px; } }

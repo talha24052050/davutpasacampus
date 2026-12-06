@@ -47,3 +47,10 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Yeni dokunmatik düzen yalnızca bilgisayarda telefon taklidiyle (390×844 dikey, 844×390 yatay) denendi; gerçek bir telefonda, özellikle iPhone Safari'de denenmedi.
 - Joystick ve ▲ düğmesine aynı anda basma (koşarken zıplama) gerçek dokunmayla denenmedi.
 - Telefonda kamera iki parmakla yakınlaştırılıyor; tek parmakla bakış ile joystick'in çakışıp çakışmadığı gerçek cihazda kontrol edilmeli.
+
+## Ortabahçe süs ağaçları
+- Ağaçların yeri (kuzey -145,-99; güney -225,-1), boyu (13 m) ve biçimi (çam) tahmini; gerçekte Ortabahçe'de böyle iki ağaç yok, oyun için eklendi. Yerleri `data/overrides.json` → `susAgaclari`.
+- Süsler çok oyunculu sunucuda `kayit/susler.json` dosyasında saklanır (git'e girmez). Sunucu kapanıp açılınca süsler kalır, ama "geri al" yalnızca aynı oturumda takılan süsler için çalışır.
+- Kötüye kullanıma karşı yalnızca hız sınırı (0,2 sn) ve ağaç başına 400 süs sınırı var; süsleri silen bir yönetici aracı yok (gerekirse `kayit/susler.json` silinip sunucu yeniden başlatılır).
+- GitHub Pages (tek kişilik) sürümünde süsler yalnızca o tarayıcıda saklanır; arkadaşlar birbirinin süsünü görmez.
+- Gerçek telefonda dokunarak süs takma denenmedi (yalnızca masaüstü görünmez tarayıcıda denendi).

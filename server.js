@@ -1,14 +1,19 @@
-// Statik dosya sunucusu + çok oyunculu WebSocket (/ws). Hiçbir şey kaydedilmez.
+// Statik dosya sunucusu + çok oyunculu WebSocket (/ws).
+// Yalnızca ağaç süsleri (tür, renk, konum) kayit/susler.json dosyasında saklanır; başka hiçbir şey kaydedilmez.
 // Çalıştır: npm run build && npm start   (PORT ortam değişkeni, varsayılan 8080)
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
+import { SUS_TUR, SUS_MAX, susTemizle } from './src/susler-ortak.js';
 
 const PORT = Number(process.env.PORT) || 8080;
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const MAX_PLAYERS = 200;
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
+const KAYIT = path.join(ROOT, 'kayit', 'susler.json');
 const BOX = { minX: -910, maxX: 910, minZ: -1032, maxZ: 1032 };
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
@@ -46,6 +51,31 @@ const cleanText = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-�
 const validColor = (c) => typeof c === 'string' && /^#[0-9a-f]{3,6}$/i.test(c);
 const cleanLook = (l) => (l && ['shirt', 'pants', 'skin', 'hair'].every((k) => validColor(l[k])) ? { shirt: l.shirt, pants: l.pants, skin: l.skin, hair: l.hair } : null);
 const pub = (p) => ({ id: p.id, name: p.name, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v });
+// ---------- Ağaç süsleri ----------
+let trees = [];
+try { trees = JSON.parse(readFileSync(path.join(PUB, 'campus-data.json'), 'utf8')).bigTrees || []; } catch { console.warn('campus-data.json okunamadı: süs ağacı yok'); }
+let ornaments = []; // {id, tr, k, c, x, y, z, by}  by: takanın oturum numarası (kaydedilmez)
+let nextOrn = 1;
+try {
+  for (const o of JSON.parse(readFileSync(KAYIT, 'utf8'))) {
+    const c = susTemizle(o, trees);
+    if (c && ornaments.filter((q) => q.tr === c.tr).length < SUS_MAX) ornaments.push({ id: nextOrn++, ...c, by: 0 });
+  }
+  console.log(`${ornaments.length} süs yüklendi.`);
+} catch { /* henüz kayıt yok */ }
+const ornWire = (o) => [o.id, o.tr, SUS_TUR.indexOf(o.k), o.c, o.x, o.y, o.z, o.by];
+let saveTimer = null;
+function saveOrnaments() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      await mkdir(path.dirname(KAYIT), { recursive: true });
+      await writeFile(KAYIT + '.tmp', JSON.stringify(ornaments.map(({ id, by, ...o }) => o)));
+      await rename(KAYIT + '.tmp', KAYIT);
+    } catch (e) { console.warn('Süsler kaydedilemedi:', e.message); }
+  }, 2000);
+}
+
 function broadcast(obj, except) { const s = JSON.stringify(obj); for (const p of players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); }
 
 wss.on('connection', (ws) => {
@@ -64,8 +94,8 @@ wss.on('connection', (ws) => {
       if (players.size >= MAX_PLAYERS) { send({ t: 'error', text: 'Kampüs şu an dolu, biraz sonra tekrar dene.' }); return ws.close(); }
       const name = cleanText(m.name, 20);
       if (name.length < 2) { send({ t: 'error', text: 'Geçersiz takma ad.' }); return ws.close(); }
-      me = { id: nextId++, ws, name, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0 };
-      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub) });
+      me = { id: nextId++, ws, name, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0 };
+      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire) });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
       return;
@@ -80,6 +110,20 @@ wss.on('connection', (ws) => {
       const text = cleanText(m.text, 160); if (!text) return;
       me.lastChat = now;
       broadcast({ t: 'chat', id: me.id, name: me.name, text });
+    } else if (m.t === 'orn') {
+      const now = Date.now();
+      if (now - me.lastOrn < 200) return;
+      const c = susTemizle(m, trees); if (!c) return;
+      if (ornaments.filter((q) => q.tr === c.tr).length >= SUS_MAX) return send({ t: 'error', text: 'Bu ağaçta yer kalmadı 🎄' });
+      me.lastOrn = now;
+      const o = { id: nextOrn++, ...c, by: me.id };
+      ornaments.push(o); saveOrnaments();
+      broadcast({ t: 'orn', o: ornWire(o) });
+    } else if (m.t === 'unorn') {
+      const i = ornaments.findIndex((o) => o.id === m.id && o.by === me.id); // yalnızca kendi taktığını, bu oturumda
+      if (i < 0) return;
+      ornaments.splice(i, 1); saveOrnaments();
+      broadcast({ t: 'unorn', id: m.id });
     } else if (m.t === 'look') {
       const l = cleanLook(m.look); if (l) { me.look = l; broadcast({ t: 'look', id: me.id, look: l }, me); }
     }

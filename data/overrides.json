@@ -659,5 +659,22 @@
       "par": 0.8
     }
   },
-  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant"
+  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant",
+  "susAgaclari": [
+    {
+      "ad": "Ortabahçe Ağacı (kuzey)",
+      "x": -145,
+      "z": -99,
+      "h": 13,
+      "r": 4.6
+    },
+    {
+      "ad": "Ortabahçe Ağacı (güney)",
+      "x": -225,
+      "z": -1,
+      "h": 13,
+      "r": 4.6
+    }
+  ],
+  "_aciklama_susAgaclari": "Ortabahçe (OSM 625567217, kışla avlusu) içindeki iki yol halkasının ortasına konan, oyuncuların süsleyebildiği büyük çamlar. h: yükseklik, r: dip yarıçapı (m)."
 }

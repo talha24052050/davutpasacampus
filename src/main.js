@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { buildWorld } from './world.js';
 import { makeAvatar, randomLook, validLook, LOOK_OPTIONS } from './avatar.js';
 import { Net } from './net.js';
+import { createDecor } from './decor.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -161,6 +162,7 @@ const typing = () => document.activeElement && /INPUT|TEXTAREA/.test(document.ac
 addEventListener('keydown', (e) => {
   if (typing()) { if (e.key === 'Escape') document.activeElement.blur(); return; }
   if (!playing) return;
+  if (e.key === 'Escape' && decor?.isOpen()) { decor.close(); return; }
   if (e.key === 'Enter') { e.preventDefault(); openChat(true); $('chat-input').focus(); return; }
   if (e.key === 'm' || e.key === 'M') { toggleMap(); return; }
   if (e.key === 'g' || e.key === 'G') { togglePlaces(); return; }
@@ -373,6 +375,7 @@ function updateOthers(dt) {
 
 // ---------- Ağ ----------
 let myId = null, myName = '';
+let decor = null; // ağaç süsleme (aşağıda kurulur)
 // Statik barındırmada (GitHub Pages) sunucu yok: tek kişilik çalış. ?sunucu=wss://... ile bir sunucuya bağlanılabilir.
 const SERVER = new URLSearchParams(location.search).get('sunucu');
 const SOLO = !SERVER && (/\.github\.io$/.test(location.hostname) || location.protocol === 'file:' || new URLSearchParams(location.search).has('tek'));
@@ -387,6 +390,7 @@ const net = new Net({
       myId = m.id; if (typeof m.now === 'number') clockOffset = m.now - Date.now();
       $('online').dataset.state = 'online';
       m.players.forEach(addOther); updateCount();
+      if (Array.isArray(m.orn)) decor?.setAll(m.orn);
       sysMsg('Kampüse bağlandın. Merhaba de! 👋');
     } else if (m.t === 'join') { addOther(m.p); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
     else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); updateCount(); }
@@ -397,7 +401,9 @@ const net = new Net({
       chatMsg(m.name, m.text, m.id === myId);
       const o = m.id === myId ? meTag : others.get(m.id);
       if (o) { o.bubble.textContent = m.text; o.bubble.hidden = false; o.bubbleUntil = performance.now() + 7000; }
-    } else if (m.t === 'error') sysMsg(m.text);
+    } else if (m.t === 'orn') decor?.onAdd(m.o);
+    else if (m.t === 'unorn') decor?.remove(m.id);
+    else if (m.t === 'error') sysMsg(m.text);
   },
 });
 function updateCount() { $('online-count').textContent = `${others.size + 1} çevrimiçi`; $('vc-online').textContent = String(others.size + 1).padStart(3, '0'); }
@@ -464,6 +470,14 @@ $('chat-form').addEventListener('submit', (e) => {
   else net.send({ t: 'chat', text });
   inp.value = ''; inp.blur();
 });
+// ---------- Ağaç süsleme ----------
+// Paneli açınca karakteri ağaca döndür, kamerayı ağacı gösterecek şekilde arkaya al
+function openDecor(i) {
+  const t = world.bigTrees[i]; decor.open(i);
+  if (player.v === 0) player.rot = Math.atan2(t.x - player.x, t.z - player.z);
+  cam.auto = false; cam.yaw = Math.atan2(player.x - t.x, player.z - t.z); cam.pitch = Math.max(cam.pitch, 0.3); cam.dist = Math.max(cam.dist, 12);
+}
+decor = createDecor({ scene, camera, canvas, trees: world.bigTrees, solo: SOLO, send: (m) => { if (myId) net.send(m); else sysMsg('Çevrimdışısın; süs takılamadı.'); }, myId: () => myId, sysMsg, $ });
 $('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
@@ -490,6 +504,17 @@ function updatePrompt() {
         if (d < bd) { bd = d; best = id; }
       }
       if (best !== null) { const o = others.get(best); text = `🚌 E: ${o.name} adlı oyuncunun ringine bin`; act = () => { player.bus = best; setMode(4); }; }
+    }
+    // Süs ağacı: yanına gelince süsleme paneli
+    if (!text && player.v <= 2 && decor) {
+      if (decor.isOpen()) {
+        const t = world.bigTrees[decor.openTree()];
+        if (Math.hypot(t.x - player.x, t.z - player.z) > 30) decor.close();
+        else { text = '🎄 Ağaca tıkla / dokun: süs tak · E: bitir'; act = () => decor.close(); }
+      } else {
+        const i = decor.nearTree(player.x, player.z);
+        if (i >= 0) { text = `🎄 E: ${world.bigTrees[i].ad} · süsle`; act = () => openDecor(i); }
+      }
     }
   }
   promptAct = act;
