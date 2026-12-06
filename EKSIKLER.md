@@ -58,3 +58,9 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Kötüye kullanıma karşı yalnızca hız sınırı (0,2 sn) ve ağaç başına 400 süs sınırı var; süsleri silen bir yönetici aracı yok (gerekirse `kayit/susler.json` silinip sunucu yeniden başlatılır).
 - GitHub Pages (tek kişilik) sürümünde süsler yalnızca o tarayıcıda saklanır; arkadaşlar birbirinin süsünü görmez.
 - Gerçek telefonda dokunarak süs takma denenmedi (yalnızca masaüstü görünmez tarayıcıda denendi).
+
+## Davutpaşa Fırtınası
+- Ortalama 10–15 dakikada bir, 60–120 sn süren fırtına; sıklık, şiddet (en çok ~80 km/sa) ve rüzgâr adları (Lodos, Poyraz…) oyun için seçildi, gerçek Davutpaşa rüzgâr verisi değil.
+- Fizik: yürürken savrulma (havadayken daha çok), scooter rüzgâra karşı %45'e kadar yavaşlar/arkadan hızlanır, halı sürüklenir/sallanır/yükselip alçalır. Ring etkilenmez. Diğer oyuncuların savrulması onların konum bilgisiyle gelir.
+- Parçacıklar telefonda 180, masaüstünde 500. Gerçek telefonda performans denenmedi; ağaçlar sallanmıyor.
+- Test: sunucuda RUZGAR_TEST=1 (hemen başlar), RUZGAR_SURE_MS / RUZGAR_ARALIK_MS; tek kişilik modda adres sonuna ?firtina.

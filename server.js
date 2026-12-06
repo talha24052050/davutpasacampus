@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { SUS_TUR, SUS_MAX, susTemizle } from './src/susler-ortak.js';
+import { createStormScheduler } from './src/ruzgar-ortak.js';
 
 const PORT = Number(process.env.PORT) || 8080;
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
@@ -78,6 +79,15 @@ function saveOrnaments() {
 
 function broadcast(obj, except) { const s = JSON.stringify(obj); for (const p of players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); }
 
+// ---------- Davutpaşa Fırtınası ----------
+const firtina = createStormScheduler({
+  immediate: Boolean(process.env.RUZGAR_TEST),
+  delayMs: process.env.RUZGAR_GECIKME_MS ? Number(process.env.RUZGAR_GECIKME_MS) : undefined,
+  durationMs: process.env.RUZGAR_SURE_MS ? Number(process.env.RUZGAR_SURE_MS) : undefined,
+  intervalMs: process.env.RUZGAR_ARALIK_MS ? Number(process.env.RUZGAR_ARALIK_MS) : undefined,
+  onChange: (storm) => broadcast({ t: 'wind', storm }),
+});
+
 wss.on('connection', (ws) => {
   let me = null, budget = 60, alive = true;
   ws.on('pong', () => { alive = true; });
@@ -95,7 +105,7 @@ wss.on('connection', (ws) => {
       const name = cleanText(m.name, 20);
       if (name.length < 2) { send({ t: 'error', text: 'Geçersiz takma ad.' }); return ws.close(); }
       me = { id: nextId++, ws, name, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0 };
-      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire) });
+      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), wind: firtina.get() });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
       return;
