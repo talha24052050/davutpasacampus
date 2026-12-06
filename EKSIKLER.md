@@ -86,3 +86,9 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Fizik: yürürken savrulma (havadayken daha çok), scooter rüzgâra karşı %45'e kadar yavaşlar/arkadan hızlanır, halı sürüklenir/sallanır/yükselip alçalır. Ring etkilenmez. Diğer oyuncuların savrulması onların konum bilgisiyle gelir.
 - Parçacıklar telefonda 180, masaüstünde 500. Gerçek telefonda performans denenmedi; ağaçlar sallanmıyor.
 - Test: sunucuda RUZGAR_TEST=1 (hemen başlar), RUZGAR_SURE_MS / RUZGAR_ARALIK_MS; tek kişilik modda adres sonuna ?firtina.
+## Kütüphane: yer kapma ve Pomodoro
+- Çalışma alanları Merkez Kütüphanesi ve İlhan Varank Kütüphanesi'nin önündeki boş yerlere kondu (bina ve yollara çarpmayacak şekilde hesaplandı); gerçekte orada bank/masa olup olmadığı doğrulanmadı. Her alanda 8 kişilik yer var.
+- Yerleri ve tamamlanan Pomodoro'ları sunucu tutar; kaydedilmez, sunucu yeniden başlayınca taçlar sıfırlanır. Tek kişilik modda taç sayısı tarayıcıda saklanır.
+- "Gerçekten ders çalışıyor mu" bilinemez: taç, 25 dk boyunca bankta kesintisiz oturana verilir (sekme arka planda olabilir).
+- Sekme arka plandayken tarayıcı oyunu durdurur ama sunucu sayar; tarayıcılar arka plandaki sekmeleri bir süre sonra uyutabilir/bağlantıyı kesebilir (özellikle telefonda) — o zaman oturma biter. Uzun süre açık bırakma gerçek tarayıcıda denenmedi.
+- Test: sunucuda POMO_DK / MOLA_DK (dakika) ile süreler kısaltılabilir.

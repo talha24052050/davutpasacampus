@@ -12,6 +12,7 @@ import { SUS_TUR, SUS_MAX, susTemizle } from './src/susler-ortak.js';
 import { fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './src/fakulte-ortak.js';
 import { DUR_HIZ, YOLCU_YAKIN, TEPKI_ARALIK, yakinDurak } from './src/ring-ortak.js';
 import { createStormScheduler } from './src/ruzgar-ortak.js';
+import { KOLTUKLAR, OTUR_YAKIN, POMO_MS, MOLA_MS, pomodoroDurum } from './src/kutuphane-ortak.js';
 
 const PORT = Number(process.env.PORT) || 8080;
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
@@ -66,7 +67,7 @@ const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const cleanText = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const validColor = (c) => typeof c === 'string' && /^#[0-9a-f]{3,6}$/i.test(c);
 const cleanLook = (l) => (l && ['shirt', 'pants', 'skin', 'hair'].every((k) => validColor(l[k])) ? { shirt: l.shirt, pants: l.pants, skin: l.skin, hair: l.hair } : null);
-const pub = (p) => ({ id: p.id, name: p.name, fak: p.fak, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v, puan: p.puan });
+const pub = (p) => ({ id: p.id, name: p.name, fak: p.fak, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v, puan: p.puan, pomo: p.pomo, otur: p.otur && { s: p.otur.s, t0: p.otur.t0 } });
 
 // ---------- Ortabahçe bölge hakimiyeti (yalnızca bellekte, kaydedilmez) ----------
 let zone = { o: null, c: {} };
@@ -111,6 +112,25 @@ function kaptanPuani(yolcu, tur, x, z) {
   sofor.odul.set(key, now); sofor.puan++;
   broadcast({ t: 'kaptan', id: sofor.id, puan: sofor.puan, durak: durak.ad, yolcu: yolcu.name, tur });
 }
+// ---------- Kütüphane: yer kapma ve Pomodoro (yalnızca bellekte) ----------
+const POMO = Number(process.env.POMO_DK) > 0 ? Number(process.env.POMO_DK) * 60_000 : POMO_MS;
+const MOLA = Number(process.env.MOLA_DK) > 0 ? Number(process.env.MOLA_DK) * 60_000 : MOLA_MS;
+const koltuk = new Map(); // koltuk no -> oyuncu id
+function kalk(p) {
+  if (!p.otur) return;
+  if (koltuk.get(p.otur.s) === p.id) koltuk.delete(p.otur.s);
+  broadcast({ t: 'koltuk', s: p.otur.s, id: 0 });
+  p.otur = null;
+}
+// Oturarak kesintisiz tamamlanan her Pomodoro için "4.00 Ortalama" tacı (sunucu saatine göre)
+setInterval(() => {
+  const now = Date.now();
+  for (const p of players.values()) {
+    if (!p.otur) continue;
+    const { tamam } = pomodoroDurum(now - p.otur.t0, POMO, MOLA);
+    if (tamam > p.otur.n) { p.pomo += tamam - p.otur.n; p.otur.n = tamam; broadcast({ t: 'pomo', id: p.id, n: p.pomo }); }
+  }
+}, 2000);
 
 function broadcast(obj, except) { const s = JSON.stringify(obj); for (const p of players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); }
 
@@ -140,8 +160,8 @@ wss.on('connection', (ws) => {
       const name = cleanText(m.name, 20);
       if (name.length < 2) { send({ t: 'error', text: 'Geçersiz takma ad.' }); return ws.close(); }
       const fak = fakulteTemizle(m.fak, 'misafir');
-      me = { id: nextId++, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0 };
-      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get() });
+      me = { id: nextId++, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0, pomo: 0, otur: null };
+      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get(), pomoMs: POMO, molaMs: MOLA });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
       return;
@@ -152,6 +172,7 @@ wss.on('connection', (ws) => {
       me.r = clamp(num(m.r), -50, 50); me.m = clamp(num(m.m), 0, 40);
       me.h = clamp(num(m.h), 0, 250); me.v = clamp(Math.trunc(num(m.v)), 0, 4); me.dirty = true;
       if (prevV !== me.v && (prevV === 4 || me.v === 4)) kaptanPuani(me, prevV === 4 ? 'in' : 'bin', prevV === 4 ? px : me.x, prevV === 4 ? pz : me.z); // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu
+      if (me.otur && (me.v !== 0 || Math.hypot(me.x - KOLTUKLAR[me.otur.s].x, me.z - KOLTUKLAR[me.otur.s].z) > 2)) kalk(me); // yerinden kalktı // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu
     } else if (m.t === 'chat') {
       const now = Date.now();
       if (now - me.lastChat < 1200) return send({ t: 'error', text: 'Biraz yavaş yaz 🙂' });
@@ -177,12 +198,23 @@ wss.on('connection', (ws) => {
       if (!(k === 0 || k === 1 ? me.v === 4 : k === 2 && me.v === 3) || now - me.lastTepki < TEPKI_ARALIK) return;
       me.lastTepki = now;
       broadcast({ t: 'tepki', id: me.id, k });
+    } else if (m.t === 'otur') {
+      const k = KOLTUKLAR[m.s];
+      if (!Number.isInteger(m.s) || !k || me.v !== 0) return;
+      if (Math.hypot(me.x - k.x, me.z - k.z) > OTUR_YAKIN) return send({ t: 'error', text: 'Bu yere oturmak için yanına git.' });
+      if (koltuk.has(m.s) && koltuk.get(m.s) !== me.id) return send({ t: 'error', text: 'Bu yer dolu 📚' });
+      if (me.otur) kalk(me);
+      me.otur = { s: m.s, t0: Date.now(), n: 0 }; koltuk.set(m.s, me.id);
+      broadcast({ t: 'koltuk', s: m.s, id: me.id, t0: me.otur.t0 });
+    } else if (m.t === 'kalk') {
+      if (me.otur) kalk(me);
     } else if (m.t === 'look') {
       const l = cleanLook(m.look); if (l) { me.look = l; broadcast({ t: 'look', id: me.id, look: l }, me); }
     }
   });
   ws.on('close', () => {
     clearInterval(hb); clearInterval(refill);
+    if (me?.otur) kalk(me);
     if (me && players.delete(me.id)) broadcast({ t: 'leave', id: me.id });
   });
 });

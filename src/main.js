@@ -7,6 +7,7 @@ import { createYemekhane } from './yemekhane.js';
 import { createKediler } from './kediler.js';
 import { createRing } from './ring-durak.js';
 import { createRuzgar } from './ruzgar.js';
+import { createKutuphane } from './kutuphane.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -426,12 +427,13 @@ const net = new Net({
       myId = m.id; if (typeof m.now === 'number') clockOffset = m.now - Date.now();
       $('online').dataset.state = 'online';
       m.players.forEach(addOther); updateCount();
+      kutuphane.welcome(m);
       if (Array.isArray(m.orn)) decor?.setAll(m.orn);
       if (m.zone) world.setZone(m.zone);
       if ('wind' in m) ruzgar.setStorm(m.wind);
       sysMsg('Kampüse bağlandın. Merhaba de! 👋');
     } else if (m.t === 'join') { addOther(m.p); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
-    else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); updateCount(); }
+    else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); kutuphane.onLeave(m.id); updateCount(); }
     else if (m.t === 'snap') {
       for (const [id, x, z, r, s, h, v] of m.p) { const o = others.get(id); if (o) { o.tx = x; o.tz = z; o.tr = r; o.m = s; o.th = h || 0; setRide(o, VEH_OK(v)); } }
     } else if (m.t === 'look') { const o = others.get(m.id); if (o && validLook(m.look)) o.a.setLook(m.look); }
@@ -443,6 +445,8 @@ const net = new Net({
     else if (m.t === 'tepki') ring.onTepki(m);
     else if (m.t === 'kaptan') ring.onKaptan(m);
     else if (m.t === 'wind') ruzgar.setStorm(m.storm);
+    else if (m.t === 'koltuk') kutuphane.onKoltuk(m);
+    else if (m.t === 'pomo') kutuphane.onPomo(m);
     else if (m.t === 'unorn') decor?.remove(m.id);
     else if (m.t === 'zone') world.setZone(m);
     else if (m.t === 'sys') sysMsg(m.text);
@@ -527,6 +531,8 @@ const ring = createRing({ scene, world, data, others, meEnt, meTag, player, myId
 // ---------- Davutpaşa Fırtınası ----------
 const ruzgar = createRuzgar({ scene, camera, sharedNow, solo: SOLO, sysMsg, touch: TOUCH, camYaw: () => cam.yaw });
 if (new URLSearchParams(location.search).has('test')) window.__ruzgar = ruzgar; // görünmez tarayıcı testleri için
+// ---------- Kütüphane: yer kapma ve Pomodoro ----------
+const kutuphane = createKutuphane({ scene, world, player, avatar: me, meTag, others, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg });
 $('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
@@ -581,6 +587,8 @@ function updatePrompt() {
         act = () => { const ilk = !kediler.takipte(h); kediler.sev(h); if (ilk) sysMsg(`${kediler.simge(h)} ${h.ad} ${h.tur === 'kopek' ? 'kuyruğunu salladı' : 'mırladı'} ve 1 dakika seni takip edecek.`); };
       }
     }
+    // Kütüphane bankları: otur / kalk
+    if ((!text || kutuphane.oturuyor()) && player.v === 0) { const k = kutuphane.istem(); if (k) { text = k.text; act = k.act; } }
   }
   promptAct = act;
   if (text !== promptText) { promptText = text; const el = $('prompt'); el.textContent = text; el.hidden = !text; }
@@ -769,6 +777,7 @@ function updateSoloZone(dt) {
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), now = performance.now();
   updatePlayer(dt);
+  kutuphane.update(dt);
   updateNpcs(dt);
   ring.update(dt);
   ruzgar.update(dt);
