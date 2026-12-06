@@ -4,7 +4,7 @@ Yapılan bir işte eksik kalan, tahmine dayanan ya da doğrulanmayan her şey bu
 
 ## Binalar (drone modellerinden işlenenler)
 Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel referans).
-İşlenecek modeller: ~~1-2-3 E.Elektronik/Fen-Edb/Kimya~~, ~~4 Kütüphane~~, ~~5 İnşaat~~, ~~6 Kapalı Spor Salonu~~, 7 Kapalı Yüzme Havuzu, 8 İİBF, 9 Yemekhane, 10 Kız Yurdu, 11 Eğitim, 12 Yabancı Diller YO, 13 İdari Bina.
+İşlenecek modeller: ~~1-2-3 E.Elektronik/Fen-Edb/Kimya~~, ~~4 Kütüphane~~, ~~5 İnşaat~~, ~~6 Kapalı Spor Salonu~~, ~~7 Kapalı Yüzme Havuzu~~, 8 İİBF, 9 Yemekhane, 10 Kız Yurdu, 11 Eğitim, 12 Yabancı Diller YO, 13 İdari Bina.
 
 - Dış ayrıntı sistemi eklendi (cephe tipi, uç cephe rengi, korkuluk, kat silmesi, sütun, saçak, ışıklık). Bununla ilgili kalanlar:
   - Kütüphane: sütunların hangi cephede olduğu (giriş yönü) tahmin; ekranda yalnızca uzaktan görüldü.
@@ -17,6 +17,7 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
   - Kütüphanenin ek binası (OSM 1133802116) konumdan eşleştirildi.
   - İnşaat Fakültesi: hangi kare bloğun A/B/C, hangisinin D/E/F olduğu modelden ayırt edilemedi; hepsine aynı görünüm verildi. Kırmızı merdiven kuleleri haritadaki 10x10 m'lik küçük binalarla eşleştirildi.
   - Kapalı Spor Salonu: OSM'de adı yok; havuz ve tenis kortlarının yanındaki 38x49 m'lik bina (OSM 1052801544, etiketi 'commercial') olarak eşleştirildi ve adı verildi. Yanlışsa doğru bina söylenmeli.
+  - Kapalı Yüzme Havuzu: teknik bölüm (çatısı makineli alçak kısım) otopark tarafındaki kısa uca konuldu; derinliği (%22, ~11 m) ve yüksekliği (7 m) tahmin. Çatı makinelerinin yerleri rastgele.
   - Kimya-Metalurji çatıları tonoz olarak duruyor; drone görüntüsünde alçak eğimli açık gri metal görünüyor.
 - Kampüste bir de "Merkez Kütüphanesi" (OSM 1389339349) var; hangi modelde olduğu belli değil, henüz işlenmedi.
 - Yapı İşleri'ne gönderilen vaziyet planı / kat bilgisi e-postasının cevabı bekleniyor.

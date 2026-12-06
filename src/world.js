@@ -241,6 +241,15 @@ function buildingDetails(b, r, wall, out) {
     const [x, z] = at(u * r.L / 2, side * (r.W / 2 + d / 2));
     box(r.L * w, 0.35, d, x, b.b + y, z, r.a, cc);
   }
+  if (b.mk) { // çatıda klima / havalandırma makineleri
+    const { n = 8, c: cc = '#b9bec2', fr = 0.8 } = b.mk;
+    let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let i = 0; i < n; i++) {
+      const sx = 1.5 + rnd() * 3, sz = 1.2 + rnd() * 2.2, sy = 0.8 + rnd() * 1.4;
+      const [x, z] = at((rnd() - 0.5) * (r.L * fr - sx), (rnd() - 0.5) * (r.W * fr - sz));
+      box(sx, sy, sz, x, top + sy / 2, z, r.a, i % 3 ? cc : '#8f969c');
+    }
+  }
   if (b.sk) {
     const { n = 4, w = 2, dir = 'v', fr = 0.75, c: cc = '#34465a', h = 0.8 } = b.sk;
     const y = top + (b.rs ? (b.rh || 2.5) - 0.15 : 0) + h / 2 - 0.1;
@@ -325,7 +334,7 @@ export async function buildWorld(scene, data, renderer) {
       } catch { /* çatı katı üretilemedi */ }
     }
     // Cephe: uzun yüzler fs, kısa (uç) yüzler es tipinde ve ec renginde
-    const rr = (b.ec || b.es !== undefined || b.col || b.sk || b.can) ? orientedRect(b.p) : null;
+    const rr = (b.ec || b.es !== undefined || b.col || b.sk || b.can || b.mk) ? orientedRect(b.p) : null;
     const ua = rr ? [Math.cos(rr.a), Math.sin(rr.a)] : null, endC = b.ec ? C(b.ec) : wall;
     const fh = b.fh || 3.3, bay = b.bay || 2.8, fs = b.fs ?? 0, es = b.es ?? fs;
     const nrm = g.attributes.normal, cnt = nrm.count, cols = new Float32Array(cnt * 3), base = new Float32Array(cnt).fill(b.b), fac = new Float32Array(cnt * 4);

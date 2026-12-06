@@ -161,6 +161,15 @@ for (const e of elements) {
       }
       const ov = OVERRIDES[e.id];
       if (ov) for (const [k, v] of Object.entries(ov)) if (k !== 'kaynak' && k !== 'not') o[k] = v;
+      // kes: {kenar i, oran f, ...}: dikdörtgen ayak izini i. kenara paralel keserek o kenar tarafında ayrı bir ek bina oluştur
+      if (o.kes && o.p.length === 4) {
+        const { kenar: i, oran: f, ...ek } = o.kes; delete o.kes;
+        const P = o.p, a = P[i], b = P[(i + 1) % 4], c = P[(i + 2) % 4], d = P[(i + 3) % 4];
+        const lerp = (p, q) => [+(p[0] + (q[0] - p[0]) * f).toFixed(1), +(p[1] + (q[1] - p[1]) * f).toFixed(1)];
+        const a2 = lerp(a, d), b2 = lerp(b, c);
+        buildings.push({ id: `${o.id}-ek`, p: [a, b, b2, a2], h: o.h, c: o.c, ...ek });
+        o.p = [a2, b2, c, d];
+      } else delete o.kes;
       buildings.push(o);
     }
     continue;

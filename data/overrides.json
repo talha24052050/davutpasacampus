@@ -416,6 +416,30 @@
         "h": 0.6
       }
     },
+    "900528409": {
+      "h": 8.5,
+      "rs": "v",
+      "rh": 2.6,
+      "wc": "#ecebe7",
+      "rc": "#d5dadd",
+      "fs": 3,
+      "fh": 4,
+      "bay": 3.5,
+      "kes": {
+        "kenar": 0,
+        "oran": 0.22,
+        "h": 7,
+        "wc": "#e6e5e1",
+        "rc": "#c9ccc8",
+        "fs": 1,
+        "par": 1.1,
+        "mk": {
+          "n": 9
+        }
+      },
+      "kaynak": "https://sketchfab.com/3d-models/7-ytu-davutpasa-kapali-yuzme-havuzu-8730bbb99bf34a208775eac3840c3570",
+      "not": "Ana salon alçak tonoz metal çatılı; otopark tarafındaki kısa uçta daha alçak, çatısı klima makineleriyle dolu teknik bölüm (kes ile ayrıldı, derinlik tahmini %22)."
+    },
     "1052801544": {
       "n": "Kapalı Spor Salonu",
       "h": 9,
@@ -464,5 +488,5 @@
       "par": 0.8
     }
   },
-  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri"
+  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar"
 }
