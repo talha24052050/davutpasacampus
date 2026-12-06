@@ -3,6 +3,7 @@ import { buildWorld } from './world.js';
 import { makeAvatar, randomLook, validLook, LOOK_OPTIONS } from './avatar.js';
 import { Net } from './net.js';
 import { createDecor } from './decor.js';
+import { createKediler } from './kediler.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -328,7 +329,10 @@ const npcs = [];
     npcs.push({ a, w, v: 1.1 + rnd() * 0.6, off: rnd() * w.L * 2, px: 0, pz: 0 });
   }
 }
+const kediler = createKediler({ scene, world, sharedNow }); // kampüs kedileri ve köpekleri
+if (new URLSearchParams(location.search).has('test')) window.__oyun = { player, kediler }; // görünmez tarayıcı testleri için
 function updateNpcs(dt) {
+  kediler.update(dt, player);
   const t = sharedNow() / 1000;
   for (const n of npcs) {
     const L = n.w.L; let s = (t * n.v + n.off) % (2 * L); if (s > L) s = 2 * L - s;
@@ -514,6 +518,14 @@ function updatePrompt() {
       } else {
         const i = decor.nearTree(player.x, player.z);
         if (i >= 0) { text = `🎄 E: ${world.bigTrees[i].ad} · süsle`; act = () => openDecor(i); }
+      }
+    }
+    // Kampüs kedisi/köpeği: E ile sev, 1 dk peşinden gelsin
+    if (!text && player.v === 0) {
+      const h = kediler.yakin(player.x, player.z);
+      if (h) {
+        text = kediler.takipte(h) ? `${kediler.simge(h)} ${h.ad} peşinde · E: bir daha sev` : `${kediler.simge(h)} E: ${kediler.ismi(h)} sev`;
+        act = () => { const ilk = !kediler.takipte(h); kediler.sev(h); if (ilk) sysMsg(`${kediler.simge(h)} ${h.ad} ${h.tur === 'kopek' ? 'kuyruğunu salladı' : 'mırladı'} ve 1 dakika seni takip edecek.`); };
       }
     }
   }

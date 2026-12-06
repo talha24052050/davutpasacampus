@@ -58,3 +58,9 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Kötüye kullanıma karşı yalnızca hız sınırı (0,2 sn) ve ağaç başına 400 süs sınırı var; süsleri silen bir yönetici aracı yok (gerekirse `kayit/susler.json` silinip sunucu yeniden başlatılır).
 - GitHub Pages (tek kişilik) sürümünde süsler yalnızca o tarayıcıda saklanır; arkadaşlar birbirinin süsünü görmez.
 - Gerçek telefonda dokunarak süs takma denenmedi (yalnızca masaüstü görünmez tarayıcıda denendi).
+
+## Kampüs kedileri ve köpekleri
+- 7 kedi (Tekir, Pamuk, Zeytin, Paşa, Duman, Mırmır, Karamel) ve 2 köpek (Karabaş, Çomar); isimler, renkler ve yuva yerleri (Ortabahçe, Büyük Ev, Hokka, Kayıntı çevresi) uydurma/tahmini.
+- Dolaşma ortak saate bağlı, herkes aynı yerde görür. Ama "takip" yalnızca seveninin ekranında: diğer oyuncular hayvanı yuvasında dolaşırken görür (sunucuya iletilmiyor).
+- Hayvanlar binalara girmez ama ağaç, bank gibi küçük engellerin içinden geçebilir; takipte çok hızlı koşarsan (scooter/halı) geride kalır, sonra yuvasına döner.
+- Görünmez tarayıcı Büyük Ev çevresinde saniyede 1 kare çizdiği için takip, oyun adımları elle ilerletilerek doğrulandı; gerçek tarayıcıda/telefonda denenmedi.
