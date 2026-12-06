@@ -631,6 +631,61 @@
         "h": 0.6
       }
     },
+    "900518084": {
+      "h": 13.8,
+      "wc": "#5a6066",
+      "rc": "#a8c1d4",
+      "ec": "#b5bcc2",
+      "fs": 0,
+      "es": 0,
+      "fh": 3.4,
+      "bay": 3.4,
+      "par": 0.7,
+      "parc": "#e6e8ea",
+      "sb": [
+        {
+          "y": 3.6,
+          "h": 0.35,
+          "c": "#eaeced"
+        },
+        {
+          "y": 7.1,
+          "h": 0.4,
+          "c": "#cf2a2f"
+        },
+        {
+          "y": 10.5,
+          "h": 0.4,
+          "c": "#eaeced"
+        }
+      ],
+      "kn": [
+        {
+          "a": 5,
+          "b": 7,
+          "tip": "cam",
+          "w": 3.2,
+          "off": 8.8,
+          "h": 0.75,
+          "c": "#445768"
+        },
+        {
+          "a": 20,
+          "b": 22,
+          "tip": "cam",
+          "w": 2.8,
+          "off": 7.2,
+          "h": 0.75,
+          "c": "#445768"
+        }
+      ],
+      "mk": {
+        "n": 20,
+        "fr": 0.85
+      },
+      "kaynak": "https://sketchfab.com/3d-models/11-ytu-davutpasa-egitim-fakultesi-78286a645f724616bb477379f20f72dd (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Eğitim Fakültesi: 4 kat, koyu gri cephe, beyaz ve kırmızı çıkmalı pencere çerçeveleri (silmelerle), açık mavi-gri düz çatıda boyuna ışıklık şeritleri ve klima üniteleri."
+    },
     "900528409": {
       "h": 8.5,
       "rs": "v",
