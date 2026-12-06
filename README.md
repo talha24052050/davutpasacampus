@@ -50,6 +50,12 @@ out body geom;
 
 Bina kat planları YTÜ Yapı İşleri Daire Başkanlığı'ndadır ve kamuya açık değildir.
 
+## GitHub Pages (tek kişilik)
+`main` dalına her push'ta `.github/workflows/pages.yml` oyunu derler ve `public/` klasörünü yayınlar:
+https://talha24052050.github.io/davutpasacampus/
+Pages'te sunucu olmadığı için oyun tek kişilik açılır (sohbet yalnızca kendi ekranında görünür).
+Bir sunucu çalışıyorsa `?sunucu=wss://adres/ws` ile ona bağlanılabilir. Yerelde tek kişilik denemek için `?tek=1`.
+
 ## Yayına alma
 Herhangi bir Node.js sunucusunda (VPS, Render, Fly.io, Railway…) `npm run build && npm start`.
 Önüne HTTPS veren bir vekil (Cloudflare, Caddy, nginx) koyarsan WebSocket otomatik `wss://` olur.

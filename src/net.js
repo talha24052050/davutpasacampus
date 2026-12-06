@@ -1,7 +1,7 @@
 // WebSocket istemcisi: bağlan, kopunca artan aralıklarla yeniden dene.
 export class Net {
-  constructor({ onStatus, onMessage }) { this.onStatus = onStatus; this.onMessage = onMessage; this.ws = null; this.wanted = false; this.attempt = 0; }
-  url() { return `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`; }
+  constructor({ onStatus, onMessage, server = null }) { this.onStatus = onStatus; this.onMessage = onMessage; this.server = server; this.ws = null; this.wanted = false; this.attempt = 0; }
+  url() { return this.server || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`; }
   connect(name, look) { this.name = name; this.look = look; this.wanted = true; this.open(); }
   open() {
     if (!this.wanted || this.ws) return;

@@ -363,7 +363,11 @@ function updateOthers(dt) {
 
 // ---------- Ağ ----------
 let myId = null, myName = '';
+// Statik barındırmada (GitHub Pages) sunucu yok: tek kişilik çalış. ?sunucu=wss://... ile bir sunucuya bağlanılabilir.
+const SERVER = new URLSearchParams(location.search).get('sunucu');
+const SOLO = !SERVER && (/\.github\.io$/.test(location.hostname) || location.protocol === 'file:' || new URLSearchParams(location.search).has('tek'));
 const net = new Net({
+  server: SERVER && /^wss?:\/\//.test(SERVER) ? SERVER : null,
   onStatus(s) {
     const pill = $('online'); pill.dataset.state = s;
     if (s !== 'online') { $('online-count').textContent = s === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı'; for (const id of [...others.keys()]) removeOther(id); }
@@ -444,7 +448,8 @@ $('chat-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const inp = $('chat-input'), text = inp.value.trim();
   if (!text) { inp.blur(); return; }
-  if (!myId) sysMsg('Çevrimdışısın; mesaj gönderilemedi.');
+  if (SOLO) { chatMsg(myName || meTag.nm.textContent, text, true); meTag.bubble.textContent = text; meTag.bubble.hidden = false; meTag.bubbleUntil = performance.now() + 7000; }
+  else if (!myId) sysMsg('Çevrimdışısın; mesaj gönderilemedi.');
   else net.send({ t: 'chat', text });
   inp.value = ''; inp.blur();
 });
@@ -613,7 +618,8 @@ $('welcome-form').addEventListener('submit', (e) => {
   playing = true; cam.auto = false; cam.dist = 9; cam.pitch = 0.3; cam.yaw = 0;
   meTag.nm.textContent = name; meTag.tag.hidden = false;
   $('hud').hidden = false; document.body.classList.add('playing');
-  net.connect(name, look);
+  if (SOLO) { $('online').dataset.state = 'offline'; $('online-count').textContent = 'Tek kişilik'; sysMsg('Tek kişilik moddasın: kampüsü özgürce gez. Çok oyunculu için sunuculu sürüm gerekir.'); }
+  else net.connect(name, look);
   canvas.focus();
 });
 
