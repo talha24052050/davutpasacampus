@@ -6,6 +6,7 @@ import { createDecor } from './decor.js';
 import { createYemekhane } from './yemekhane.js';
 import { createKediler } from './kediler.js';
 import { createRing } from './ring-durak.js';
+import { createRuzgar } from './ruzgar.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -261,7 +262,7 @@ function updatePlayer(dt) {
     let dx = 0, dz = 0;
     if (mag > 0.05) { const sy = Math.sin(cam.yaw), cy = Math.cos(cam.yaw), n = Math.hypot(fw, rt); dx = (-sy * fw + cy * rt) / n; dz = (-cy * fw - sy * rt) / n; }
     if (v === 0) {
-      speed = mag * (run ? 11 : 4.5) * yemek.hiz();
+      speed = mag * (run ? 11 : 4.5) * yemek.hiz() * (1 + 0.3 * ruzgar.yardim(dx, dz)); // yemek takviyesi; rüzgâra karşı yavaş, arkadan hızlı
       if (mag > 0.05) {
         const rise = world.heightAt(player.x + dx, player.z + dz) - world.heightAt(player.x, player.z); // yokuş yukarı yavaşla
         const k = (speed * dt) / (1 + Math.max(0, rise) * 1.4);
@@ -269,7 +270,7 @@ function updatePlayer(dt) {
         player.rot += wrapA(Math.atan2(dx, dz) - player.rot) * Math.min(1, dt * 12);
       }
     } else {
-      const top = v === 1 ? (run ? 10.5 : 7) : (run ? 28 : 13), target = mag * top;
+      const top = v === 1 ? (run ? 10.5 : 7) : (run ? 28 : 13), target = mag * top * (v === 1 ? 1 + 0.45 * ruzgar.yardim(Math.sin(player.rot), Math.cos(player.rot)) : 1);
       const acc = target > player.vel ? (v === 1 ? 5 : 9) : 8;
       player.vel += Math.sign(target - player.vel) * Math.min(Math.abs(target - player.vel), acc * dt);
       if (mag > 0.05) { const turn = (v === 1 ? 3.2 : 4.5) * dt; player.rot += THREE.MathUtils.clamp(wrapA(Math.atan2(dx, dz) - player.rot), -turn, turn); }
@@ -288,6 +289,18 @@ function updatePlayer(dt) {
         player.fy = Math.max(player.fy, world.heightAt(player.x, player.z) + 0.6);
       }
       speed = Math.abs(player.vel);
+    }
+  }
+  // Davutpaşa Fırtınası: yürürken savrul, halıda sürüklen ve sallan (ring etkilenmez)
+  const W = ruzgar.w;
+  if (W.active && (v === 0 || v === 1 || v === 2)) {
+    const s = W.strength, tt = performance.now() / 1000;
+    if (v === 0) { const k = (player.jy > 0 ? 3.5 : 1.3) * s * dt; tryMove(W.wx * k, W.wz * k, (x, z) => world.isBlocked(x, z)); }
+    else if (v === 1) { const k = 0.6 * s * dt; tryMove(W.wx * k, W.wz * k, (x, z) => world.isBlocked(x, z, 0.5)); }
+    else {
+      const k = 4.5 * s * dt; tryMove(W.wx * k, W.wz * k, (x, z) => world.topAt(x, z) > player.fy - 0.4);
+      player.rot += Math.sin(tt * 2.3) * s * 0.9 * dt;
+      player.fy = Math.max(world.heightAt(player.x, player.z) + 0.6, player.fy + (Math.sin(tt * 1.6) * 1.4 + W.gust * 2) * s * dt);
     }
   }
   const b = data.box;
@@ -415,6 +428,7 @@ const net = new Net({
       m.players.forEach(addOther); updateCount();
       if (Array.isArray(m.orn)) decor?.setAll(m.orn);
       if (m.zone) world.setZone(m.zone);
+      if ('wind' in m) ruzgar.setStorm(m.wind);
       sysMsg('Kampüse bağlandın. Merhaba de! 👋');
     } else if (m.t === 'join') { addOther(m.p); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
     else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); updateCount(); }
@@ -428,6 +442,7 @@ const net = new Net({
     } else if (m.t === 'orn') decor?.onAdd(m.o);
     else if (m.t === 'tepki') ring.onTepki(m);
     else if (m.t === 'kaptan') ring.onKaptan(m);
+    else if (m.t === 'wind') ruzgar.setStorm(m.storm);
     else if (m.t === 'unorn') decor?.remove(m.id);
     else if (m.t === 'zone') world.setZone(m);
     else if (m.t === 'sys') sysMsg(m.text);
@@ -509,6 +524,9 @@ function openDecor(i) {
 decor = createDecor({ scene, camera, canvas, trees: world.bigTrees, solo: SOLO, send: (m) => { if (myId) net.send(m); else sysMsg('Çevrimdışısın; süs takılamadı.'); }, myId: () => myId, sysMsg, $ });
 // ---------- Ring durakları, kaptan puanı, yolcu tepkileri ----------
 const ring = createRing({ scene, world, data, others, meEnt, meTag, player, myId: () => myId, playing: () => playing, solo: SOLO, send: (m) => net.send(m), sysMsg, $ });
+// ---------- Davutpaşa Fırtınası ----------
+const ruzgar = createRuzgar({ scene, camera, sharedNow, solo: SOLO, sysMsg, touch: TOUCH, camYaw: () => cam.yaw });
+if (new URLSearchParams(location.search).has('test')) window.__ruzgar = ruzgar; // görünmez tarayıcı testleri için
 $('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
@@ -753,6 +771,7 @@ function frame() {
   updatePlayer(dt);
   updateNpcs(dt);
   ring.update(dt);
+  ruzgar.update(dt);
   updateOthers(dt);
   updateCamera(dt);
   if ((skyTimer -= dt) <= 0) { updateSky(player); skyTimer = 0.25; }

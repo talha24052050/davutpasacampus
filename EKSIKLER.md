@@ -81,3 +81,8 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Yolcunun hangi otobüste olduğu yakınlıktan (8 m) çıkarılıyor; iki ring yan yana durursa yolcular karışabilir.
 - Kalabalık: 27 koltuk, 14 ayakta, 2 kapıdan sarkan, 14 tavanda. Yerleşim kimlik sırasına göre, herkeste aynı. Ayaktakiler/tavandakiler otobüs giderken sallanmıyor (yalnızca tavandakiler hafifçe).
 - Tepki tuşları: Z "İnecek var!", X "Kaptan orta kapı!", şoför için H korna. Telefonda düğme. Tek kişilik modda anlamı yok (yolcu yok).
+## Davutpaşa Fırtınası
+- Ortalama 10–15 dakikada bir, 60–120 sn süren fırtına; sıklık, şiddet (en çok ~80 km/sa) ve rüzgâr adları (Lodos, Poyraz…) oyun için seçildi, gerçek Davutpaşa rüzgâr verisi değil.
+- Fizik: yürürken savrulma (havadayken daha çok), scooter rüzgâra karşı %45'e kadar yavaşlar/arkadan hızlanır, halı sürüklenir/sallanır/yükselip alçalır. Ring etkilenmez. Diğer oyuncuların savrulması onların konum bilgisiyle gelir.
+- Parçacıklar telefonda 180, masaüstünde 500. Gerçek telefonda performans denenmedi; ağaçlar sallanmıyor.
+- Test: sunucuda RUZGAR_TEST=1 (hemen başlar), RUZGAR_SURE_MS / RUZGAR_ARALIK_MS; tek kişilik modda adres sonuna ?firtina.
