@@ -1050,5 +1050,36 @@
       "r": 4.6
     }
   ],
-  "_aciklama_susAgaclari": "Ortabahçe (OSM 625567217, kışla avlusu) içindeki iki yol halkasının ortasına konan, oyuncuların süsleyebildiği büyük çamlar. h: yükseklik, r: dip yarıçapı (m)."
+  "_aciklama_susAgaclari": "Ortabahçe (OSM 625567217, kışla avlusu) içindeki iki yol halkasının ortasına konan, oyuncuların süsleyebildiği büyük çamlar. h: yükseklik, r: dip yarıçapı (m).",
+  "duraklar": [
+    {
+      "id": "a-kapisi",
+      "ad": "A Kapısı",
+      "x": 565.5,
+      "z": 505.2,
+      "r": -1.98
+    },
+    {
+      "id": "orta-bahce",
+      "ad": "Orta Bahçe",
+      "x": -79.5,
+      "z": -6.5,
+      "r": 2.47
+    },
+    {
+      "id": "yemekhane",
+      "ad": "Yemekhane",
+      "x": -359.8,
+      "z": -162.0,
+      "r": -2.89
+    },
+    {
+      "id": "teknopark",
+      "ad": "Teknopark",
+      "x": -102.0,
+      "z": 527.2,
+      "r": 1.56
+    }
+  ],
+  "_aciklama_duraklar": "Ring otobüsü durak tabelaları (A Kapısı metro girişi, Orta Bahçe kışla önü, Yemekhane batı ana yol kenarı, Teknopark C1/D1 önü). x, z: sahne koordinatı (m), r: yol doğrultusu açısı (rad)."
 }

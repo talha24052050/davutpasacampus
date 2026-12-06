@@ -58,3 +58,10 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Kötüye kullanıma karşı yalnızca hız sınırı (0,2 sn) ve ağaç başına 400 süs sınırı var; süsleri silen bir yönetici aracı yok (gerekirse `kayit/susler.json` silinip sunucu yeniden başlatılır).
 - GitHub Pages (tek kişilik) sürümünde süsler yalnızca o tarayıcıda saklanır; arkadaşlar birbirinin süsünü görmez.
 - Gerçek telefonda dokunarak süs takma denenmedi (yalnızca masaüstü görünmez tarayıcıda denendi).
+
+## Ring durakları, kaptan puanı, 08:30 kalabalığı
+- Durak yerleri (A Kapısı, Orta Bahçe, Yemekhane, Teknopark) tahmini; Antigravity yol kenarlarından seçti, gerçek IETT/ring durakları doğrulanmadı.
+- Kaptan puanı: durağa 20 m yakın ve 1,5 m/sn'den yavaş otobüse binen/inen her yolcu için +1; aynı yolcu-durak-iş 60 sn'de bir. Puan kaydedilmez, sunucu yeniden başlayınca sıfırlanır. Çok sayıda sahte bağlantıyla puan şişirilebilir.
+- Yolcunun hangi otobüste olduğu yakınlıktan (8 m) çıkarılıyor; iki ring yan yana durursa yolcular karışabilir.
+- Kalabalık: 27 koltuk, 14 ayakta, 2 kapıdan sarkan, 14 tavanda. Yerleşim kimlik sırasına göre, herkeste aynı. Ayaktakiler/tavandakiler otobüs giderken sallanmıyor (yalnızca tavandakiler hafifçe).
+- Tepki tuşları: Z "İnecek var!", X "Kaptan orta kapı!", şoför için H korna. Telefonda düğme. Tek kişilik modda anlamı yok (yolcu yok).

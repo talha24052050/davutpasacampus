@@ -293,8 +293,11 @@ for (const a of areas) if (a.y !== undefined) a.y = rel(a.y);
 for (const w of walls) w.y = w.y.map(rel);
 
 // Süslenebilir büyük ağaçlar (overrides.json → susAgaclari); çevresindeki küçük ağaçları kaldır
-const bigTrees = (rd('../data/overrides.json').susAgaclari || []).map((t) => ({ ad: t.ad, x: t.x, z: t.z, h: t.h, r: t.r }));
+const ovAll = rd('../data/overrides.json');
+const bigTrees = (ovAll.susAgaclari || []).map((t) => ({ ad: t.ad, x: t.x, z: t.z, h: t.h, r: t.r }));
 for (const t of bigTrees) for (let i = trees.length - 1; i >= 0; i--) if (Math.hypot(trees[i][0] - t.x, trees[i][1] - t.z) < t.r + 4) trees.splice(i, 1);
+const duraklar = (ovAll.duraklar || []).map((d) => ({ id: d.id, ad: d.ad, x: d.x, z: d.z, r: d.r || 0 }));
+for (const d of duraklar) for (let i = trees.length - 1; i >= 0; i--) if (Math.hypot(trees[i][0] - d.x, trees[i][1] - d.z) < 4) trees.splice(i, 1);
 
 const lib = buildings.find((x) => /Kütüphane/.test(x.n || ''));
 const spawn = lib ? [+centroid(lib.p)[0].toFixed(1), +(centroid(lib.p)[1] + 45).toFixed(1)] : centroid(campus);
@@ -302,7 +305,7 @@ const out = {
   attribution: '© OpenStreetMap contributors (ODbL) · Terrain: Tilezen/Mapzen, SRTM (USGS)',
   origin: [LAT0, LON0], box, campus, spawn,
   terrain: { x0: X0, z0: Z0, step: STEP, nx: NX, nz: NZ, h0: H0, file: 'terrain.bin' },
-  buildings, roads, areas, trees, walls, bigTrees,
+  buildings, roads, areas, trees, walls, bigTrees, duraklar,
 };
 writeFileSync(new URL('../public/campus-data.json', import.meta.url), JSON.stringify(out));
 

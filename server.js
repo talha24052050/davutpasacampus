@@ -8,6 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { SUS_TUR, SUS_MAX, susTemizle } from './src/susler-ortak.js';
+import { DUR_HIZ, YOLCU_YAKIN, TEPKI_ARALIK, yakinDurak } from './src/ring-ortak.js';
 
 const PORT = Number(process.env.PORT) || 8080;
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
@@ -50,10 +51,10 @@ const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const cleanText = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const validColor = (c) => typeof c === 'string' && /^#[0-9a-f]{3,6}$/i.test(c);
 const cleanLook = (l) => (l && ['shirt', 'pants', 'skin', 'hair'].every((k) => validColor(l[k])) ? { shirt: l.shirt, pants: l.pants, skin: l.skin, hair: l.hair } : null);
-const pub = (p) => ({ id: p.id, name: p.name, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v });
+const pub = (p) => ({ id: p.id, name: p.name, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v, puan: p.puan });
 // ---------- Ağaç süsleri ----------
-let trees = [];
-try { trees = JSON.parse(readFileSync(path.join(PUB, 'campus-data.json'), 'utf8')).bigTrees || []; } catch { console.warn('campus-data.json okunamadı: süs ağacı yok'); }
+let trees = [], duraklar = [];
+try { const cd = JSON.parse(readFileSync(path.join(PUB, 'campus-data.json'), 'utf8')); trees = cd.bigTrees || []; duraklar = cd.duraklar || []; } catch { console.warn('campus-data.json okunamadı: süs ağacı yok'); }
 let ornaments = []; // {id, tr, k, c, x, y, z, by}  by: takanın oturum numarası (kaydedilmez)
 let nextOrn = 1;
 try {
@@ -76,6 +77,18 @@ function saveOrnaments() {
   }, 2000);
 }
 
+// Usta Kaptan: durakta duran şoförün otobüsüne binen/inen her yolcu için +1 (aynı yolcu-durak-iş 60 sn'de bir)
+function kaptanPuani(yolcu, tur, x, z) {
+  let sofor = null, bd = YOLCU_YAKIN;
+  for (const p of players.values()) if (p !== yolcu && p.v === 3) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { bd = d; sofor = p; } }
+  if (!sofor || sofor.m >= DUR_HIZ) return;
+  const durak = yakinDurak(duraklar, sofor.x, sofor.z); if (!durak) return;
+  const key = `${yolcu.id}:${durak.id}:${tur}`, now = Date.now();
+  if (now - (sofor.odul.get(key) || 0) < 60000) return;
+  sofor.odul.set(key, now); sofor.puan++;
+  broadcast({ t: 'kaptan', id: sofor.id, puan: sofor.puan, durak: durak.ad, yolcu: yolcu.name, tur });
+}
+
 function broadcast(obj, except) { const s = JSON.stringify(obj); for (const p of players.values()) if (p !== except && p.ws.readyState === 1) p.ws.send(s); }
 
 wss.on('connection', (ws) => {
@@ -94,16 +107,18 @@ wss.on('connection', (ws) => {
       if (players.size >= MAX_PLAYERS) { send({ t: 'error', text: 'Kampüs şu an dolu, biraz sonra tekrar dene.' }); return ws.close(); }
       const name = cleanText(m.name, 20);
       if (name.length < 2) { send({ t: 'error', text: 'Geçersiz takma ad.' }); return ws.close(); }
-      me = { id: nextId++, ws, name, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0 };
+      me = { id: nextId++, ws, name, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0 };
       send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire) });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
       return;
     }
     if (m.t === 's') {
+      const prevV = me.v, px = me.x, pz = me.z;
       me.x = clamp(num(m.x), BOX.minX, BOX.maxX); me.z = clamp(num(m.z), BOX.minZ, BOX.maxZ);
       me.r = clamp(num(m.r), -50, 50); me.m = clamp(num(m.m), 0, 40);
-      me.h = clamp(num(m.h), 0, 250); me.v = clamp(Math.trunc(num(m.v)), 0, 4); me.dirty = true; // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu
+      me.h = clamp(num(m.h), 0, 250); me.v = clamp(Math.trunc(num(m.v)), 0, 4); me.dirty = true;
+      if (prevV !== me.v && (prevV === 4 || me.v === 4)) kaptanPuani(me, prevV === 4 ? 'in' : 'bin', prevV === 4 ? px : me.x, prevV === 4 ? pz : me.z); // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu
     } else if (m.t === 'chat') {
       const now = Date.now();
       if (now - me.lastChat < 1200) return send({ t: 'error', text: 'Biraz yavaş yaz 🙂' });
@@ -124,6 +139,11 @@ wss.on('connection', (ws) => {
       if (i < 0) return;
       ornaments.splice(i, 1); saveOrnaments();
       broadcast({ t: 'unorn', id: m.id });
+    } else if (m.t === 'tepki') {
+      const k = m.k, now = Date.now();
+      if (!(k === 0 || k === 1 ? me.v === 4 : k === 2 && me.v === 3) || now - me.lastTepki < TEPKI_ARALIK) return;
+      me.lastTepki = now;
+      broadcast({ t: 'tepki', id: me.id, k });
     } else if (m.t === 'look') {
       const l = cleanLook(m.look); if (l) { me.look = l; broadcast({ t: 'look', id: me.id, look: l }, me); }
     }
