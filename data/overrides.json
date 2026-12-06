@@ -631,6 +631,168 @@
         "h": 0.6
       }
     },
+    "664481590": {
+      "h": 12.2,
+      "rs": "h",
+      "rh": 2,
+      "wc": "#e4c496",
+      "rc": "#edeee9",
+      "fs": 0,
+      "fh": 3.5,
+      "bay": 3.8,
+      "sb": [
+        {
+          "y": 11.9,
+          "h": 0.5,
+          "c": "#f2dec0"
+        }
+      ],
+      "pir": {
+        "s": 7.6,
+        "h": 3.4,
+        "c": "#3a535e"
+      },
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller YO güneybatı kare blok: krem-bej cephe, beyaz alçak piramit çatı ve tepe cam piramit ışıklığı."
+    },
+    "664481602": {
+      "h": 12.2,
+      "rs": "h",
+      "rh": 2,
+      "wc": "#e4c496",
+      "rc": "#edeee9",
+      "fs": 0,
+      "fh": 3.5,
+      "bay": 3.8,
+      "sb": [
+        {
+          "y": 11.9,
+          "h": 0.5,
+          "c": "#f2dec0"
+        }
+      ],
+      "pir": {
+        "s": 7.6,
+        "h": 3.4,
+        "c": "#3a535e"
+      },
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller YO orta kare blok: krem-bej cephe, beyaz alçak piramit çatı ve tepe cam piramit ışıklığı."
+    },
+    "664481604": {
+      "h": 12.2,
+      "rs": "h",
+      "rh": 2,
+      "wc": "#e4c496",
+      "rc": "#edeee9",
+      "fs": 0,
+      "fh": 3.5,
+      "bay": 3.8,
+      "sb": [
+        {
+          "y": 11.9,
+          "h": 0.5,
+          "c": "#f2dec0"
+        }
+      ],
+      "pir": {
+        "s": 7.6,
+        "h": 3.4,
+        "c": "#3a535e"
+      },
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller YO kuzeydoğu kare blok: krem-bej cephe, beyaz alçak piramit çatı ve tepe cam piramit ışıklığı."
+    },
+    "664502912": {
+      "h": 11.4,
+      "wc": "#e5c597",
+      "rc": "#afc2d2",
+      "fs": 0,
+      "fh": 3.5,
+      "bay": 3.8,
+      "par": 0.75,
+      "parc": "#eceee9",
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller YO güneybatı ön kanat: 3 kat, krem-bej kare delikli pencere cephesi, açık mavi-gri düz çatı."
+    },
+    "664502914": {
+      "h": 10.2,
+      "wc": "#e5c597",
+      "rc": "#9eb5c8",
+      "fs": 0,
+      "fh": 3.3,
+      "bay": 3.2,
+      "par": 0.7,
+      "parc": "#eceee9",
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller YO ortadaki kavisli ön kütle: 3 kat, krem-bej cephe, mavi-gri düz çatı."
+    },
+    "664503469": {
+      "h": 14,
+      "wc": "#e5c597",
+      "rc": "#b6cce0",
+      "fs": 0,
+      "fh": 3.4,
+      "bay": 3.2,
+      "par": 0.75,
+      "parc": "#eceee9",
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller YO kuzeydoğu yelpaze/kama biçimli kanatlar: 4 kat, krem-bej cephe, açık mavi-gri düz çatı."
+    },
+    "664705165": {
+      "h": 7.6,
+      "wc": "#dcbf94",
+      "rc": "#c8d6e2",
+      "fs": 2,
+      "par": 0.5,
+      "parc": "#eceee9",
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller YO kuzeydoğu uç sundurma/giriş yapısı."
+    },
+    "664705166": {
+      "h": 13.8,
+      "wc": "#debc8c",
+      "rc": "#a6b9c9",
+      "ec": "#5b6168",
+      "fs": 0,
+      "es": 2,
+      "fh": 3.4,
+      "bay": 3.4,
+      "par": 0.8,
+      "parc": "#eceee9",
+      "sk": {
+        "n": 1,
+        "w": 6,
+        "dir": "u",
+        "fr": 0.86,
+        "c": "#f6f7f5",
+        "h": 1.1
+      },
+      "kn": [
+        {
+          "a": 22,
+          "b": 31,
+          "tip": "duvar",
+          "h": 2.4,
+          "t": 1.2,
+          "c": "#596066"
+        },
+        {
+          "a": 37,
+          "b": 46,
+          "tip": "duvar",
+          "h": 2.4,
+          "t": 1.2,
+          "c": "#596066"
+        }
+      ],
+      "mk": {
+        "n": 6,
+        "fr": 0.7
+      },
+      "kaynak": "https://sketchfab.com/3d-models/12-ytu-davutpasa-yabanc-diller-yuksekokulu-6ba0bec277274870bebd60e19f6da734 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
+      "not": "Yabancı Diller Yüksekokulu ana omurga: krem-sıcak bej cephe, çatıda boyuna beyaz üst örtü, ön cephedeki yarım silindir koyu gri merdiven/asansör kuleleri."
+    },
     "900518084": {
       "h": 13.8,
       "wc": "#5a6066",

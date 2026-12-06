@@ -4,7 +4,7 @@ Yapılan bir işte eksik kalan, tahmine dayanan ya da doğrulanmayan her şey bu
 
 ## Binalar (drone modellerinden işlenenler)
 Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel referans).
-İşlenecek modeller: ~~1-2-3 E.Elektronik/Fen-Edb/Kimya~~, ~~4 Kütüphane~~, ~~5 İnşaat~~, ~~6 Kapalı Spor Salonu~~, ~~7 Kapalı Yüzme Havuzu~~, ~~8 İİBF~~, ~~9 Yemekhane~~, ~~10 Kız Yurdu~~, ~~11 Eğitim~~, 12 Yabancı Diller YO, 13 İdari Bina.
+İşlenecek modeller: ~~1-2-3 E.Elektronik/Fen-Edb/Kimya~~, ~~4 Kütüphane~~, ~~5 İnşaat~~, ~~6 Kapalı Spor Salonu~~, ~~7 Kapalı Yüzme Havuzu~~, ~~8 İİBF~~, ~~9 Yemekhane~~, ~~10 Kız Yurdu~~, ~~11 Eğitim~~, ~~12 Yabancı Diller YO~~, 13 İdari Bina.
 
 - Dış ayrıntı sistemi eklendi (cephe tipi, uç cephe rengi, korkuluk, kat silmesi, sütun, saçak, ışıklık). Bununla ilgili kalanlar:
   - Kütüphane: sütunların hangi cephede olduğu (giriş yönü) tahmin; ekranda yalnızca uzaktan görüldü.
@@ -23,6 +23,7 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
   - Yemekhane: girişteki içeri çekilmiş orta bölüm ve camlı giriş saçağı çizilmedi (cephe düz). Yanındaki uzun yapının önündeki kemerli açıklıklar çizilmedi.
   - Kız Yurdu (10. model): soldaki 3 katlı yurt (OSM 524378571, duvar 9,8 m + çatı 2,6 m), sağdaki 2 katlı yurt (OSM 524380650, duvar 7,2 m + çatı 1,1 m) ve ortadaki uzun ek yapı (OSM 1052805326 + 1052805325) yükseklikleri tahmin edildi. Ortadaki bloğun açık merdivenleri ve kırmızı-beyaz dikey cephe panelleri kat silmesi ve düz bitişik kutu olarak sadeleştirildi; sağdaki yurdun çatısındaki güneş kolektörü `sk` ile, yol cephesindeki büyük camlı köşe girişi ise standart pencerelerle temsil edildi.
   - Eğitim Fakültesi (11. model, OSM 900518084): 4 kat duvar yüksekliği (13,8 m) tahmin edildi. Cephedeki dağınık beyaz ve kırmızı çıkmalı kutu pencere çerçeveleri bina sisteminde tek tek yapılamadığı için beyaz ve kırmızı yatay kat silmeleriyle (`sb`) temsil edildi; ön uçtaki 3 katlı teras kademesi, bodrum otopark rampası ve kuzeybatı ucundaki alçak konferans/amfi kütlesi OSM'de tek çokgen olduğu için aynı kotta kaldı. Çatıdaki iki ışıklık şeridi `kn` ile yerleştirildi, klima ünitelerinin yerleri rastgele.
+  - Yabancı Diller Yüksekokulu (12. model): ana omurga (OSM 664705166, 13,8 m), arkadaki üç kare derslik bloğu (OSM 664481590, 664481602, 664481604; 12,2 m + 2 m çatı) ve öndeki üç kanat (OSM 664502912, 664502914, 664503469; 10,2–14 m) yükseklikleri tahmin edildi. Öndeki iki yarım silindir kulenin tam boy koyu gri cephesi çokgen içinde ayrı boyanamadığı için çatı üstü uzantıları koyu gri `kn` duvarı olarak eklendi; kuzeydoğu kama blokların çatısındaki dekoratif kemer kirişi çizilmedi.
   - Büyük Ev: drone modeli yok; görünüm uydu görüntüsünden (kiremit kırma çatı, teras eki) ve kışlaya benzetilerek yapıldı. Duvar rengi, pencere biçimi ve yüksekliği (5,5 m + çatı) tahmin. Gerçek bir fotoğraf olursa düzeltilmeli.
   - Kimya-Metalurji çatıları tonoz olarak duruyor; drone görüntüsünde alçak eğimli açık gri metal görünüyor.
 - Kampüste bir de "Merkez Kütüphanesi" (OSM 1389339349) var; hangi modelde olduğu belli değil, henüz işlenmedi.
