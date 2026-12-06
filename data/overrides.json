@@ -98,11 +98,30 @@
       "h": 11,
       "rc": "#7f93a6",
       "wc": "#ecebe7",
-      "not": "Elektrik-Elektronik: blokları bağlayan kavisli omurga; 3 kat, beyaz cephe, bant pencere, düz mavi-gri çatı (kavis boyunca cam ışıklık bandı henüz çizilmiyor).",
+      "not": "Elektrik-Elektronik: blokları bağlayan kavisli omurga; 3 kat, beyaz cephe, bant pencere, düz mavi-gri çatı; bloklar tarafındaki kavisli kenarda yüksek gri duvar ve onun önünde cam ışıklık bandı (kn).",
       "kaynak": "https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
       "fs": 1,
       "par": 1.2,
-      "parc": "#8d9196"
+      "parc": "#8d9196",
+      "kn": [
+        {
+          "a": 2,
+          "b": 13,
+          "tip": "duvar",
+          "h": 3.2,
+          "t": 0.5,
+          "c": "#8d9196"
+        },
+        {
+          "a": 2,
+          "b": 13,
+          "tip": "cam",
+          "w": 4.5,
+          "off": 0.6,
+          "h": 1,
+          "c": "#86a9c0"
+        }
+      ]
     },
     "521907219": {
       "h": 13.2,
@@ -495,5 +514,5 @@
       "par": 0.8
     }
   },
-  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar"
+  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant"
 }

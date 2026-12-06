@@ -8,7 +8,7 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 
 - Dış ayrıntı sistemi eklendi (cephe tipi, uç cephe rengi, korkuluk, kat silmesi, sütun, saçak, ışıklık). Bununla ilgili kalanlar:
   - Kütüphane: sütunların hangi cephede olduğu (giriş yönü) tahmin; ekranda yalnızca uzaktan görüldü.
-  - Elektrik-Elektronik: omurga mavi cam duvardan beyaz, bant pencereli, 3 katlı binaya çevrildi; yalnızca bir yandan görüldü, yukarıdan kontrol edilmedi. Omurganın kavis boyunca uzanan eğimli cam ışıklık bandı ve arkadaki yüksek kavisli duvar henüz çizilmiyor (ayrıntı sistemi yalnızca düz şerit çiziyor).
+  - Elektrik-Elektronik: omurganın kavisli duvarı ve cam bandı düz kutularla çizildi; gerçekteki cam bant eğimli. Duvar yüksekliği (3,2 m) tahmin.
   - Fen-Edebiyat ve İnşaat ayrıntıları ekranda tek tek kontrol edilmedi.
   - Spor salonu bordo uç cephesindeki bant pencereler koyu cam yerine gri görünüyor; renk ayarı gerekebilir. Saçağın hangi cephede olduğu tahmin.
   - Henüz yapılamayanlar: eğik/kavisli cepheler, balkonlar, merdivenler, giriş kapıları, cephe kaplama dokusu.

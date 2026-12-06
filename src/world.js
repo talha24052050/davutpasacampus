@@ -224,6 +224,18 @@ function buildingDetails(b, r, wall, out) {
   const darker = '#' + wall.clone().multiplyScalar(0.85).getHexString();
   if (b.par && !b.rs) edgeBox(top + b.par / 2 - 0.05, b.par + 0.1, 0.3, b.parc || darker, 0.3);
   for (const s of b.sb || []) edgeBox(b.b + s.y, s.h || 0.4, 0.45, s.c || darker, 0.45);
+  // kn: [{a, b, tip:'duvar'|'cam', h, t, w, off, c}] ayak izinin a..b kenarları boyunca (kavisli cepheler için)
+  for (const k of b.kn || []) {
+    const P = b.p, n = P.length;
+    for (let i = k.a; i <= k.b; i++) {
+      const [ax, az] = P[i % n], [bx, bz] = P[(i + 1) % n], len = Math.hypot(bx - ax, bz - az); if (len < 0.3) continue;
+      const dx = (bx - ax) / len, dz = (bz - az) / len, mx = (ax + bx) / 2, mz = (az + bz) / 2;
+      let nx = -dz, nz = dx; if (!pointInPoly(mx + nx, mz + nz, P)) { nx = -nx; nz = -nz; } // içe bakan normal
+      const rot = Math.atan2(bz - az, bx - ax);
+      if (k.tip === 'duvar') { const h = k.h || 3, t = k.t || 0.5, o = (k.off || 0) + t / 2; box(len + 0.4, h, t, mx + nx * o, top + h / 2 - 0.1, mz + nz * o, rot, k.c || '#8d9196'); }
+      else { const w = k.w || 3, h = k.h || 0.9, o = (k.off || 0.6) + w / 2; box(len + 0.3, h, w, mx + nx * o, top + h / 2 - 0.1, mz + nz * o, rot, k.c || '#86a9c0'); }
+    }
+  }
   if (!r) return;
   const c = Math.cos(r.a), sn = Math.sin(r.a), at = (u, v) => [r.x + u * c - v * sn, r.z + u * sn + v * c];
   if (b.col) {
