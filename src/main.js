@@ -3,6 +3,7 @@ import { buildWorld } from './world.js';
 import { makeAvatar, randomLook, validLook, LOOK_OPTIONS } from './avatar.js';
 import { Net } from './net.js';
 import { createDecor } from './decor.js';
+import { createKutuphane } from './kutuphane.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 
 const $ = (id) => document.getElementById(id);
@@ -390,10 +391,11 @@ const net = new Net({
       myId = m.id; if (typeof m.now === 'number') clockOffset = m.now - Date.now();
       $('online').dataset.state = 'online';
       m.players.forEach(addOther); updateCount();
+      kutuphane.welcome(m);
       if (Array.isArray(m.orn)) decor?.setAll(m.orn);
       sysMsg('Kampüse bağlandın. Merhaba de! 👋');
     } else if (m.t === 'join') { addOther(m.p); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
-    else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); updateCount(); }
+    else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); kutuphane.onLeave(m.id); updateCount(); }
     else if (m.t === 'snap') {
       for (const [id, x, z, r, s, h, v] of m.p) { const o = others.get(id); if (o) { o.tx = x; o.tz = z; o.tr = r; o.m = s; o.th = h || 0; setRide(o, VEH_OK(v)); } }
     } else if (m.t === 'look') { const o = others.get(m.id); if (o && validLook(m.look)) o.a.setLook(m.look); }
@@ -402,6 +404,8 @@ const net = new Net({
       const o = m.id === myId ? meTag : others.get(m.id);
       if (o) { o.bubble.textContent = m.text; o.bubble.hidden = false; o.bubbleUntil = performance.now() + 7000; }
     } else if (m.t === 'orn') decor?.onAdd(m.o);
+    else if (m.t === 'koltuk') kutuphane.onKoltuk(m);
+    else if (m.t === 'pomo') kutuphane.onPomo(m);
     else if (m.t === 'unorn') decor?.remove(m.id);
     else if (m.t === 'error') sysMsg(m.text);
   },
@@ -478,6 +482,8 @@ function openDecor(i) {
   cam.auto = false; cam.yaw = Math.atan2(player.x - t.x, player.z - t.z); cam.pitch = Math.max(cam.pitch, 0.3); cam.dist = Math.max(cam.dist, 12);
 }
 decor = createDecor({ scene, camera, canvas, trees: world.bigTrees, solo: SOLO, send: (m) => { if (myId) net.send(m); else sysMsg('Çevrimdışısın; süs takılamadı.'); }, myId: () => myId, sysMsg, $ });
+// ---------- Kütüphane: yer kapma ve Pomodoro ----------
+const kutuphane = createKutuphane({ scene, world, player, avatar: me, meTag, others, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg });
 $('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
@@ -516,6 +522,8 @@ function updatePrompt() {
         if (i >= 0) { text = `🎄 E: ${world.bigTrees[i].ad} · süsle`; act = () => openDecor(i); }
       }
     }
+    // Kütüphane bankları: otur / kalk
+    if ((!text || kutuphane.oturuyor()) && player.v === 0) { const k = kutuphane.istem(); if (k) { text = k.text; act = k.act; } }
   }
   promptAct = act;
   if (text !== promptText) { promptText = text; const el = $('prompt'); el.textContent = text; el.hidden = !text; }
@@ -669,6 +677,7 @@ let skyTimer = 0;
 function frame() {
   const dt = Math.min(clock.getDelta(), 0.1), now = performance.now();
   updatePlayer(dt);
+  kutuphane.update(dt);
   updateNpcs(dt);
   updateOthers(dt);
   updateCamera(dt);

@@ -43,12 +43,13 @@ export function makeAvatar(look) {
   const head = part(geo.head, look.skin, 0, 1.76, 0);
   const hair = part(geo.hair, look.hair, 0, 1.99, -0.01);
   part(geo.eye, '#222', -0.1, 1.78, 0.215); part(geo.eye, '#222', 0.1, 1.78, 0.215);
-  let phase = 0, pose = 'stand';
+  let phase = 0, pose = 'stand', yOff = 0;
   return {
     group: g,
     setLook(l) { legL.material = legR.material = mat(l.pants); body.material = armL.material = armR.material = mat(l.shirt); head.material = mat(l.skin); hair.material = mat(l.hair); },
     // off: araç içindeki yer [x, z] (koltuk); yoksa merkez
-    setPose(p, off = null) { pose = p; rig.visible = p !== 'hide'; rig.position.x = off ? off[0] : 0; rig.position.z = off ? off[1] - 0.04 : 0; if (off) rig.position.y = POSES[p]?.y ?? 0; },
+    // off[2]: ek yükseklik (otobüste ayakta duran / tavanda oturan yolcu)
+    setPose(p, off = null) { pose = p; yOff = off?.[2] || 0; rig.visible = p !== 'hide'; rig.position.x = off ? off[0] : 0; rig.position.z = off ? off[1] - 0.04 : 0; if (off) rig.position.y = (POSES[p]?.y ?? 0) + yOff; },
     animate(dt, speed) {
       const P = POSES[pose] || POSES.stand;
       const walking = pose === 'stand' && speed > 0.2;
@@ -58,7 +59,7 @@ export function makeAvatar(look) {
       legL.rotation.x += (P.leg + a - legL.rotation.x) * k; legR.rotation.x += (P.leg - a - legR.rotation.x) * k;
       legL.rotation.z += (-P.spread - legL.rotation.z) * k; legR.rotation.z += (P.spread - legR.rotation.z) * k;
       armL.rotation.x += (P.arm - a - armL.rotation.x) * k; armR.rotation.x += (P.arm + a - armR.rotation.x) * k;
-      rig.position.y += (P.y - rig.position.y) * k;
+      rig.position.y += (P.y + yOff - rig.position.y) * k;
       body.position.y = 1.18 + (walking ? Math.abs(Math.sin(phase)) * 0.04 : 0);
     },
   };

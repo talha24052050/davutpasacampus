@@ -58,3 +58,10 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Kötüye kullanıma karşı yalnızca hız sınırı (0,2 sn) ve ağaç başına 400 süs sınırı var; süsleri silen bir yönetici aracı yok (gerekirse `kayit/susler.json` silinip sunucu yeniden başlatılır).
 - GitHub Pages (tek kişilik) sürümünde süsler yalnızca o tarayıcıda saklanır; arkadaşlar birbirinin süsünü görmez.
 - Gerçek telefonda dokunarak süs takma denenmedi (yalnızca masaüstü görünmez tarayıcıda denendi).
+
+## Kütüphane: yer kapma ve Pomodoro
+- Çalışma alanları Merkez Kütüphanesi ve İlhan Varank Kütüphanesi'nin önündeki boş yerlere kondu (bina ve yollara çarpmayacak şekilde hesaplandı); gerçekte orada bank/masa olup olmadığı doğrulanmadı. Her alanda 8 kişilik yer var.
+- Yerleri ve tamamlanan Pomodoro'ları sunucu tutar; kaydedilmez, sunucu yeniden başlayınca taçlar sıfırlanır. Tek kişilik modda taç sayısı tarayıcıda saklanır.
+- "Gerçekten ders çalışıyor mu" bilinemez: taç, 25 dk boyunca bankta kesintisiz oturana verilir (sekme arka planda olabilir).
+- Sekme arka plandayken tarayıcı oyunu durdurur ama sunucu sayar; tarayıcılar arka plandaki sekmeleri bir süre sonra uyutabilir/bağlantıyı kesebilir (özellikle telefonda) — o zaman oturma biter. Uzun süre açık bırakma gerçek tarayıcıda denenmedi.
+- Test: sunucuda POMO_DK / MOLA_DK (dakika) ile süreler kısaltılabilir.
