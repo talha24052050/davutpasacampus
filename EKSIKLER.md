@@ -214,7 +214,7 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - **Antigravity incelemesi (8 Aralık gece):** 12 bulgudan 11'i gerçekti ve düzeltildi: bozuk JSON nesnesiyle sunucu çökmesi (mesaj işleyicisi artık hata yakalıyor), inerken ücretsiz halı süresinin düşülmemesi, ücretsiz süre bitince 90 sn bedava uçuş, aynı hesabın çok sekmeyle Pomodoro/araç/koltuk kasması (hesap başına tek araç ve tek koltuk), karşılıklı DM isteğinde çift ödeme, `ad+1@std...` takma adlarıyla çok hesap doğrulama ('+' artık kabul edilmiyor), sık değişiklikte hesap dosyasının hiç yazılmaması (yazma artık ertelenmiyor; Ctrl+C/kapanışta hemen yazılır), davetli kayıt IP sınırında yarış, yürürken sahte yükseklikle "uçma" görüntüsü, yan hesaplarla gol ödülü (artık sahadakilerden en az 2'si doğrulanmış olmalı), tavan doluyken keşif ödülünün yanması. Kalan: basket atışının sapması hâlâ istemcide hesaplanıyor; `cf-connecting-ip` başlığına yerel vekil arkasında güveniliyor (tünel için gerekli). Testler 35/35.
 
 ## Oyun menüsü (8 Aralık gecesi)
-- Menü masaüstü tarayıcıda denendi (arama, ışınlanma, harita tıklama, saat modları, kuşbakışı, sinematik tur, foto modu, grafik/FPS ayarı). Telefonda tam ekran görünümü denenmedi.
+- Menü masaüstü tarayıcıda denendi (arama, ışınlanma, harita tıklama, saat modları, kuşbakışı, sinematik tur, foto modu, grafik/FPS ayarı). Telefon görünümü yalnızca tarayıcı emülasyonunda (375×812) denendi; gerçek telefonda denenmedi.
 - "Düşük" grafik gölgeyi kapatır ve çözünürlüğü düşürür; "Yüksek" tam çözünürlük kullanır. Zayıf cihazda FPS kazancı ölçülmedi (tahmin).
 - Sinematik tur alt bandı yalnızca JS ile doğrulandı (ekran görüntüsü aracı sayfanın alt kısmını kırpıyordu).
 
