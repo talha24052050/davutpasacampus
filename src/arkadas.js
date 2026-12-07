@@ -4,7 +4,6 @@
 import { FAKULTE_MAP, fakulteTemizle } from './fakulte-ortak.js';
 
 const KOD_KEY = 'ytu.kod';
-const SIR_KEY = 'ytu.sir'; // arkadaş kodunun türetildiği gizli anahtar: kimseyle paylaşılmaz, yalnızca sunucuya gönderilir
 const ARK_KEY = 'ytu.arkadaslar';
 const ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const cleanKod = (s) => (typeof s === 'string' && /^[A-Z2-9]{6}$/.test(s.trim().toUpperCase()) ? s.trim().toUpperCase() : null);
@@ -26,13 +25,7 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
     try { localStorage.setItem(KOD_KEY, myKod); } catch { /* kapalı */ }
   }
   let kodGecici = false;
-  let sir = null;
-  try { sir = localStorage.getItem(SIR_KEY); } catch { /* kapalı */ }
-  if (!/^[A-Za-z0-9_-]{32,64}$/.test(sir || '')) {
-    const b = crypto.getRandomValues(new Uint8Array(24));
-    sir = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    try { localStorage.setItem(SIR_KEY, sir); } catch { /* kapalı */ }
-  }
+  let onay = false; // öğrenci maili doğrulandı mı (DM yalnızca doğrulanmışlar arasında)
 
   // Kayıtlı arkadaşlar: kod -> { kod, name, fak }
   const kayitli = new Map();
@@ -67,6 +60,34 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
   const codeFormEl = $('friends-code-form');
   const codeInpEl = $('friends-code-input');
   const tabBtns = [...document.querySelectorAll('#friends .ftab')];
+
+  const mailKutu = document.createElement('div');
+  mailKutu.className = 'f-mail'; mailKutu.hidden = true;
+  mailKutu.innerHTML = '<p class="f-mail-t">✉️ <b>DM için öğrenci mailini doğrula</b><br><small>Yalnızca @std.yildiz.edu.tr adresleri. Mail adresin kimseye gösterilmez.</small></p>'
+    + '<form class="f-codeform f-mail-f1"><input type="email" maxlength="90" autocomplete="email" spellcheck="false" placeholder="ad.soyad@std.yildiz.edu.tr" aria-label="Öğrenci maili"><button type="submit" class="f-btn f-add">Kod gönder</button></form>'
+    + '<form class="f-codeform f-mail-f2" hidden><input inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 haneli kod" aria-label="Doğrulama kodu"><button type="submit" class="f-btn f-ok">Onayla</button></form>'
+    + '<small class="f-mail-d" role="status"></small>';
+  panel.querySelector('.ftabs').before(mailKutu);
+  const onayEl = document.createElement('span');
+  onayEl.className = 'f-onay'; onayEl.textContent = '✔ Öğrenci'; onayEl.title = 'Öğrenci maili doğrulandı'; onayEl.hidden = true;
+  codeValEl.parentElement.after(onayEl);
+  const [mailF1, mailF2] = mailKutu.querySelectorAll('form'), mailDurum = mailKutu.querySelector('.f-mail-d');
+  mailF1.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const mail = mailF1.querySelector('input').value.trim().toLowerCase();
+    if (!/^[a-z0-9._%+-]+@std\.yildiz\.edu\.tr$/.test(mail)) { mailDurum.textContent = 'Yalnızca @std.yildiz.edu.tr uzantılı öğrenci maili doğrulanabilir.'; return; }
+    if (!myId()) { mailDurum.textContent = 'Sunucuya bağlı değilsin.'; return; }
+    mailDurum.textContent = 'Gönderiliyor…';
+    send({ t: 'mail_kod', mail });
+  });
+  mailF2.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const kod = mailF2.querySelector('input').value.replace(/\D/g, '');
+    if (kod.length !== 6) { mailDurum.textContent = 'Maildeki 6 haneli kodu gir.'; return; }
+    send({ t: 'mail_onay', kod });
+  });
+  function mailKutusuYenile() { mailKutu.hidden = solo || onay; onayEl.hidden = !onay; }
+  mailKutusuYenile();
 
   const cevrimiciBul = (kod) => {
     for (const o of others.values()) if (o.kod === kod) return o;
@@ -129,6 +150,11 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
     return sp;
   }
 
+  function dmKilit(btn, o) {
+    if (!onay) { btn.disabled = true; btn.title = 'DM için önce öğrenci mailini doğrula'; }
+    else if (!o.onay) { btn.disabled = true; btn.title = 'Bu arkadaş öğrenci mailini doğrulamadı'; }
+  }
+
   function dmAc(kod) {
     aktifTab = 'dm';
     aktifDmKod = kod;
@@ -146,7 +172,8 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
       const dot = bodyEl.querySelector('.dm-head .f-dot');
       if (dot) dot.className = o ? 'f-dot on' : 'f-dot';
       const inp = bodyEl.querySelector('.dm-form input'), sub = bodyEl.querySelector('.dm-form button');
-      if (inp && sub) { inp.disabled = !o; sub.disabled = !o; }
+      const kapali = !o || !onay || !o.onay;
+      if (inp && sub) { inp.disabled = kapali; sub.disabled = kapali; }
       return;
     }
     bodyEl.textContent = '';
@@ -229,6 +256,7 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
       if (o) {
         const dm = document.createElement('button');
         dm.type = 'button'; dm.className = 'f-btn f-dm'; dm.textContent = '💬 DM';
+        dmKilit(dm, o);
         dm.addEventListener('click', () => dmAc(a.kod));
         const go = document.createElement('button');
         go.type = 'button'; go.className = 'f-btn'; go.textContent = '📍'; go.title = 'Yanına ışınlan';
@@ -286,6 +314,7 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
       if (isFriend(o)) {
         const dm = document.createElement('button');
         dm.type = 'button'; dm.className = 'f-btn f-dm'; dm.textContent = '💬 DM';
+        dmKilit(dm, o);
         dm.addEventListener('click', () => dmAc(o.kod));
         acts.append(dm);
       } else if (gelen.has(o.id)) {
@@ -398,10 +427,11 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
     form.className = 'dm-form';
     const inp = document.createElement('input');
     inp.type = 'text'; inp.maxLength = 240; inp.autocomplete = 'off'; inp.enterKeyHint = 'send';
-    inp.placeholder = o ? `${o.name} kişisine yaz…` : 'Arkadaşın şu an çevrimdışı';
-    inp.disabled = !o;
+    const yazamaz = !o ? 'Arkadaşın şu an çevrimdışı' : !onay ? 'DM için önce öğrenci mailini doğrula (yukarıda)' : !o.onay ? `${o.name} öğrenci mailini doğrulamadı` : '';
+    inp.placeholder = yazamaz || `${o.name} kişisine yaz…`;
+    inp.disabled = Boolean(yazamaz);
     const sub = document.createElement('button');
-    sub.type = 'submit'; sub.textContent = 'Gönder'; sub.disabled = !o;
+    sub.type = 'submit'; sub.textContent = 'Gönder'; sub.disabled = Boolean(yazamaz);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const text = inp.value.trim();
@@ -447,13 +477,14 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
 
   return {
     myKod: () => myKod,
-    helloEkstra: () => ({ sir, ark: [...kayitli.keys()] }),
+    helloEkstra: () => ({ ark: [...kayitli.keys()] }),
+    onayli: () => onay,
     isFriend,
     isOpen: () => !panel.hidden,
     toggle: ac,
     close: () => ac(false),
     welcome(m) {
-      if (typeof m.sir === 'string' && /^[A-Za-z0-9_-]{32,64}$/.test(m.sir)) { sir = m.sir; try { localStorage.setItem(SIR_KEY, sir); } catch { /* kapalı */ } }
+      onay = m.onay === true; mailKutusuYenile();
       if (m.kod) {
         myKod = m.kod;
         kodGecici = Boolean(m.kodGecici);
@@ -530,6 +561,12 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
       }
       ciz();
     },
+    onMailDurum(m) {
+      if (m.hata) { mailDurum.textContent = m.hata; return; }
+      if (m.gonderildi) { mailDurum.textContent = `Kod ${m.gonderildi} adresine gönderildi (15 dk geçerli). Gereksiz/spam klasörüne de bak.`; mailF2.hidden = false; mailF2.querySelector('input').focus(); return; }
+      if (m.onay) { onay = true; mailKutusuYenile(); mailDurum.textContent = ''; sysMsg('✅ Öğrenci mailin doğrulandı; artık doğrulanmış arkadaşlarına DM gönderebilirsin.'); ciz(true); }
+    },
+    onOnay(m) { const o = others.get(m.id); if (o) { o.onay = true; ciz(); } },
     onDm(m) {
       const k = cleanKod(m.kod);
       if (!k || !m.text) return;

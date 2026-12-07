@@ -13,6 +13,7 @@ import { createTop } from './top.js';
 import { createYildiz } from './yildiz.js';
 import { createSahne } from './sahne.js';
 import { createArkadas } from './arkadas.js';
+import { createGiris } from './giris.js';
 import { createAKapisi } from './a-kapisi.js';
 import { createCevreDuvari } from './cevre-duvari.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
@@ -436,7 +437,7 @@ function addOther(p) {
   const nm = document.createElement('b'); renderNameBadge(nm, p.name, fak); tag.appendChild(nm);
   const bubble = document.createElement('span'); bubble.className = 'bubble'; bubble.hidden = true; tag.appendChild(bubble);
   labelLayer.appendChild(tag);
-  const o = { id: p.id, kod: p.kod || '', a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, altin: p.altin === true, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
+  const o = { id: p.id, kod: p.kod || '', onay: p.onay === true, a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, altin: p.altin === true, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
   others.set(p.id, o);
   setRide(o, VEH_OK(p.v));
   if (p.puan) ring.setPuan(o, p.puan);
@@ -507,8 +508,13 @@ const net = new Net({
     else if (m.t === 'ark_red') arkadas?.onRed(m);
     else if (m.t === 'ark_sil') arkadas?.onSil(m);
     else if (m.t === 'dm') arkadas?.onDm(m);
+    else if (m.t === 'mail_durum') arkadas?.onMailDurum(m);
+    else if (m.t === 'onay') arkadas?.onOnay(m);
     else if (m.t === 'sys') sysMsg(m.text);
-    else if (m.t === 'error') sysMsg(m.text);
+    else if (m.t === 'error') {
+      sysMsg(m.text);
+      if (m.oturum) { net.wanted = false; giris.temizle(); setTimeout(() => location.reload(), 2500); } // oturum geçersiz: giriş ekranına dön
+    }
   },
 });
 function updateCount() { $('online-count').textContent = `${others.size + 1} çevrimiçi`; $('vc-online').textContent = String(others.size + 1).padStart(3, '0'); }
@@ -605,7 +611,7 @@ function altinYap(ent) { ent.altin = true; const v = ent.v; ent.v = -1; setRide(
 const yildiz = createYildiz({ scene, world, player, sysMsg, altinAc: () => { altinYap(meEnt); if (!SOLO && myId) net.send({ t: 'altin' }); } });
 meEnt.altin = yildiz.altin();
 arkadas = createArkadas({ others, player, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg, teleport, onOpen: () => togglePlaces(false), onClose: () => canvas.focus(), $ });
-net.ekstra = () => ({ altin: yildiz.altin(), ...arkadas.helloEkstra() });
+net.ekstra = () => ({ altin: yildiz.altin(), ...arkadas.helloEkstra(), token: giris.token() });
 const sahne = createSahne({ scene, world, camera, sharedNow, playing: () => playing, sysMsg });
 createAKapisi({ scene, world, data });
 createCevreDuvari({ scene, world, data });
@@ -827,10 +833,20 @@ function renderLookOptions() {
 renderLookOptions();
 $('look-dice').addEventListener('click', () => { look = randomLook(); me.setLook(look); renderLookOptions(); });
 
-$('welcome-form').addEventListener('submit', (e) => {
+const giris = createGiris({ $, solo: SOLO, wsUrl: () => net.url() });
+let girisSuruyor = false;
+$('welcome-form').addEventListener('submit', async (e) => {
   e.preventDefault();
-  const name = nameInp.value.replace(/\s+/g, ' ').trim();
-  if (name.length < 2 || name.length > 20) { $('name-error').textContent = 'Takma ad 2–20 karakter olmalı.'; return; }
+  if (girisSuruyor) return;
+  let name;
+  if (SOLO) {
+    name = nameInp.value.replace(/\s+/g, ' ').trim();
+    if (name.length < 2 || name.length > 20) { $('name-error').textContent = 'Takma ad 2–20 karakter olmalı.'; return; }
+  } else {
+    girisSuruyor = true;
+    try { name = await giris.hazirla(); } finally { girisSuruyor = false; }
+    if (!name) return;
+  }
   myFak = fakulteTemizle(facSel.value, VARSAYILAN_FAKULTE);
   myName = name; store.set('ytu.name', name); store.set('ytu.look', look); store.set('ytu.fak', myFak);
   $('welcome').hidden = true;

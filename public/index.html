@@ -92,6 +92,17 @@
   <form id="welcome-form" class="card">
     <h1><span class="gold">★</span> YTÜ Davutpaşa Kampüsü</h1>
     <p class="lead">Kampüsü 3B gez, diğer ziyaretçilerle aynı anda dolaş ve sohbet et.</p>
+    <div id="hesap" class="hesap" hidden>
+      <div id="hesap-form">
+        <div class="htabs" role="group" aria-label="Hesap"><button type="button" class="htab" data-mod="giris" aria-pressed="true">Giriş yap</button><button type="button" class="htab" data-mod="kayit" aria-pressed="false">Kayıt ol</button></div>
+        <div class="fields">
+          <div class="field"><label for="kad">Kullanıcı adı</label><input id="kad" maxlength="20" autocomplete="username" spellcheck="false" autocapitalize="off"></div>
+          <div class="field"><label for="sifre">Şifre</label><input id="sifre" type="password" maxlength="72" autocomplete="current-password"></div>
+          <div class="field" id="sifre2-alan" hidden><label for="sifre2">Şifre (tekrar)</label><input id="sifre2" type="password" maxlength="72" autocomplete="new-password"></div>
+        </div>
+      </div>
+      <div id="hesap-acik" class="hesap-acik" hidden>👤 <strong id="hesap-ad"></strong> olarak giriş yaptın <button id="hesap-cikis" type="button" class="ghost">Çıkış yap</button></div>
+    </div>
     <div class="fields">
       <div class="field field-name">
         <label for="name">Takma adın</label>
@@ -111,7 +122,7 @@
     <button type="submit" class="primary">Kampüse gir →</button>
     <details>
       <summary>Gizlilik ve bilgi</summary>
-      <p>Hesap yok. Takma adın, fakülten, karakterin, arkadaş listen ve arkadaş kodunun gizli anahtarı yalnızca bu tarayıcıda saklanır. Sunucu, bağlıyken adını, fakülteni, karakterini, konumunu ve mesajlarını o an bağlı kişilere (özel mesajları ise yalnızca ilgili arkadaşa) anlık iletir; bunlar kaydedilmez (Ortabahçe bölge hakimiyeti de yalnızca o an bağlı oyunculara göre anlık hesaplanır, kaydedilmez). Ağaçlara takılan süsler (yalnızca türü, rengi ve yeri; kimin taktığı değil) sunucuda saklanır ve herkes görür.</p>
+      <p>Hesap: sunucu kullanıcı adını, şifrenin geri çevrilemez özetini (şifrenin kendisini değil), oturum anahtarlarının özetini ve doğrularsan öğrenci mail adresini saklar; mail adresin başka oyunculara gösterilmez ve yalnızca doğrulama kodu için kullanılır. Fakülten, karakterin ve arkadaş listen yalnızca bu tarayıcıda saklanır. Sunucu, bağlıyken adını, fakülteni, karakterini, konumunu ve mesajlarını o an bağlı kişilere (özel mesajları ise yalnızca ilgili arkadaşa) anlık iletir; bunlar kaydedilmez (Ortabahçe bölge hakimiyeti de yalnızca o an bağlı oyunculara göre anlık hesaplanır, kaydedilmez). Ağaçlara takılan süsler (yalnızca türü, rengi ve yeri; kimin taktığı değil) sunucuda saklanır ve herkes görür.</p>
       <p>Bu, Yıldız Teknik Üniversitesi'nin resmî uygulaması olmayan bağımsız bir projedir. Binalar harita verisinden üretilmiş stilize modellerdir.</p>
       <p class="credit">Harita verisi © OpenStreetMap katkıcıları · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">lisans</a></p>
       <p class="credit">Arazi: Tilezen/Mapzen Terrain Tiles, SRTM (USGS) · Kimya-Metalurji Fakültesi'nin avlu ve tonoz çatı bilgisi: <a href="https://www.splusarchitecture.com/academic/school-of-chemical-and-metallurgical-engineering-phase-2/" target="_blank" rel="noopener noreferrer">S+ Architecture</a> · Davutpaşa Kışlası: <a href="https://en.wikipedia.org/wiki/Davutpa%C5%9Fa_Barracks" target="_blank" rel="noopener noreferrer">Vikipedi</a></p>

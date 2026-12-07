@@ -261,3 +261,22 @@ body.playing .topbar .clock { display: none; }
 @media (max-width: 1100px) { .dm-toast { top: 130px; } }
 @media (max-width: 640px) { .dm-toast { top: 56px; font-size: 12px; padding: 6px 12px; } }
 @media (pointer: coarse) { .f-codeform input, .dm-form input { font-size: 16px; } }
+
+/* Hesap: giriş / kayıt */
+.hesap{margin:4px 0 10px}
+.htabs{display:flex;gap:6px;margin-bottom:8px}
+.htab{flex:1;padding:8px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font-weight:700;cursor:pointer}
+.htab[aria-pressed="true"]{background:var(--gold,#f2b632);color:#111;border-color:transparent}
+.hesap .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.hesap-acik{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.06)}
+.hesap-acik .ghost{margin-left:auto}
+/* Arkadaş paneli: öğrenci maili doğrulama */
+.f-mail{margin:8px 10px;padding:8px 10px;border:1px dashed rgba(242,182,50,.7);border-radius:10px;display:flex;flex-direction:column;gap:6px}
+.f-mail-t{margin:0;font-size:13px}.f-mail-t small{opacity:.8}
+.f-mail-d{font-size:12px;opacity:.9;min-height:1em}
+.f-onay{font-size:11px;font-weight:800;background:#2e9d5b;color:#fff;border-radius:99px;padding:2px 8px}
+.f-mail .f-codeform{margin-left:0;flex:none}
+.f-mail .f-codeform input{text-transform:none;letter-spacing:normal}
+.hesap-acik[hidden],.f-mail[hidden],.f-codeform[hidden]{display:none}
+.hesap .field input { width: 100%; box-sizing: border-box; font: inherit; font-size: 15px; padding: 9px 11px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, .1); color: var(--fg); }
+@media (pointer: coarse) { .hesap .field input { font-size: 16px; } }

@@ -10,6 +10,17 @@ npm run build     # src/ -> public/bundle.js
 npm start         # http://localhost:8080
 ```
 
+### Hesaplar ve öğrenci maili
+Sunuculu oyunda giriş zorunludur (kullanıcı adı + şifre). Hesaplar `kayit/hesaplar.json` dosyasında durur
+(şifreler scrypt özeti olarak; git'e girmez). DM yalnızca @std.yildiz.edu.tr maili doğrulanmış oyuncular arasında çalışır.
+Doğrulama maili için ortam değişkenleri:
+```
+SMTP_URL=smtps://kullanici:uygulama-sifresi@smtp.gmail.com:465
+MAIL_FROM="YTÜ Kampüs <adres@ornek.com>"
+```
+`SMTP_URL` verilmezse kod mail yerine sunucu konsoluna yazılır (yalnızca geliştirme için).
+Sunucuyu taşırken `kayit/` klasörünü (hesaplar, `kod-anahtari`, süsler) birlikte taşı.
+
 ## Yapı
 | Dosya | Görev |
 |---|---|
@@ -20,7 +31,9 @@ npm start         # http://localhost:8080
 | `src/vehicles.js` | Scooter, uçan halı ve ring otobüsü modelleri |
 | `src/net.js` | WebSocket istemcisi (yeniden bağlanma) |
 | `src/main.js` | Kamera, kontroller, gün/gece, NPC'ler, sohbet, harita, gezi menüsü |
-| `server.js` | Statik dosyalar + `/ws` çok oyunculu sunucu (hiçbir şey kaydetmez) |
+| `server.js` | Statik dosyalar + `/ws` çok oyunculu sunucu |
+| `hesap.js` | Hesaplar (scrypt), oturum anahtarları, öğrenci maili doğrulama ve gönderimi |
+| `src/giris.js` | Giriş / kayıt ekranı |
 
 ## Ulaşım
 `1` yürü · `2` scooter · `3` uçan halı (Boşluk yüksel, C alçal) · `4` ring otobüsünü sür.

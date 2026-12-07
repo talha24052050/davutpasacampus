@@ -167,3 +167,13 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Sunucuyu taşırken `kayit/kod-anahtari` dosyası da taşınmalı (ya da `KOD_ANAHTARI` ortam değişkeni verilmeli), yoksa tüm kodlar değişir.
 - Tarayıcı verisi silinirse gizli anahtar da gider, kod değişir (hesap sistemi gelince çözülebilir).
 - Telefonda ve çok oyunculu gerçek kullanımda denenmedi.
+
+## Hesaplar, öğrenci maili doğrulama, DM kısıtı (7 Aralık)
+- Sunuculu oyunda giriş zorunlu (kullanıcı adı + şifre); görünen ad kullanıcı adıdır. Tek kişilik modda (`?tek=1`, GitHub Pages) eski takma ad ekranı kalır.
+- DM yalnızca **iki tarafın da** @std.yildiz.edu.tr maili doğrulanmışsa gider (gönderen doğrulanmamışsa da, alıcı doğrulanmamışsa da engellenir). Arkadaş isteği herkese açık.
+- Arkadaş kodu artık hesaptan türetiliyor; önceki tarayıcı-anahtarı (`ytu.sir`) kaldırıldı. Eski kodlar bir kez daha değişir.
+- **Mail gönderimi gerçek bir SMTP hesabı ister** (`SMTP_URL`, `MAIL_FROM`; README'de). Ayarlanmadan kod yalnızca sunucu konsoluna yazılır; yani şu an gerçek öğrenciler kodu alamaz. YTÜ mail sunucusunun dış maillerin spam'e düşürüp düşürmediği denenmedi.
+- Güvenlik önlemleri: scrypt (N=16384), aynı anda en fazla 4 özet hesabı, hesap başına 5 yanlış şifrede 5 dk kilit, IP başına 10 dakikada 20 giriş/kayıt (tünel arkasında `cf-connecting-ip`), mail kodu 15 dk geçerli / 5 deneme / dakikada 1 / günde 8, bir mail tek hesapta doğrulanabilir. ALI/Ali/alı/ali aynı kullanıcı adı sayılır.
+- Eksik: şifre sıfırlama yok (unutan yeni hesap açmalı), hesap silme yok, şifre değiştirme yok; oturum anahtarı süresiz (çıkış yapınca geçersiz olur, hesap başına son 10 oturum tutulur).
+- `kayit/hesaplar.json` düz JSON dosyası; çok sayıda kullanıcıda (binler) bir veritabanına geçmek gerekir. Yedeklenmeli.
+- Uçtan uca test (21 kontrol) ve tarayıcıda kayıt → mail kodu → onay rozeti denendi. Telefonda ve gerçek SMTP ile denenmedi.
