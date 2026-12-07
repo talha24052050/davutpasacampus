@@ -112,3 +112,12 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Yollar, bordürler ve yaya yolları zemin dokusundan çıkarılıp araziye yapışık şeritlere çevrildi: ~370 bin köşe / ~440 bin üçgen, ~14 MB ekran kartı belleği (hesap, ölçüm değil). Telefonda kare hızına etkisi denenmedi.
 - Dik şev/kavşak kenarlarında arazi yer yer bordür şeridinin içinden küçük üçgenler halinde çıkabiliyor (ekran görüntüsünde birkaç yerde görüldü).
 - Merdivenler de keskin şeride çevrildi (düz şerit + basamak çizgileri; gerçek 3B basamak değil).
+
+## Performans (7 Aralık)
+Ölçüm görünmez tarayıcıda (yazılımsal ekran kartı), Ortabahçe'de yerden bakış; kare süresi bu ortamda anlamlı değil, sayılar anlamlı:
+- Kare başına üçgen 1,70 milyon → ~0,93 milyon; çizim çağrısı 541 → 416.
+- Zemin ağı ve yol şeritleri ~512 m'lik parçalara bölündü (görünmeyen parça çizilmez); yol şeritleri boyuna 4 m'de bir örnekleniyor.
+- 300 m'den uzak küçük nesne grupları (figür, kedi, durak, araç vb.) çizilmiyor; 160 m'den uzak NPC'ler gizli ve animasyonsuz. Yıldız Parçaları hariç.
+- Telefonda gölge haritası 1024 ve sert gölge (PCF). Uyarlanır çözünürlük: 2 sn ortalaması ~38 fps altındaysa piksel oranı 0,25 düşer (telefonda en az 0,75, bilgisayarda 1), uzun süre rahatsa geri çıkar.
+- Denenmedi: gerçek telefonda kare hızı; uyarlanır çözünürlüğün gidip gelme (salınım) davranışı; 300 m sınırında nesnelerin birden belirmesi göze batıyor mu.
+- Kalan büyük kalemler: 549 gölge düşüren nesne, 255 ayrı malzeme (binalar malzemeye göre birleştirilirse çağrı sayısı daha da düşer).

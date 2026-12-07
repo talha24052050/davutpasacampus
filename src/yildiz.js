@@ -36,7 +36,7 @@ export function createYildiz({ scene, world, player, sysMsg, altinAc }) {
     g.position.set(y.x, yy, y.z);
     g.add(new THREE.Mesh(geo, mat));
     const sp = new THREE.Sprite(hale); sp.scale.setScalar(3.2); g.add(sp);
-    g.visible = !bulunan.has(i); scene.add(g);
+    g.visible = !bulunan.has(i); g.userData.hepGorunur = true; scene.add(g); // uzaktan aranır: mesafe ayıklamasına girmez
     return { g, y: yy };
   });
 

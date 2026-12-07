@@ -147,9 +147,22 @@ function birlesik(k, renk, ofset) {
   ge.setAttribute('position', new THREE.Float32BufferAttribute(k.pos, 3));
   const n = new Float32Array(k.pos.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; // hepsi yukarı
   ge.setAttribute('normal', new THREE.BufferAttribute(n, 3));
-  ge.setIndex(k.idx); ge.computeBoundingSphere();
-  const mesh = new THREE.Mesh(ge, new THREE.MeshLambertMaterial({ color: renk, polygonOffset: true, polygonOffsetFactor: ofset, polygonOffsetUnits: ofset }));
-  mesh.receiveShadow = true; return mesh;
+  const mat = new THREE.MeshLambertMaterial({ color: renk, polygonOffset: true, polygonOffsetFactor: ofset, polygonOffsetUnits: ofset });
+  // 512 m'lik karolara böl: köşeler ortak, her karonun kendi indeksi ve sınır kutusu → görünmeyen karo çizilmez
+  const K = 512, kova = new Map(), p = k.pos;
+  for (let i = 0; i < k.idx.length; i += 3) {
+    const a = k.idx[i] * 3, anahtar = Math.floor(p[a] / K) + ',' + Math.floor(p[a + 2] / K);
+    let b = kova.get(anahtar); if (!b) kova.set(anahtar, (b = [])); b.push(k.idx[i], k.idx[i + 1], k.idx[i + 2]);
+  }
+  const grup = new THREE.Group();
+  for (const ix of kova.values()) {
+    const g = new THREE.BufferGeometry(), kutu = new THREE.Box3(), v = new THREE.Vector3();
+    g.setAttribute('position', ge.getAttribute('position')); g.setAttribute('normal', ge.getAttribute('normal'));
+    for (const i of ix) kutu.expandByPoint(v.set(p[i * 3], p[i * 3 + 1], p[i * 3 + 2]));
+    g.setIndex(ix); g.boundingBox = kutu; g.boundingSphere = kutu.getBoundingSphere(new THREE.Sphere());
+    const mesh = new THREE.Mesh(g, mat); mesh.receiveShadow = true; grup.add(mesh);
+  }
+  return grup;
 }
 // Polylinedan kesikli parçalar
 function kesikli(pts, dolu, bos) {
@@ -196,15 +209,16 @@ export function zeminCizgileri(data, heightAt, renderer) {
     if (r.p.length < 2) continue;
     const arac = r.w >= 5 && r.k !== 'pedestrian';
     if (arac) {
-      for (const sd of [-1, 1]) serit(bordur, kaydir(r.p, sd * (r.w / 2 + 0.5)), 1.4, heightAt, 0.12, 2.5); // yalnız kenar bantları
-      serit(asfalt, r.p, r.w, heightAt, 0.15, 2.5);
+      // arazi ızgarası 4 m: boyuna 4 m örnek yeterli
+      for (const sd of [-1, 1]) serit(bordur, kaydir(r.p, sd * (r.w / 2 + 0.5)), 1.4, heightAt, 0.12, 4); // yalnız kenar bantları
+      serit(asfalt, r.p, r.w, heightAt, 0.15, 4);
       for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) { disk(bordur, x, z, r.w / 2 + 1.1, heightAt, 0.12); disk(asfalt, x, z, r.w / 2, heightAt, 0.15); }
     } else if (r.k === 'steps') {
       // Merdiven: taş zemin + her 0,45 m'de bir koyu basamak ağzı (iki yanda 5 cm pay)
       serit(merdiven, r.p, r.w + 0.3, heightAt, 0.11, 1);
       for (const k of kesikli(r.p, 0.12, 0.33)) serit(basamak, k, r.w * 0.9, heightAt, 0.14, 1);
     } else {
-      serit(yaya, r.p, r.w + 0.4, heightAt, 0.1, 2.5);
+      serit(yaya, r.p, r.w + 0.4, heightAt, 0.1, 4);
       for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) disk(yaya, x, z, r.w / 2 + 0.2, heightAt, 0.1);
     }
   }
@@ -218,7 +232,7 @@ export function zeminCizgileri(data, heightAt, renderer) {
   const veh = data.roads.filter((r) => r.w >= 7 && r.k !== 'pedestrian' && r.p.length > 1);
   for (const r of veh) {
     for (const k of kesikli(r.p, 3, 5)) serit(parcalar, k, 0.18, heightAt);
-    for (const sd of [-1, 1]) serit(parcalar, kaydir(r.p, sd * (r.w / 2 - 0.35)), 0.14, heightAt);
+    for (const sd of [-1, 1]) serit(parcalar, kaydir(r.p, sd * (r.w / 2 - 0.35)), 0.14, heightAt, 0.19, 4);
   }
   for (const a of data.areas) if (a.k === 'parking') {
     const r = orientedRect(a.p), c = Math.cos(r.a), s = Math.sin(r.a);

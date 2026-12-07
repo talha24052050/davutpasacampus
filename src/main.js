@@ -21,9 +21,12 @@ const data = await fetch('campus-data.json').then((r) => r.json());
 // ---------- Renderer, sahne, kamera ----------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 const TOUCH = matchMedia('(pointer: coarse)').matches;
-renderer.setPixelRatio(Math.min(devicePixelRatio, TOUCH ? 1.5 : 2)); // telefonda daha akıcı, daha az pil
+// Çözünürlük: üst sınır cihaza göre; kare süresi uzarsa kendiliğinden düşer, rahatlayınca geri çıkar (bkz. olcekAyarla)
+const PR_UST = Math.min(devicePixelRatio, TOUCH ? 1.5 : 2), PR_ALT = Math.min(PR_UST, TOUCH ? 0.75 : 1);
+let pr = PR_UST;
+renderer.setPixelRatio(pr);
 renderer.shadowMap.enabled = true;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = TOUCH ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap; // telefonda yumuşak gölge pahalı
 $('viewport').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.fog = new THREE.Fog(0x9ccbf0, 1100, 3200); // kampüs içinde pus olmasın; yalnızca ufuk çizgisini yumuşatır
@@ -31,7 +34,7 @@ const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 6000);
 const hemi = new THREE.HemisphereLight(0xdfefff, 0x8a8170, 1.6);
 const sun = new THREE.DirectionalLight(0xfff3dd, 2.4);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.setScalar(TOUCH ? 1024 : 2048);
 Object.assign(sun.shadow.camera, { left: -110, right: 110, top: 110, bottom: -110, near: 10, far: 900 });
 sun.shadow.bias = -0.0006;
 scene.add(hemi, sun, sun.target);
@@ -339,7 +342,7 @@ function updateCamera(dt) {
 }
 
 // ---------- NPC'ler: ortak saate göre yürür, herkes aynı yerde görür ----------
-const npcs = [];
+const npcs = [], NPC_UZAK = 160;
 {
   let seed = 7;
   const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -364,6 +367,10 @@ function updateNpcs(dt) {
     const dx = x - n.px, dz = z - n.pz;
     if (dx * dx + dz * dz > 1e-6) n.a.group.rotation.y = Math.atan2(dx, dz);
     n.px = x; n.pz = z;
+    // Uzaktaki NPC (her biri ~12 parça + gölge) görünmez; animasyon da atlanır
+    const uzak = (x - camera.position.x) ** 2 + (z - camera.position.z) ** 2 > NPC_UZAK * NPC_UZAK;
+    n.a.group.visible = !uzak;
+    if (uzak) continue;
     n.a.group.position.set(x, world.heightAt(x, z), z);
     n.a.animate(dt, n.v);
   }
@@ -548,7 +555,7 @@ function altinYap(ent) { ent.altin = true; const v = ent.v; ent.v = -1; setRide(
 const yildiz = createYildiz({ scene, world, player, sysMsg, altinAc: () => { altinYap(meEnt); if (!SOLO && myId) net.send({ t: 'altin' }); } });
 meEnt.altin = yildiz.altin(); net.ekstra = () => ({ altin: yildiz.altin() });
 const sahne = createSahne({ scene, world, camera, sharedNow, playing: () => playing, sysMsg });
-if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { top, yildiz, emote, sahne, world, me, meEnt, cam });
+if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
 $('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
@@ -792,8 +799,46 @@ function updateSoloZone(dt) {
     if (text) sysMsg(text);
   }
 }
+// Mesafe ayıklaması: sahnedeki küçük nesne grupları (figürler, kediler, duraklar, araçlar, sahne donatısı…)
+// kameradan UZAK m'den uzaksa katman 1'e alınır: kamera da gölge de çizmez. `visible`e dokunmaz (modüllerin kendi
+// görünürlük kararlarıyla çakışmasın). Büyük gruplar (dünya, saha kümeleri) ve userData.hepGorunur olanlar hariç.
+const UZAK = 300, ayikla = new WeakMap(), _kutu = new THREE.Box3(), _kure = new THREE.Sphere();
+let ayiklaT = 0;
+function uzaktakileriGizle(dt) {
+  if ((ayiklaT -= dt) > 0) return;
+  ayiklaT = 0.5;
+  for (const o of scene.children) {
+    if (o.isLight || o.userData.hepGorunur) continue;
+    let c = ayikla.get(o);
+    if (!c || (c.yas -= 1) <= 0) { // yarıçapı ara sıra yeniden ölç (gruba parça eklenebilir)
+      _kutu.setFromObject(o);
+      if (_kutu.isEmpty()) { ayikla.set(o, { atla: true, yas: 20 }); continue; }
+      _kutu.getBoundingSphere(_kure);
+      c = { atla: _kure.radius > 60, r: _kure.radius, ox: _kure.center.x - o.position.x, oz: _kure.center.z - o.position.z, uzak: c?.uzak || false, yas: 20 };
+      ayikla.set(o, c);
+    }
+    if (c.atla) continue;
+    const dx = o.position.x + c.ox - camera.position.x, dz = o.position.z + c.oz - camera.position.z;
+    const uzak = Math.hypot(dx, dz) - c.r > UZAK;
+    if (uzak !== c.uzak || uzak) { c.uzak = uzak; o.traverse((m) => m.layers.set(uzak ? 1 : 0)); }
+  }
+}
+// Uyarlanır çözünürlük: 2 sn'lik ortalama kare süresi uzunsa piksel oranını düşür, uzun süre rahatsa geri çıkar
+let olcT = 0, olcN = 0, rahat = 0;
+function olcekAyarla(ham) {
+  if (ham > 0.25) return; // sekme arka plandaydı
+  olcT += ham; olcN++;
+  if (olcT < 2) return;
+  const ort = (olcT / olcN) * 1000; olcT = 0; olcN = 0;
+  let yeni = pr;
+  if (ort > 26) { yeni = Math.max(PR_ALT, pr - 0.25); rahat = 0; } // ~38 fps altı
+  else if (ort < 18.5 && pr < PR_UST && ++rahat >= 3) { yeni = Math.min(PR_UST, pr + 0.25); rahat = 0; }
+  else if (ort >= 18.5) rahat = 0;
+  if (yeni !== pr) { pr = yeni; renderer.setPixelRatio(pr); resize(); }
+}
 function frame() {
-  const dt = Math.min(clock.getDelta(), 0.1), now = performance.now();
+  const ham = clock.getDelta(), dt = Math.min(ham, 0.1), now = performance.now();
+  olcekAyarla(ham);
   updatePlayer(dt);
   kutuphane.update(dt);
   updateNpcs(dt);
@@ -805,6 +850,7 @@ function frame() {
   if ((skyTimer -= dt) <= 0) { updateSky(player); skyTimer = 0.25; }
   updateSoloZone(dt);
   world.update(clock.elapsedTime);
+  uzaktakileriGizle(dt);
   renderer.render(scene, camera);
   updateLabels(now);
   drawMap();

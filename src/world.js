@@ -87,9 +87,26 @@ function terrainMesh(meta, H, texture) {
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.42, 0.31), earth * 0.75);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.60, 0.59, 0.56), wall);`);
   };
-  const mesh = new THREE.Mesh(g, m);
-  mesh.receiveShadow = true;
-  return mesh;
+  // Parçalara böl (128x128 hücre ≈ 512 m): konum/normal/uv ortak, her parçanın kendi indeksi ve sınır kutusu var;
+  // böylece kameranın görmediği parçalar hiç çizilmez
+  const T = 128, grup = new THREE.Group(), kutu = new THREE.Box3();
+  for (let tj = 0; tj < nz - 1; tj += T) for (let ti = 0; ti < nx - 1; ti += T) {
+    const ej = Math.min(nz - 1, tj + T), ei = Math.min(nx - 1, ti + T), pi = new Uint32Array((ej - tj) * (ei - ti) * 6);
+    let q = 0;
+    for (let j = tj; j < ej; j++) for (let i = ti; i < ei; i++) {
+      const a = j * nx + i, b = a + 1, c = a + nx, d = c + 1;
+      pi[q++] = a; pi[q++] = c; pi[q++] = b; pi[q++] = b; pi[q++] = c; pi[q++] = d;
+    }
+    let lo = Infinity, hi = -Infinity;
+    for (let j = tj; j <= ej; j++) for (let i = ti; i <= ei; i++) { const h = H[j * nx + i]; if (h < lo) lo = h; if (h > hi) hi = h; }
+    kutu.min.set(x0 + ti * step, lo, z0 + tj * step); kutu.max.set(x0 + ei * step, hi, z0 + ej * step);
+    const pg = new THREE.BufferGeometry();
+    for (const k of ['position', 'normal', 'uv']) pg.setAttribute(k, g.getAttribute(k));
+    pg.setIndex(new THREE.BufferAttribute(pi, 1));
+    pg.boundingBox = kutu.clone(); pg.boundingSphere = kutu.getBoundingSphere(new THREE.Sphere());
+    const mesh = new THREE.Mesh(pg, m); mesh.receiveShadow = true; grup.add(mesh);
+  }
+  return grup;
 }
 
 // ---------- Zemin dokusu (canvas) ----------
