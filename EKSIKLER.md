@@ -221,3 +221,5 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 ## Bina güzelleştirme (8-9 Aralık gecesi)
 - Tarihi Hamam (kubbe dizisi), Merkez Kütüphanesi, Topraksız Tarım Serası ve yanındaki 3 bina, 10 katlı 4 yurt bloğu, alçak yurt ve Eskafe'nin görünümü **tahmindir**: OSM etiketleri ve genel mimariye göre verildi, fotoğrafla doğrulanmadı. overrides.json'da `kaynak` alanında "Tahmini görünüm" yazanlar bunlar; fotoğraf bulunursa renk/cephe düzeltilmeli.
 - Yurt bloklarının uç duvar renkleri (kiremit, mavi, hardal, yeşil) ayırt edilsin diye seçildi; gerçek renkler değil.
+- Şehir apartmanlarına (düz çatı, ≥9 m) merdiven çıkışı ve güneş enerjili su ısıtıcısı eklendi; düz şehir çatıları kiremit yerine gri. Ölçüm (tarayıcı paneli, aynı açı): 26,3 FPS → 26,3 FPS, üçgen 930 bin → 958 bin. Zayıf telefonda ölçülmedi.
+- Ayrıntısı elle verilmemiş kampüs binaları artık varsayılan korkuluk/kaide bandı/çatı makinesi alıyor (src/world.js `varsayilan`); elle ayar verilince devre dışı kalır.

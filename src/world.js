@@ -238,6 +238,25 @@ function buildingDetails(b, r, wall, out) {
     }
   }
 }
+// Şehir apartmanları (düz çatı, en az 3 kat): merdiven çıkışı ve İstanbul çatılarının güneş enerjili su ısıtıcıları
+function sehirCatisi(b, wall, out) {
+  if (b.c || b.rs || b.h < 9 || b.p.length > 16) return;
+  const id = typeof b.id === 'number' ? b.id : [...String(b.id)].reduce((a, ch) => a * 31 + ch.charCodeAt(0), 7);
+  const h = (n) => ((Math.imul(id ^ (id >>> 13), 2654435761 + n * 40503) >>> 0) % 1000) / 1000;
+  const ici = (x, z, r) => [[0, 0], [r, 0], [-r, 0], [0, r], [0, -r]].every(([dx, dz]) => pointInPoly(x + dx, z + dz, b.p));
+  const [cx, cz] = centroid(b.p), top = b.b + b.h;
+  const koy = (g, c) => { g.deleteAttribute('uv'); out.push(tint(g, C(c))); };
+  const sx = cx + (h(1) - 0.5) * 4, sz = cz + (h(2) - 0.5) * 4;
+  if (ici(sx, sz, 2.2)) koy(new THREE.BoxGeometry(2.6, 2.6, 3).rotateY(h(3) * Math.PI).translate(sx, top + 1.25, sz), '#' + wall.clone().multiplyScalar(0.93).getHexString());
+  const n = h(4) < 0.35 ? 0 : h(4) < 0.8 ? 1 : 2;
+  for (let k = 0; k < n; k++) {
+    const a = h(5 + k) * Math.PI * 2, d = 4.5 + h(7 + k) * 2, x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d;
+    if (!ici(x, z, 1.6)) continue;
+    const yon = h(9 + k) * Math.PI * 2;
+    koy(new THREE.BoxGeometry(2, 0.08, 1.3).rotateX(-0.6).translate(0, 0.75, 0).rotateY(yon).translate(x, top, z), '#2e4468');
+    koy(new THREE.CylinderGeometry(0.32, 0.32, 2.1, 8).rotateZ(Math.PI / 2).translate(0, 1.35, -0.75).rotateY(yon).translate(x, top, z), '#ecebe7');
+  }
+}
 // Geometrileri merkezlerine göre KARO m'lik karolara ayırıp her karoyu tek ağda birleştirir (malzeme ortak)
 const KARO = 256;
 function parcali(root, list, mat, alir) {
@@ -340,7 +359,7 @@ export async function buildWorld(scene, data, renderer) {
   // Binalar: platform kotuna otur, yamaçta gömülsün diye 2 m aşağıdan başla
   const campusWalls = ['#ece6d6', '#e2dac6', '#f1ece1', '#dcd3bf', '#e7e1d2'].map(C);
   const cityWalls = ['#c9c4ba', '#bdb6a9', '#d2cbbd', '#b4aea4', '#c7bba6'].map(C);
-  const cityRoofs = ['#a5654f', '#8f8c87', '#9a5a45', '#86827c'].map(C);
+  const cityRoofs = ['#9b968e', '#8f8c87', '#a39d93', '#86827c'].map(C); // düz şehir çatıları: beton/mozaik grisi (kiremit yalnızca kırma çatılarda)
   const geoms = [], roofGeoms = [], detailGeoms = [], colliders = [];
   // Ayrıntısı elle verilmemiş düz çatılı kampüs binaları: alçak korkuluk, kaide bandı ve (büyüklerde) çatı makineleri
   const ELLE = ['par', 'sb', 'col', 'can', 'sk', 'mk', 'pir', 'kubbe', 'kn', 'fs', 'es', 'ec', 'ph'];
@@ -392,7 +411,7 @@ export async function buildWorld(scene, data, renderer) {
     g.setAttribute('color', new THREE.BufferAttribute(cols, 3));
     g.setAttribute('aBase', new THREE.BufferAttribute(base, 1));
     g.setAttribute('aFac', new THREE.BufferAttribute(fac, 4));
-    try { buildingDetails(b, rr, wall, detailGeoms); } catch { /* ayrıntı üretilemedi */ }
+    try { buildingDetails(b, rr, wall, detailGeoms); sehirCatisi(b, wall, detailGeoms); } catch { /* ayrıntı üretilemedi */ }
     g.deleteAttribute('uv');
     geoms.push(g);
     const xs = b.p.map((p) => p[0]), zs = b.p.map((p) => p[1]);
