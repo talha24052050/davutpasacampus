@@ -16,6 +16,10 @@ import { createArkadas } from './arkadas.js';
 import { createGiris } from './giris.js';
 import { createAKapisi } from './a-kapisi.js';
 import { createCevreDuvari } from './cevre-duvari.js';
+import { createKimyaMetalurji } from './kimya-metalurji.js';
+import { createEgitimOtopark } from './egitim-otopark.js';
+import { createYurtCiti } from './yurt-cit.js';
+import { createRingTerminali } from './ring-terminali.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -615,6 +619,10 @@ net.ekstra = () => ({ altin: yildiz.altin(), ...arkadas.helloEkstra(), token: gi
 const sahne = createSahne({ scene, world, camera, sharedNow, playing: () => playing, sysMsg });
 createAKapisi({ scene, world, data });
 createCevreDuvari({ scene, world, data });
+createKimyaMetalurji({ scene, world, data });
+createEgitimOtopark({ scene, world, data });
+createYurtCiti({ scene, world, data });
+createRingTerminali({ scene, world, data });
 initLabels(); // tüm modüller (ring, kütüphane, sahne, yemekhane, A Kapısı) etiketlerini ekledikten sonra oluştur
 if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
 $('chat-toggle').addEventListener('click', () => { openChat($('chat').dataset.open !== 'true'); canvas.focus(); });

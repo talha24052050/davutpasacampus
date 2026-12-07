@@ -30,13 +30,11 @@
       "not": "İİBF ana bina: 3 kat, somon/turuncu cephe, bej silme ve korkuluk, iç avlu, açık mavi-gri düz çatıda klima makineleri."
     },
     "7608704": {
-      "h": 9.6,
-      "rs": "v",
-      "rh": 2.2,
-      "rc": "#cfd4d8",
-      "wc": "#eceae4",
-      "kaynak": "https://www.splusarchitecture.com/academic/school-of-chemical-and-metallurgical-engineering-phase-2/ ; https://sketchfab.com/3d-models/557db90df6a04897b3597c4f011f2ad7 (Havadan Harita, drone fotogrametrisi; yalnızca görsel referans)",
-      "not": "Üç kat; ağaç gruplarının etrafında şekillenen avlular; tonozlu metal çatı; yükseklik tarihi kışlanın çatı hizasının altında tutulmuş (kışla toplam 12 m). Drone görüntüsünde çatılar açık gri metal, cepheler beyaz."
+      "h": 10.2,
+      "wc": "#e4e3de",
+      "rc": "#c8ccd0",
+      "kaynak": "Google Maps (uydu + yer fotoğrafları) ve https://www.splusarchitecture.com/academic/school-of-chemical-and-metallurgical-engineering-phase-2/ — src/kimya-metalurji.js ile baştan modellendi",
+      "not": "3 kat; açık ağaçlı iki iç avlu; her kanat üzerinde ayrı açık gümüş-gri kenet metal tonoz çatı; terakota saçak/yağmur inişleri; zemin kat benekli gri taş kaide; silindirik sütunlu giriş revakları ve 2 katlı cam geçiş köprüleri."
     },
     "277000181": {
       "h": 13.5,
@@ -1745,6 +1743,13 @@
       "x": -102.0,
       "z": 527.2,
       "r": 1.56
+    },
+    {
+      "id": "yildiz-store",
+      "ad": "Yıldız Store Ring",
+      "x": 124.0,
+      "z": -1.8,
+      "r": 2.75
     }
   ],
   "_aciklama_duraklar": "Ring otobüsü durak tabelaları (A Kapısı metro girişi, Orta Bahçe kışla önü, Yemekhane batı ana yol kenarı, Teknopark C1/D1 önü). x, z: sahne koordinatı (m), r: yol doğrultusu açısı (rad)."

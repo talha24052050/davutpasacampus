@@ -4,7 +4,7 @@
 //   data/terrain-preview.png (kontrol görseli)
 // Kaynaklar: © OpenStreetMap katkıcıları (ODbL); Tilezen/Mapzen Terrain Tiles (SRTM, USGS)
 // Kullanım: node scripts/fetch-dem.mjs && node scripts/build-data.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { deflateSync } from 'node:zlib';
 import { decodePng } from './fetch-dem.mjs';
 
@@ -133,7 +133,7 @@ const OVERRIDES = rd('../data/overrides.json').buildings;
 
 for (const e of elements) {
   const t = e.tags || {};
-  if (e.type === 'node' && t.natural === 'tree') { const p = proj(e); if (inBox(p)) trees.push(p); continue; }
+  if (e.type === 'node' && t.natural === 'tree') { const p = proj(e); if (inBox(p) && !inPoly(p[0], p[1], campus)) trees.push(p); continue; }
   const members = e.type === 'relation' ? (e.members || []).filter((m) => m.geometry) : [];
   const outers = e.type === 'relation' ? joinRings(members.filter((m) => m.role === 'outer').map((m) => m.geometry)) : e.geometry ? [ring(e.geometry)] : [];
   if (!outers.length || e.id === CAMPUS_WAY) continue;
@@ -189,11 +189,11 @@ for (const e of elements) {
     const pts = ring(e.geometry); if (pts.length < 3 || !inBox(centroid(pts))) continue;
     const a = { k, p: pts }; if (t.sport) a.s = t.sport.split(';')[0];
     areas.push(a);
-    if (k === 'wood' || k === 'grass') { // ağaçlık ve parklara ağaç serpiştir
+    if (k === 'wood' || k === 'grass') { // kampüs dışı ağaçlık ve parklara ağaç serpiştir (kampüs içi uydu tespitinden gelir)
       const n = Math.min(400, Math.floor(area(pts) / (k === 'wood' ? 70 : 600)));
       let seed = e.id % 2147483647; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const [x0, x1, z0, z1] = bbox(pts);
-      for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) { const q = [+(x0 + rnd() * (x1 - x0)).toFixed(1), +(z0 + rnd() * (z1 - z0)).toFixed(1)]; if (inPoly(q[0], q[1], pts)) { trees.push(q); i++; } }
+      for (let i = 0, tries = 0; i < n && tries < n * 6; tries++) { const q = [+(x0 + rnd() * (x1 - x0)).toFixed(1), +(z0 + rnd() * (z1 - z0)).toFixed(1)]; if (inPoly(q[0], q[1], pts) && !inPoly(q[0], q[1], campus)) { trees.push(q); i++; } }
     }
   }
 }
@@ -291,6 +291,13 @@ const rel = (v) => +(v - H0).toFixed(2);
 for (const b of buildings) b.b = rel(b.b);
 for (const a of areas) if (a.y !== undefined) a.y = rel(a.y);
 for (const w of walls) w.y = w.y.map(rel);
+
+// Kampüs içi gerçek uydu tespiti ağaçları (data/campus-trees.json)
+const satTreeUrl = new URL('../data/campus-trees.json', import.meta.url);
+if (existsSync(satTreeUrl)) {
+  const satTrees = JSON.parse(readFileSync(satTreeUrl, 'utf8')).trees || [];
+  for (const t of satTrees) if (inBox(t) && inPoly(t[0], t[1], campus)) trees.push(t);
+}
 
 // Süslenebilir büyük ağaçlar (overrides.json → susAgaclari); çevresindeki küçük ağaçları kaldır
 const ovAll = rd('../data/overrides.json');
