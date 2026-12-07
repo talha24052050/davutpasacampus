@@ -126,9 +126,16 @@ function serit(out, pts, gen, heightAt, yuk = 0.19, adim = 2) {
   // Enine de böl (geniş yolda arazi şeridin ortasından çıkmasın)
   const C = Math.max(1, Math.ceil(gen / 3)), taban = out.pos.length / 3, P = [];
   for (let i = 0; i < ornek.length; i++) {
-    const [px, pz] = ornek[Math.max(0, i - 1)], [nx, nz] = ornek[Math.min(ornek.length - 1, i + 1)];
-    let dx = nx - px, dz = nz - pz; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
-    const [x, z] = ornek[i];
+    const cur = ornek[i], prev = ornek[Math.max(0, i - 1)], next = ornek[Math.min(ornek.length - 1, i + 1)];
+    let dx = next[0] - prev[0], dz = next[1] - prev[1], d = Math.hypot(dx, dz);
+    const l1 = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]), l2 = Math.hypot(next[0] - cur[0], next[1] - cur[1]);
+    // Keskin geri dönüş / kapalı uçta normal sivri üçgen fırlatmasın
+    if (d < 0.25 || (l1 > 0.05 && l2 > 0.05 && d < 0.55 * (l1 + l2))) {
+      if (l2 > 0.05) { dx = next[0] - cur[0]; dz = next[1] - cur[1]; d = l2; }
+      else { dx = cur[0] - prev[0]; dz = cur[1] - prev[1]; d = l1 || 1; }
+    }
+    dx /= d || 1; dz /= d || 1;
+    const [x, z] = cur;
     for (let j = 0; j <= C; j++) { const f = (j / C - 0.5) * gen, X = x - dz * f, Z = z + dx * f, Y = heightAt(X, Z) + yuk; out.pos.push(X, Y, Z); P.push([X, Z]); }
   }
   // Üçgenler yukarı baksın (ışık doğru düşsün)
@@ -180,6 +187,27 @@ function kesikli(pts, dolu, bos) {
   if (durum && cur.length > 1) out.push(cur);
   return out;
 }
+// Araziye yapışık çokgen alanı (otopark vb. net asfalt kaplama için)
+function alanDrapeli(out, pts, heightAt, yuk = 0.13) {
+  const dense = [];
+  for (let i = 0; i < pts.length; i++) {
+    const [ax, az] = pts[i], [bx, bz] = pts[(i + 1) % pts.length], d = Math.hypot(bx - ax, bz - az);
+    const n = Math.max(1, Math.ceil(d / 4));
+    for (let k = 0; k < n; k++) dense.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
+  }
+  if (dense.length < 3) return;
+  const contour = dense.map(([x, z]) => new THREE.Vector2(x, z));
+  if (THREE.ShapeUtils.isClockWise(contour)) contour.reverse();
+  const tris = THREE.ShapeUtils.triangulateShape(contour, []);
+  const taban = out.pos.length / 3;
+  for (const v of contour) out.pos.push(v.x, heightAt(v.x, v.y) + yuk, v.y);
+  for (const [a, b, c] of tris) {
+    const pa = contour[a], pb = contour[b], pc = contour[c];
+    const ny = (pb.y - pa.y) * (pc.x - pa.x) - (pb.x - pa.x) * (pc.y - pa.y);
+    if (ny >= 0) out.idx.push(taban + a, taban + b, taban + c);
+    else out.idx.push(taban + a, taban + c, taban + b);
+  }
+}
 // Polyline'ı yana kaydır
 function kaydir(pts, o) {
   return pts.map(([x, z], i) => {
@@ -208,23 +236,33 @@ export function zeminCizgileri(data, heightAt, renderer) {
   for (const r of data.roads) {
     if (r.p.length < 2) continue;
     if (r.k === 'pedestrian' && r.l >= 2) continue; // Metro üst geçidi ve spiral rampalar 3B olarak a-kapisi.js'de çizilir
+    // Eğitim kapalı otopark rampasının ilk segmenti (-440.4,-330.7) araziye saplanıyordu: src/egitim-otopark.js çizer
+    const pts = r.k === 'service' && Math.hypot(r.p[0][0] + 440.4, r.p[0][1] + 330.7) < 2 && r.p.length > 2 ? r.p.slice(1) : r.p;
     const arac = r.w >= 5 && r.k !== 'pedestrian';
     if (arac) {
       // arazi ızgarası 4 m: boyuna 4 m örnek yeterli
-      for (const sd of [-1, 1]) serit(bordur, kaydir(r.p, sd * (r.w / 2 + 0.5)), 1.4, heightAt, 0.12, 4); // yalnız kenar bantları
-      serit(asfalt, r.p, r.w, heightAt, 0.15, 4);
-      for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) { disk(bordur, x, z, r.w / 2 + 1.1, heightAt, 0.12); disk(asfalt, x, z, r.w / 2, heightAt, 0.15); }
+      for (const sd of [-1, 1]) serit(bordur, kaydir(pts, sd * (r.w / 2 + 0.5)), 1.4, heightAt, 0.12, 4); // yalnız kenar bantları
+      serit(asfalt, pts, r.w, heightAt, 0.15, 4);
+      for (const [x, z] of [pts[0], pts[pts.length - 1]]) { disk(bordur, x, z, r.w / 2 + 1.1, heightAt, 0.12); disk(asfalt, x, z, r.w / 2, heightAt, 0.15); }
     } else if (r.k === 'steps') {
       // Merdiven: taş zemin + her 0,45 m'de bir koyu basamak ağzı (iki yanda 5 cm pay)
-      serit(merdiven, r.p, r.w + 0.3, heightAt, 0.11, 1);
-      for (const k of kesikli(r.p, 0.12, 0.33)) serit(basamak, k, r.w * 0.9, heightAt, 0.14, 1);
+      serit(merdiven, pts, r.w + 0.3, heightAt, 0.11, 1);
+      for (const k of kesikli(pts, 0.12, 0.33)) serit(basamak, k, r.w * 0.9, heightAt, 0.14, 1);
     } else {
-      serit(yaya, r.p, r.w + 0.4, heightAt, 0.1, 4);
-      for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) disk(yaya, x, z, r.w / 2 + 0.2, heightAt, 0.1);
+      serit(yaya, pts, r.w + 0.4, heightAt, 0.1, 4);
+      for (const [x, z] of [pts[0], pts[pts.length - 1]]) disk(yaya, x, z, r.w / 2 + 0.2, heightAt, 0.1);
     }
   }
   if (yaya.idx.length) g.add(birlesik(yaya, 0xe2d8c3, -1));
   if (bordur.idx.length) g.add(birlesik(bordur, 0xd9d4c8, -1.5));
+  // Tüm otoparklar: bulanık yer dokusu yerine araziye yapışık net asfalt + açık gri beton bordür
+  const otoAsfalt = katman(), otoBordur = katman();
+  for (const a of data.areas) if (a.k === 'parking' && a.p.length >= 3) {
+    alanDrapeli(otoAsfalt, a.p, heightAt, 0.13);
+    serit(otoBordur, [...a.p, a.p[0]], 0.48, heightAt, 0.135, 3);
+  }
+  if (otoAsfalt.idx.length) g.add(birlesik(otoAsfalt, 0x5c6067, -1.6));
+  if (otoBordur.idx.length) g.add(birlesik(otoBordur, 0xc7c6bf, -1.8));
   if (asfalt.idx.length) g.add(birlesik(asfalt, 0x575b62, -2));
   if (merdiven.idx.length) g.add(birlesik(merdiven, 0xbdb29d, -1.5));
   if (basamak.idx.length) g.add(birlesik(basamak, 0x7d725f, -2.5));
@@ -238,10 +276,19 @@ export function zeminCizgileri(data, heightAt, renderer) {
   for (const a of data.areas) if (a.k === 'parking') {
     const r = orientedRect(a.p), c = Math.cos(r.a), s = Math.sin(r.a);
     const at = (u, v) => [r.x + u * c - v * s, r.z + u * s + v * c];
-    for (let u = -r.L / 2 + 1.3; u < r.L / 2; u += 2.6) for (const sv of [-1, 1]) {
-      const p0 = at(u, sv * r.W / 2 * 0.98), p1 = at(u, sv * (r.W / 2 - 5));
-      if (r.W < 11 && sv > 0) continue; // dar otoparkta tek sıra
-      if (icinde(...p0, a.p) && icinde(...p1, a.p)) serit(parcalar, [p0, p1], 0.12, heightAt, 0.1);
+    const egitimNE = Math.hypot(r.x + 414.2, r.z + 407.8) < 18;
+    if (egitimNE) {
+      // Eğitim Fakültesi önü açılı çapraz otopark cepleri (Google Maps referansı)
+      for (let u = -r.L / 2 + 2.5; u < r.L / 2 - 2.5; u += 2.8) {
+        const p0 = at(u, -r.W / 2 + 0.6), p1 = at(u + 2.4, -r.W / 2 + 5.6);
+        if (icinde(...p0, a.p) && icinde(...p1, a.p)) serit(parcalar, [p0, p1], 0.13, heightAt, 0.16);
+      }
+    } else {
+      for (let u = -r.L / 2 + 1.4; u < r.L / 2; u += 2.6) for (const sv of [-1, 1]) {
+        const p0 = at(u, sv * r.W / 2 * 0.92), p1 = at(u, sv * (r.W / 2 - 4.9));
+        if (r.W < 11.5 && sv > 0) continue; // dar otoparkta tek sıra
+        if (icinde(...p0, a.p) && icinde(...p1, a.p)) serit(parcalar, [p0, p1], 0.13, heightAt, 0.16);
+      }
     }
   }
   if (parcalar.idx.length) g.add(birlesik(parcalar, 0xf4f4ef, -3));

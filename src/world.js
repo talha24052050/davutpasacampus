@@ -344,6 +344,11 @@ export async function buildWorld(scene, data, renderer) {
   const geoms = [], roofGeoms = [], detailGeoms = [], colliders = [];
   data.buildings.forEach((b, i) => {
     if (b.id === 904582255) return; // A Kapısı portalı src/a-kapisi.js'de özel olarak modellenir
+    if (b.id === 7608704) { // Kimya Metalurji Fakültesi src/kimya-metalurji.js'de özel olarak modellenir
+      const xs = b.p.map((p) => p[0]), zs = b.p.map((p) => p[1]);
+      colliders.push({ p: b.p, ho: b.ho, top: b.b + 12.6, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
+      return;
+    }
     let g;
     try { g = new THREE.ExtrudeGeometry(shapeOf(b.p, b.ho), { depth: b.h + 2, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2); } catch { return; }
     g.translate(0, b.b - 2, 0);
@@ -384,22 +389,28 @@ export async function buildWorld(scene, data, renderer) {
   });
   // Birleştirilmiş ağlar 256 m'lik karolara bölünür: görünmeyen karo ne ekranda ne gölge haritasında çizilir
   // (tek parça hâlinde bütün şehir her karede iki kez çiziliyordu)
-  parcali(root, geoms, windowMaterial(uniforms), true);
+  const winMat = windowMaterial(uniforms);
+  parcali(root, geoms, winMat, true);
   if (roofGeoms.length) parcali(root, roofGeoms.map((g) => { g.deleteAttribute('uv'); return g; }), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), true);
   if (detailGeoms.length) parcali(root, detailGeoms, new THREE.MeshLambertMaterial({ vertexColors: true }), true);
 
   // Duvarlar ve çitler
   const wallGeo = [];
-  for (const w of data.walls) for (let i = 0; i < w.p.length - 1; i++) {
-    const [ax, az] = w.p[i], [bx, bz] = w.p[i + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.1) continue;
-    const y = Math.min(w.y[i], w.y[i + 1]), top = Math.max(w.y[i], w.y[i + 1]) + w.t;
-    const thick = w.k === 'fence' ? 0.06 : 0.3;
-    const g = new THREE.BoxGeometry(len, top - y + 1, thick);
-    g.rotateY(-Math.atan2(bz - az, bx - ax)); g.translate((ax + bx) / 2, (y - 1 + top) / 2, (az + bz) / 2);
-    const col = C(w.k === 'fence' ? '#5c6b62' : '#a9a39a'), cnt = g.attributes.position.count, cols = new Float32Array(cnt * 3);
-    for (let v = 0; v < cnt; v++) { cols[v * 3] = col.r; cols[v * 3 + 1] = col.g; cols[v * 3 + 2] = col.b; }
-    g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.deleteAttribute('uv');
-    wallGeo.push(g);
+  for (const w of data.walls) {
+    const wcx = w.p.reduce((s, p) => s + p[0], 0) / w.p.length;
+    const wcz = w.p.reduce((s, p) => s + p[1], 0) / w.p.length;
+    if (Math.hypot(wcx + 433.2, wcz + 334.5) < 12) continue; // Eğitim otopark rampası src/egitim-otopark.js'de özel modellenir
+    for (let i = 0; i < w.p.length - 1; i++) {
+      const [ax, az] = w.p[i], [bx, bz] = w.p[i + 1], len = Math.hypot(bx - ax, bz - az); if (len < 0.1) continue;
+      const y = Math.min(w.y[i], w.y[i + 1]), top = Math.max(w.y[i], w.y[i + 1]) + w.t;
+      const thick = w.k === 'fence' ? 0.06 : 0.3;
+      const g = new THREE.BoxGeometry(len, top - y + 1, thick);
+      g.rotateY(-Math.atan2(bz - az, bx - ax)); g.translate((ax + bx) / 2, (y - 1 + top) / 2, (az + bz) / 2);
+      const col = C(w.k === 'fence' ? '#5c6b62' : '#a9a39a'), cnt = g.attributes.position.count, cols = new Float32Array(cnt * 3);
+      for (let v = 0; v < cnt; v++) { cols[v * 3] = col.r; cols[v * 3 + 1] = col.g; cols[v * 3 + 2] = col.b; }
+      g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.deleteAttribute('uv');
+      wallGeo.push(g);
+    }
   }
   if (wallGeo.length) parcali(root, wallGeo, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }), false);
 
@@ -451,8 +462,31 @@ export async function buildWorld(scene, data, renderer) {
   };
   const isBlocked = (x, z, r = 0.35) => pointBlocked(x, z) || pointBlocked(x + r, z) || pointBlocked(x - r, z) || pointBlocked(x, z + r) || pointBlocked(x, z - r);
 
-  // Ağaçlar (Ortabahçe meydanının önü açık kalsın)
-  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9 && Math.hypot(x - SAHNE.x, z - SAHNE.z) > 13); // bayrak ve sahne çevresi açık
+  // Ağaçlar (Ortabahçe meydanı, otoparklar ve Yıldız Store Ring terminali içi açık kalsın)
+  const segDist2 = (px, pz, ax, az, bx, bz) => {
+    const dx = bx - ax, dz = bz - az, l2 = dx * dx + dz * dz;
+    const t = l2 ? Math.max(0, Math.min(1, ((px - ax) * dx + (pz - az) * dz) / l2)) : 0;
+    return Math.hypot(px - ax - t * dx, pz - az - t * dz);
+  };
+  const parkAreas = data.areas.filter((a) => a.k === 'parking').map((a) => {
+    const xs = a.p.map((p) => p[0]), zs = a.p.map((p) => p[1]);
+    return { p: a.p, x0: Math.min(...xs) - 3, x1: Math.max(...xs) + 3, z0: Math.min(...zs) - 3, z1: Math.max(...zs) + 3 };
+  });
+  const nearParking = (x, z) => parkAreas.some((a) => {
+    if (x < a.x0 || x > a.x1 || z < a.z0 || z > a.z1) return false;
+    if (pointInPoly(x, z, a.p)) return true;
+    for (let i = 0; i < a.p.length; i++) {
+      const [ax, az] = a.p[i], [bx, bz] = a.p[(i + 1) % a.p.length];
+      if (segDist2(x, z, ax, az, bx, bz) < 2.6) return true;
+    }
+    return false;
+  });
+  const inTerminal = (x, z) => {
+    const dx = x - 133, dz = z + 15, c = 0.925, sn = 0.38;
+    const u = dx * c + dz * sn, v = -dx * sn + dz * c;
+    return u > -56 && u < 50 && v > -22 && v < 24;
+  };
+  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && !nearParking(x, z) && !inTerminal(x, z) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9 && Math.hypot(x - SAHNE.x, z - SAHNE.z) > 13); // bayrak ve sahne çevresi açık
   // Karo başına ayrı örnekli ağ: uzaktaki/arkadaki karoların ağaçları çizilmez
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 2.4, 6).translate(0, 1.2, 0), crownGeo = new THREE.IcosahedronGeometry(1.9, 0).translate(0, 3.6, 0);
   const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4b33 }), crownMat = new THREE.MeshLambertMaterial({ flatShading: true });
@@ -462,8 +496,8 @@ export async function buildWorld(scene, data, renderer) {
   for (const t of trees) { const k = Math.floor(t[0] / KARO) + ',' + Math.floor(t[1] / KARO); if (!agacKova.has(k)) agacKova.set(k, []); agacKova.get(k).push(t); }
   for (const liste of agacKova.values()) {
     const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, liste.length), crowns = new THREE.InstancedMesh(crownGeo, crownMat, liste.length);
-    liste.forEach(([x, z], i) => {
-      const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, r = h - Math.floor(h), sc = 0.75 + r * 0.7;
+    liste.forEach(([x, z, s0], i) => {
+      const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, r = h - Math.floor(h), sc = s0 || (0.75 + r * 0.7);
       q.setFromAxisAngle(up, r * 6.28);
       tm.compose(p.set(x, heightAt(x, z) - 0.2, z), q, s.set(sc, sc * (0.9 + r * 0.4), sc));
       trunks.setMatrixAt(i, tm); crowns.setMatrixAt(i, tm); crowns.setColorAt(i, col.copy(greens[Math.floor(r * 5)]));
@@ -497,5 +531,5 @@ export async function buildWorld(scene, data, renderer) {
     .map((r) => { let L = 0; const seg = []; for (let i = 0; i < r.p.length - 1; i++) { const l = Math.hypot(r.p[i + 1][0] - r.p[i][0], r.p[i + 1][1] - r.p[i][1]); seg.push(l); L += l; } return { p: r.p, seg, L }; })
     .filter((w) => w.L > 40);
 
-  return { uniforms, isBlocked, topAt, heightAt, addBoxCollider, labels, places, walkways, bigTrees, setZone: ortabahce.setZone, update: ortabahce.update };
+  return { uniforms, winMat, isBlocked, topAt, heightAt, addBoxCollider, labels, places, walkways, bigTrees, setZone: ortabahce.setZone, update: ortabahce.update };
 }
