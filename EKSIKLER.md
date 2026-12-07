@@ -217,3 +217,7 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Menü masaüstü tarayıcıda denendi (arama, ışınlanma, harita tıklama, saat modları, kuşbakışı, sinematik tur, foto modu, grafik/FPS ayarı). Telefonda tam ekran görünümü denenmedi.
 - "Düşük" grafik gölgeyi kapatır ve çözünürlüğü düşürür; "Yüksek" tam çözünürlük kullanır. Zayıf cihazda FPS kazancı ölçülmedi (tahmin).
 - Sinematik tur alt bandı yalnızca JS ile doğrulandı (ekran görüntüsü aracı sayfanın alt kısmını kırpıyordu).
+
+## Bina güzelleştirme (8-9 Aralık gecesi)
+- Tarihi Hamam (kubbe dizisi), Merkez Kütüphanesi, Topraksız Tarım Serası ve yanındaki 3 bina, 10 katlı 4 yurt bloğu, alçak yurt ve Eskafe'nin görünümü **tahmindir**: OSM etiketleri ve genel mimariye göre verildi, fotoğrafla doğrulanmadı. overrides.json'da `kaynak` alanında "Tahmini görünüm" yazanlar bunlar; fotoğraf bulunursa renk/cephe düzeltilmeli.
+- Yurt bloklarının uç duvar renkleri (kiremit, mavi, hardal, yeşil) ayırt edilsin diye seçildi; gerçek renkler değil.

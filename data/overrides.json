@@ -1695,6 +1695,355 @@
       ],
       "kaynak": "Yandex Maps (Ocak 2025 Academic Lounge dış cephe fotoğrafları); OSM 662567621 (building=roof)",
       "not": "Academic Lounge önündeki kırmızı tenteli/saçaklı camlı oturma verandası."
+    },
+    "624676667": {
+      "h": 6.2,
+      "wc": "#cdb995",
+      "rc": "#8f9294",
+      "fs": 4,
+      "par": 0.5,
+      "parc": "#b9a27a",
+      "sb": [
+        {
+          "y": 1.2,
+          "h": 0.3,
+          "c": "#a65a3c"
+        },
+        {
+          "y": 2.6,
+          "h": 0.3,
+          "c": "#a65a3c"
+        },
+        {
+          "y": 4,
+          "h": 0.3,
+          "c": "#a65a3c"
+        },
+        {
+          "y": 5.4,
+          "h": 0.3,
+          "c": "#a65a3c"
+        }
+      ],
+      "kubbe": [
+        {
+          "r": 6.2,
+          "kh": 1.4,
+          "h": 4.6,
+          "u": 0,
+          "kc": "#c8b48e",
+          "c": "#8a8d90"
+        },
+        {
+          "r": 4.2,
+          "kh": 1.1,
+          "h": 3.2,
+          "u": -0.42,
+          "kc": "#c8b48e",
+          "c": "#8a8d90"
+        },
+        {
+          "r": 4.2,
+          "kh": 1.1,
+          "h": 3.2,
+          "u": 0.42,
+          "kc": "#c8b48e",
+          "c": "#8a8d90"
+        },
+        {
+          "r": 2.8,
+          "kh": 0.8,
+          "h": 2.2,
+          "u": -0.8,
+          "kc": "#c8b48e",
+          "c": "#8a8d90"
+        },
+        {
+          "r": 2.8,
+          "kh": 0.8,
+          "h": 2.2,
+          "u": 0.8,
+          "kc": "#c8b48e",
+          "c": "#8a8d90"
+        }
+      ],
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Tarihi Hamam: alçak, penceresiz moloz taş gövde, aralıklı tuğla hatıllar; ortada büyük, iki yanda küçülen kurşun kaplı kubbeler (klasik Osmanlı hamamı düzeni)."
+    },
+    "653541549": {
+      "fs": 0,
+      "es": 5,
+      "ec": "#c9785a",
+      "fh": 3.05,
+      "bay": 2.5,
+      "par": 1,
+      "parc": "#d9d6cf",
+      "wc": "#ecebe6",
+      "rc": "#9aa3ab",
+      "sb": [
+        {
+          "y": 0.2,
+          "h": 3,
+          "c": "#8e6a5a"
+        },
+        {
+          "y": 9.3,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        },
+        {
+          "y": 18.45,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        }
+      ],
+      "mk": {
+        "n": 5,
+        "fr": 0.6
+      },
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "10 katlı yurt bloğu: delikli pencereli açık cephe, renkli uç duvarlarında dikey pencere şeridi, koyu zemin kat bandı, kat silmeleri, çatıda makine odaları."
+    },
+    "900899683": {
+      "wc": "#e9e1cf",
+      "rc": "#8f969c",
+      "fs": 1,
+      "par": 0.7,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35
+        }
+      ],
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Sera yanındaki 2 katlı araştırma binası: bant pencere, kat silmesi."
+    },
+    "900899684": {
+      "wc": "#e9e1cf",
+      "rc": "#8f969c",
+      "fs": 1,
+      "par": 0.7,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35
+        }
+      ],
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Sera yanındaki 2 katlı araştırma binası: bant pencere, kat silmesi."
+    },
+    "900899685": {
+      "h": 5.2,
+      "rs": "v",
+      "rh": 2.4,
+      "wc": "#d9e6e4",
+      "rc": "#c6dde0",
+      "fs": 2,
+      "fh": 2.6,
+      "bay": 3,
+      "sb": [
+        {
+          "y": 0.3,
+          "h": 0.8,
+          "c": "#b9bcb6"
+        }
+      ],
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Topraksız Tarım Serası: alçak cam duvarlar, beton kaide, tonoz biçimli açık cam/polikarbon çatı."
+    },
+    "900899686": {
+      "wc": "#e9e1cf",
+      "rc": "#8f969c",
+      "fs": 1,
+      "par": 0.7,
+      "sb": [
+        {
+          "y": 3.8,
+          "h": 0.35
+        }
+      ],
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Sera yanındaki 2 katlı araştırma binası: bant pencere, kat silmesi."
+    },
+    "1035200147": {
+      "wc": "#d9c3a0",
+      "rc": "#9c8b78",
+      "fs": 2,
+      "fh": 4.3,
+      "bay": 2.2,
+      "par": 0.5,
+      "parc": "#6d5a4b",
+      "kubbe": {
+        "r": 8.5,
+        "kh": 0.4,
+        "h": 1.8,
+        "kc": "#6d5a4b",
+        "c": "#b9a68c"
+      },
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Eskafe: tek katlı yuvarlak, boydan boya camlı kafe; ahşap tonlu korkuluk ve alçak kubbe çatı."
+    },
+    "1052801676": {
+      "wc": "#efede7",
+      "rc": "#9aa3ab",
+      "fs": 0,
+      "fh": 3.2,
+      "bay": 2.5,
+      "par": 0.8,
+      "sb": [
+        {
+          "y": 3.2,
+          "h": 0.3,
+          "c": "#d4d0c6"
+        },
+        {
+          "y": 6.4,
+          "h": 0.3,
+          "c": "#d4d0c6"
+        }
+      ],
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Alçak yurt bloğu: delikli pencere, kat silmeleri."
+    },
+    "1052801913": {
+      "fs": 0,
+      "es": 5,
+      "ec": "#5b7fa6",
+      "fh": 3.05,
+      "bay": 2.5,
+      "par": 1,
+      "parc": "#d9d6cf",
+      "wc": "#ecebe6",
+      "rc": "#9aa3ab",
+      "sb": [
+        {
+          "y": 0.2,
+          "h": 3,
+          "c": "#5d6c7c"
+        },
+        {
+          "y": 9.3,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        },
+        {
+          "y": 18.45,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        }
+      ],
+      "mk": {
+        "n": 5,
+        "fr": 0.6
+      },
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "10 katlı yurt bloğu: delikli pencereli açık cephe, renkli uç duvarlarında dikey pencere şeridi, koyu zemin kat bandı, kat silmeleri, çatıda makine odaları."
+    },
+    "1052802068": {
+      "fs": 0,
+      "es": 5,
+      "ec": "#6f9a73",
+      "fh": 3.05,
+      "bay": 2.5,
+      "par": 1,
+      "parc": "#d9d6cf",
+      "wc": "#ecebe6",
+      "rc": "#9aa3ab",
+      "sb": [
+        {
+          "y": 0.2,
+          "h": 3,
+          "c": "#5f7262"
+        },
+        {
+          "y": 9.3,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        },
+        {
+          "y": 18.45,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        }
+      ],
+      "mk": {
+        "n": 5,
+        "fr": 0.6
+      },
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "10 katlı yurt bloğu: delikli pencereli açık cephe, renkli uç duvarlarında dikey pencere şeridi, koyu zemin kat bandı, kat silmeleri, çatıda makine odaları."
+    },
+    "1052802069": {
+      "fs": 0,
+      "es": 5,
+      "ec": "#d2a24c",
+      "fh": 3.05,
+      "bay": 2.5,
+      "par": 1,
+      "parc": "#d9d6cf",
+      "wc": "#ecebe6",
+      "rc": "#9aa3ab",
+      "sb": [
+        {
+          "y": 0.2,
+          "h": 3,
+          "c": "#8a7552"
+        },
+        {
+          "y": 9.3,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        },
+        {
+          "y": 18.45,
+          "h": 0.35,
+          "c": "#d4d0c6"
+        }
+      ],
+      "mk": {
+        "n": 5,
+        "fr": 0.6
+      },
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "10 katlı yurt bloğu: delikli pencereli açık cephe, renkli uç duvarlarında dikey pencere şeridi, koyu zemin kat bandı, kat silmeleri, çatıda makine odaları."
+    },
+    "1389339349": {
+      "wc": "#e7e3da",
+      "rc": "#b8bec4",
+      "fs": 2,
+      "es": 0,
+      "ec": "#cdbfa6",
+      "fh": 3.6,
+      "par": 1.1,
+      "parc": "#cdbfa6",
+      "sb": [
+        {
+          "y": 0.2,
+          "h": 0.9,
+          "c": "#9c958a"
+        }
+      ],
+      "can": {
+        "side": 1,
+        "d": 4,
+        "y": 4,
+        "w": 0.35,
+        "c": "#e9e6df"
+      },
+      "sk": {
+        "n": 5,
+        "w": 2.6,
+        "dir": "v",
+        "fr": 0.6,
+        "c": "#86a9c0",
+        "h": 0.9
+      },
+      "mk": {
+        "n": 6,
+        "fr": 0.55
+      },
+      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
+      "not": "Merkez Kütüphanesi: uzun cephelerde cam giydirme okuma salonları, taş kaplı sağır uç duvarlar, girişte saçak, çatıda ışıklık şeritleri."
     }
   },
   "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz, 5 dikey şerit); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; pir: cam piramit (ya da piramit dizisi); kubbe: sekizgen kasnaklı kubbe; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant",

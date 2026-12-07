@@ -397,10 +397,10 @@ function turBitir() { if (!tur.aktif) return; tur.aktif = false; cam.dist = CAM_
 function updateCamera(dt) {
   if (tur.aktif) {
     const yerler = world.places; if (!yerler.length) return turBitir();
-    if ((tur.t -= dt) <= 0) { tur.i = (tur.i + 1) % yerler.length; tur.t = 9; cam.yaw = Math.random() * Math.PI * 2; $('tur-ad').textContent = yerler[tur.i].name; }
-    const y = yerler[tur.i]; cam.yaw += dt * 0.22;
-    const ty = world.heightAt(y.x, y.z) + 6, d = 75, cp = Math.cos(0.42);
-    camera.position.set(y.x + Math.sin(cam.yaw) * cp * d, ty + Math.sin(0.42) * d, y.z + Math.cos(cam.yaw) * cp * d);
+    if (!tur.hedef && (tur.t -= dt) <= 0) { tur.i = (tur.i + 1) % yerler.length; tur.t = 9; cam.yaw = Math.random() * Math.PI * 2; $('tur-ad').textContent = yerler[tur.i].name; }
+    const y = tur.hedef || yerler[tur.i]; cam.yaw += dt * (y.don ?? 0.22); // hedef: yalnızca ?test (bina incelemesi)
+    const ty = world.heightAt(y.x, y.z) + 6, d = y.d || 75, pa = y.p ?? 0.42, cp = Math.cos(pa);
+    camera.position.set(y.x + Math.sin(cam.yaw) * cp * d, ty + Math.sin(pa) * d, y.z + Math.cos(cam.yaw) * cp * d);
     camera.lookAt(y.x, ty, y.z);
     return;
   }
@@ -684,7 +684,7 @@ createEgitimOtopark({ scene, world, data });
 createYurtCiti({ scene, world, data });
 createRingTerminali({ scene, world, data });
 initLabels(); // tüm modüller (ring, kütüphane, sahne, yemekhane, A Kapısı) etiketlerini ekledikten sonra oluştur
-if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
+if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { tur, top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
 $('chat-toggle').addEventListener('click', () => { openChat($('chat').dataset.open !== 'true'); canvas.focus(); });
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------

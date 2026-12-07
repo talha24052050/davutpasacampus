@@ -205,8 +205,8 @@ function buildingDetails(b, r, wall, out) {
       box(s + 0.6, 0.5, s + 0.6, x, top + 0.2, z, r.a, '#d8dbdd');
     }
   }
-  if (b.kubbe) { // sekizgen taş kasnak + kubbe + alem: {r yarıçap, kh kasnak, h kubbe, u/v kayma oranı, kc, c}
-    const { r: rad = 7, kh = 2.2, h = 3.8, u = 0, v = 0, kc = '#bfb8a5', c: cc = '#7d7e7a' } = b.kubbe;
+  for (const kb of b.kubbe ? [b.kubbe].flat() : []) { // sekizgen taş kasnak + kubbe + alem (ya da kubbe dizisi): {r yarıçap, kh kasnak, h kubbe, u/v kayma oranı, kc, c}
+    const { r: rad = 7, kh = 2.2, h = 3.8, u = 0, v = 0, kc = '#bfb8a5', c: cc = '#7d7e7a' } = kb;
     const [x, z] = at((u * r.L) / 2, (v * r.W) / 2);
     const drum = new THREE.CylinderGeometry(rad, rad * 1.04, kh + 0.3, 8).rotateY(Math.PI / 8 - r.a).translate(x, top + kh / 2 - 0.15, z);
     drum.deleteAttribute('uv'); out.push(tint(drum, C(kc)));
@@ -385,7 +385,7 @@ export async function buildWorld(scene, data, renderer) {
     g.deleteAttribute('uv');
     geoms.push(g);
     const xs = b.p.map((p) => p[0]), zs = b.p.map((p) => p[1]);
-    colliders.push({ p: b.p, ho: b.ho, top: b.b + b.h + (b.rs ? (b.rh || 2.5) : 0) + (b.kubbe ? (b.kubbe.kh || 2.2) + (b.kubbe.h || 3.8) : 0), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
+    colliders.push({ p: b.p, ho: b.ho, top: b.b + b.h + (b.rs ? (b.rh || 2.5) : 0) + (b.kubbe ? Math.max(...[b.kubbe].flat().map((k) => (k.kh ?? 2.2) + (k.h ?? 3.8))) : 0), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
   });
   // Birleştirilmiş ağlar 256 m'lik karolara bölünür: görünmeyen karo ne ekranda ne gölge haritasında çizilir
   // (tek parça hâlinde bütün şehir her karede iki kez çiziliyordu)
