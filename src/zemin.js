@@ -191,7 +191,7 @@ export function zeminCizgileri(data, heightAt, renderer) {
   }
   // Asfalt ve bordür: zemin dokusunda kenarları bulanık kalıyordu; araziye yapışık keskin şeritler
   // (doku altta kalır; şerit ondan biraz geniş çizilir ki bulanık hale görünmesin)
-  const bordur = katman(), asfalt = katman(), yaya = katman();
+  const bordur = katman(), asfalt = katman(), yaya = katman(), merdiven = katman(), basamak = katman();
   for (const r of data.roads) {
     if (r.p.length < 2) continue;
     const arac = r.w >= 5 && r.k !== 'pedestrian';
@@ -199,7 +199,11 @@ export function zeminCizgileri(data, heightAt, renderer) {
       for (const sd of [-1, 1]) serit(bordur, kaydir(r.p, sd * (r.w / 2 + 0.5)), 1.4, heightAt, 0.12, 2.5); // yalnız kenar bantları
       serit(asfalt, r.p, r.w, heightAt, 0.15, 2.5);
       for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) { disk(bordur, x, z, r.w / 2 + 1.1, heightAt, 0.12); disk(asfalt, x, z, r.w / 2, heightAt, 0.15); }
-    } else if (r.k !== 'steps') {
+    } else if (r.k === 'steps') {
+      // Merdiven: taş zemin + her 0,45 m'de bir koyu basamak ağzı (iki yanda 5 cm pay)
+      serit(merdiven, r.p, r.w + 0.3, heightAt, 0.11, 1);
+      for (const k of kesikli(r.p, 0.12, 0.33)) serit(basamak, k, r.w * 0.9, heightAt, 0.14, 1);
+    } else {
       serit(yaya, r.p, r.w + 0.4, heightAt, 0.1, 2.5);
       for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) disk(yaya, x, z, r.w / 2 + 0.2, heightAt, 0.1);
     }
@@ -207,6 +211,8 @@ export function zeminCizgileri(data, heightAt, renderer) {
   if (yaya.idx.length) g.add(birlesik(yaya, 0xe2d8c3, -1));
   if (bordur.idx.length) g.add(birlesik(bordur, 0xd9d4c8, -1.5));
   if (asfalt.idx.length) g.add(birlesik(asfalt, 0x575b62, -2));
+  if (merdiven.idx.length) g.add(birlesik(merdiven, 0xbdb29d, -1.5));
+  if (basamak.idx.length) g.add(birlesik(basamak, 0x7d725f, -2.5));
   // Yol şeritleri ve otopark çizgileri: tek birleşik geometri
   const parcalar = katman();
   const veh = data.roads.filter((r) => r.w >= 7 && r.k !== 'pedestrian' && r.p.length > 1);

@@ -118,15 +118,7 @@ function groundTexture(data, meta, renderer) {
     if (k === 'pitch' && /tennis|padel/.test(a.s || '')) c = '#5d8f6a';
     fill(a.p, c);
   }
-  // Yollar: önce kenar (bordür), sonra asfalt, sonra yaya yolları ve şerit çizgileri
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  const foot = data.roads.filter((r) => r.w < 5 || r.k === 'pedestrian');
-  // Araç ve yaya yolları zemin.js'de keskin şerit olarak çiziliyor; burada yalnız merdivenler kalır
-  for (const r of foot.filter((f) => f.k === 'steps')) {
-    path(r.p, false);
-    g.strokeStyle = r.k === 'steps' ? '#b9ae99' : r.k === 'pedestrian' ? '#d7ccb6' : '#e2d8c3'; g.lineWidth = r.w; g.stroke();
-    if (r.k === 'steps') { g.setLineDash([0.15, 0.3]); g.strokeStyle = 'rgba(80,70,60,0.6)'; g.lineWidth = r.w * 0.9; g.stroke(); g.setLineDash([]); }
-  }
+  // Araç/yaya yolları ve merdivenler zemin.js'de araziye yapışık keskin şeritler olarak çiziliyor
   // Kampüs sınırı (çit hattı)
   path(data.campus); g.strokeStyle = 'rgba(70,70,70,0.6)'; g.lineWidth = 0.4; g.stroke();
 

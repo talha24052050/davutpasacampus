@@ -111,4 +111,4 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Sis 1100–3200 m'ye itildi; kampüs içinde pus yok. Uzak şehir artık net göründüğü için gece/alacakaranlıkta ufuk farklı durabilir (bakılmadı).
 - Yollar, bordürler ve yaya yolları zemin dokusundan çıkarılıp araziye yapışık şeritlere çevrildi: ~370 bin köşe / ~440 bin üçgen, ~14 MB ekran kartı belleği (hesap, ölçüm değil). Telefonda kare hızına etkisi denenmedi.
 - Dik şev/kavşak kenarlarında arazi yer yer bordür şeridinin içinden küçük üçgenler halinde çıkabiliyor (ekran görüntüsünde birkaç yerde görüldü).
-- Merdivenler hâlâ eski düşük çözünürlüklü dokuda.
+- Merdivenler de keskin şeride çevrildi (düz şerit + basamak çizgileri; gerçek 3B basamak değil).
