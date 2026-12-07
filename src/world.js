@@ -342,7 +342,18 @@ export async function buildWorld(scene, data, renderer) {
   const cityWalls = ['#c9c4ba', '#bdb6a9', '#d2cbbd', '#b4aea4', '#c7bba6'].map(C);
   const cityRoofs = ['#a5654f', '#8f8c87', '#9a5a45', '#86827c'].map(C);
   const geoms = [], roofGeoms = [], detailGeoms = [], colliders = [];
-  data.buildings.forEach((b, i) => {
+  // Ayrıntısı elle verilmemiş düz çatılı kampüs binaları: alçak korkuluk, kaide bandı ve (büyüklerde) çatı makineleri
+  const ELLE = ['par', 'sb', 'col', 'can', 'sk', 'mk', 'pir', 'kubbe', 'kn', 'fs', 'es', 'ec', 'ph'];
+  const varsayilan = (b) => {
+    if (!b.c || b.rs || b.r || ELLE.some((k) => b[k] !== undefined) || b.h < 3) return b;
+    let a = 0; for (let i = 0; i < b.p.length; i++) { const [x0, z0] = b.p[i], [x1, z1] = b.p[(i + 1) % b.p.length]; a += x0 * z1 - x1 * z0; }
+    a = Math.abs(a / 2);
+    const v = { ...b, par: 0.7, sb: [{ y: 0.15, h: 0.9 }], rc: b.rc || '#a2a8ae' };
+    if (a > 250 && b.p.length <= 12) v.mk = { n: Math.min(7, Math.round(a / 180)), fr: 0.6 };
+    return v;
+  };
+  data.buildings.forEach((b0, i) => {
+    const b = varsayilan(b0);
     if (b.id === 904582255) return; // A Kapısı portalı src/a-kapisi.js'de özel olarak modellenir
     if (b.id === 7608704) { // Kimya Metalurji Fakültesi src/kimya-metalurji.js'de özel olarak modellenir
       const xs = b.p.map((p) => p[0]), zs = b.p.map((p) => p[1]);
