@@ -93,6 +93,8 @@ Uçan halıyla Ortabahçe'nin üstünden geç, ringi sen sür, kütüphanede Pom
 | `G` | Gezi menüsü |
 | `M` | Harita |
 | `N` | Davutpaşa FM aç/kapat |
+| `Esc` / ☰ Menü | Menü: yer ara ve ışınlan, kampüs haritası, saat (sabah/öğle/gün batımı/gece), kuşbakışı, sinematik tur, grafik ve kare hızı, hesap |
+| `O` | Fotoğraf modu (arayüzü gizler; `Esc` ile çık) |
 | Fare sürükle / tekerlek | Etrafa bak / yakınlaş |
 
 Telefonda sol alttaki joystick ile yürünür, ekran sürüklenerek bakılır, iki parmakla yakınlaşılır.
@@ -178,6 +180,7 @@ Sunucu yalnızca `kayit/` klasörüne yazar (git'e girmez). Sunucuyu taşırken 
 | `ekonomi.js` | Kampüs Kuruşu: bakiye, günlük tavan, defter, davet, ücretsiz halı, DM izni, dükkân |
 | `src/ekonomi-ortak.js` | Bütün fiyatlar ve ödüller (tek yerden ayarlanır) |
 | `src/cuzdan.js` | Cüzdan paneli, dükkân, davet linki |
+| `src/menu.js` | Oyun menüsü: yer arama, menü haritası, görünüm, grafik, hesap, hakkında |
 | `src/main.js` | Oyun döngüsü, kamera, kontroller, gün/gece, NPC'ler, sohbet, harita, ağ mesajları |
 | `src/world.js` | Arazi, zemin dokusu, binalar, ağaçlar, çarpışma |
 | `src/zemin.js` | Araziye oturan net yol, kaldırım, merdiven ve saha çizgileri |

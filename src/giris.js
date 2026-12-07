@@ -91,5 +91,7 @@ export function createGiris({ $, solo, wsUrl, store }) {
     return kad;
   }
 
-  return { hazirla, token: () => token, kad: () => kad, temizle, davetHali: () => davetHali };
+  // Menüden çıkış: oturumu sunucuda da kapat
+  function cikisYap() { if (token) hesapIstegi(wsUrl(), { t: 'cikis', token }); temizle(); }
+  return { hazirla, token: () => token, kad: () => kad, temizle, cikisYap, davetHali: () => davetHali };
 }

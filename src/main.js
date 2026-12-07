@@ -15,6 +15,7 @@ import { createSahne } from './sahne.js';
 import { createArkadas } from './arkadas.js';
 import { createGiris } from './giris.js';
 import { createCuzdan } from './cuzdan.js';
+import { createMenu } from './menu.js';
 import { ARAC, MAMA_UCRET, MAMA_TAKIP_MS, YEMEK_UCRET } from './ekonomi-ortak.js';
 import { createAKapisi } from './a-kapisi.js';
 import { createCevreDuvari } from './cevre-duvari.js';
@@ -72,8 +73,9 @@ const yemek = createYemekhane({ scene, world, hourNow }); // yemekhane panosu + 
 const SKY = { day: new THREE.Color(0x9ccbf0), dusk: new THREE.Color(0xf2a36e), night: new THREE.Color(0x0c1630) };
 const tmpC = new THREE.Color();
 scene.background = new THREE.Color(0x9ccbf0);
+let gorselSaat = null; // menüden sabitlenen görsel saat (yalnızca gökyüzü/ışık; kampüs saati herkesle aynı kalır)
 function updateSky(player) {
-  const h = hourNow();
+  const h = gorselSaat ?? hourNow();
   const elev = Math.sin(((h - 6) / 12) * Math.PI); // gündüz > 0
   const day = THREE.MathUtils.smoothstep(elev, -0.05, 0.35);
   const night = 1 - THREE.MathUtils.smoothstep(elev, -0.25, 0.05);
@@ -87,7 +89,7 @@ function updateSky(player) {
   sun.color.set(elev > 0 ? 0xfff3dd : 0x9fb4ff).lerp(SKY.dusk, duskAmt * 0.5);
   hemi.intensity = 0.45 + 1.15 * day;
   world.uniforms.uNight.value = night;
-  const hh = Math.floor(h), mm = Math.floor((h - hh) * 60);
+  const hs = hourNow(), hh = Math.floor(hs), mm = Math.floor((hs - hh) * 60);
   $('clock').textContent = $('vc-clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
 }
 
@@ -220,11 +222,15 @@ addEventListener('keydown', (e) => {
   }
   if (!playing) return;
   if ((e.ctrlKey && e.code !== 'ControlLeft') || e.metaKey || e.altKey) return;
+  if (tur.aktif) { e.preventDefault(); turBitir(); return; }
+  if (e.code === 'KeyO' && !menu?.isOpen()) { e.preventDefault(); fotoModu(); return; }
+  if (e.key === 'Escape' && document.body.classList.contains('foto')) { e.preventDefault(); fotoModu(false); return; }
   if (e.key === 'Escape') {
     if (decor?.isOpen()) { e.preventDefault(); decor.close(); canvas.focus(); return; }
     if (arkadas?.isOpen()) { e.preventDefault(); arkadas.close(); return; }
     if (cuzdan?.isOpen()) { e.preventDefault(); cuzdan.close(); return; }
     if (!$('places').hidden) { e.preventDefault(); togglePlaces(false); return; }
+    if (menu) { e.preventDefault(); menu.toggle(); return; } // açık panel yoksa Esc menüyü açar/kapatır
   }
   if (e.key === 'Enter') { e.preventDefault(); openChat(true); $('chat-input').focus(); return; }
   if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMap(); return; }
@@ -243,6 +249,7 @@ addEventListener('blur', () => keys.clear());
 const canvas = renderer.domElement;
 const pointers = new Map();
 let pinch = 0;
+canvas.addEventListener('pointerdown', () => turBitir());
 canvas.addEventListener('pointerdown', (e) => { canvas.setPointerCapture(e.pointerId); pointers.set(e.pointerId, { x: e.clientX, y: e.clientY }); cam.auto = false; });
 canvas.addEventListener('pointermove', (e) => {
   const p = pointers.get(e.pointerId); if (!p) return;
@@ -384,7 +391,19 @@ function updatePlayer(dt) {
   if (inisBitti) { modUygula(0); sysMsg('🧞 Halı yere indi.'); }
 }
 
+// Sinematik tur: kamera sırayla kampüsün yerlerini dolaşır (oyuncu yerinde kalır); bir tuşa / ekrana dokununca biter
+const tur = { aktif: false, i: 0, t: 0 };
+function turBitir() { if (!tur.aktif) return; tur.aktif = false; cam.dist = CAM_DIST[player.v]; cam.pitch = 0.35; document.body.classList.remove('tur'); }
 function updateCamera(dt) {
+  if (tur.aktif) {
+    const yerler = world.places; if (!yerler.length) return turBitir();
+    if ((tur.t -= dt) <= 0) { tur.i = (tur.i + 1) % yerler.length; tur.t = 9; cam.yaw = Math.random() * Math.PI * 2; $('tur-ad').textContent = yerler[tur.i].name; }
+    const y = yerler[tur.i]; cam.yaw += dt * 0.22;
+    const ty = world.heightAt(y.x, y.z) + 6, d = 75, cp = Math.cos(0.42);
+    camera.position.set(y.x + Math.sin(cam.yaw) * cp * d, ty + Math.sin(0.42) * d, y.z + Math.cos(cam.yaw) * cp * d);
+    camera.lookAt(y.x, ty, y.z);
+    return;
+  }
   if (cam.auto) cam.yaw += dt * 0.15;
   // Otobüste kamera, sürükleme yokken arkadan izler
   if ((player.v === 3 || player.v === 4) && pointers.size === 0 && player.speed > 0.5) cam.yaw += wrapA(player.rot + Math.PI - cam.yaw) * Math.min(1, dt * 1.8);
@@ -972,8 +991,9 @@ function uzaktakileriGizle(dt) {
 }
 // Uyarlanır çözünürlük: 2 sn'lik ortalama kare süresi uzunsa piksel oranını düşür, uzun süre rahatsa geri çıkar
 let olcT = 0, olcN = 0, rahat = 0;
+let grafik = 'orta', fpsSinir = 60, sonKare = 0;
 function olcekAyarla(ham) {
-  if (ham > 0.25) return; // sekme arka plandaydı
+  if (ham > 0.25 || grafik !== 'orta') return; // sekme arka plandaydı / kalite elle seçildi
   olcT += ham; olcN++;
   if (olcT < 2) return;
   const ort = (olcT / olcN) * 1000; olcT = 0; olcN = 0;
@@ -984,6 +1004,8 @@ function olcekAyarla(ham) {
   if (yeni !== pr) { pr = yeni; renderer.setPixelRatio(pr); resize(); }
 }
 function frame() {
+  if (fpsSinir && performance.now() - sonKare < 1000 / fpsSinir - 2) { requestAnimationFrame(frame); return; } // kare hızı sınırı
+  sonKare = performance.now();
   const ham = clock.getDelta(), dt = Math.min(ham, 0.1), now = performance.now();
   olcekAyarla(ham);
   updatePlayer(dt);
@@ -1005,6 +1027,73 @@ function frame() {
   updatePrompt();
   requestAnimationFrame(frame);
 }
+// ---------- Menü (☰ / Esc) ----------
+function fotoModu(v = !document.body.classList.contains('foto')) {
+  document.body.classList.toggle('foto', v);
+  if (v) sysMsg('📷 Fotoğraf modu: arayüz gizlendi · O ya da Esc ile çık');
+}
+// Menüdeki büyük harita: radar altlığını tüm kampüs sığacak şekilde çizer
+const menuHarita = (() => {
+  let tuval = null, ctx = null, secili = null, zaman = 0, olcek = 1, ox = 0, oy = 0;
+  const cizim = () => {
+    if (!tuval) return;
+    const w = tuval.clientWidth, h = tuval.clientHeight, dpr = Math.min(2, devicePixelRatio);
+    if (tuval.width !== Math.round(w * dpr)) { tuval.width = Math.round(w * dpr); tuval.height = Math.round(h * dpr); }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    olcek = Math.min(w / mapBase.width, h / mapBase.height); ox = (w - mapBase.width * olcek) / 2; oy = (h - mapBase.height * olcek) / 2;
+    ctx.fillStyle = '#0d1a38'; ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(mapBase, ox, oy, mapBase.width * olcek, mapBase.height * olcek);
+    const px = (x) => ox + mx(x) * olcek, pz = (z) => oy + mz(z) * olcek;
+    ctx.fillStyle = '#4fc3ff'; for (const d of data.duraklar || []) ctx.fillRect(px(d.x) - 3, pz(d.z) - 3, 6, 6);
+    ctx.fillStyle = '#ffb347'; for (const o of others.values()) { ctx.beginPath(); ctx.arc(px(o.x), pz(o.z), 3.2, 0, 7); ctx.fill(); }
+    if (secili) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(px(secili.x), pz(secili.z), 8, 0, 7); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(px(secili.x), pz(secili.z), 3, 0, 7); ctx.fill(); }
+    ctx.save(); ctx.translate(px(player.x), pz(player.z)); ctx.rotate(Math.PI - player.rot); // haritada kuzey yukarıda; z güneye artar
+    ctx.fillStyle = '#f2b632'; ctx.strokeStyle = '#0d1a38'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(0, -9); ctx.lineTo(6, 7); ctx.lineTo(0, 3); ctx.lineTo(-6, 7); ctx.closePath(); ctx.fill(); ctx.stroke(); ctx.restore();
+  };
+  return {
+    bagla(c, onTik) {
+      tuval = c; ctx = c.getContext('2d');
+      const konum = (e) => { const r = c.getBoundingClientRect(); return [(e.clientX - r.left - ox) / olcek / BASE_PPM + box.minX, (e.clientY - r.top - oy) / olcek / BASE_PPM + box.minZ]; };
+      c.addEventListener('click', (e) => onTik(...konum(e), false));
+      c.addEventListener('dblclick', (e) => onTik(...konum(e), true));
+      cizim();
+    },
+    ciz(s) { secili = s; cizim(); },
+    ac(v) { clearInterval(zaman); if (v) zaman = setInterval(cizim, 500); else tuval = null; },
+    uzaklik: (p) => (playing ? Math.hypot(p.x - player.x, p.z - player.z) : null),
+  };
+})();
+const menu = createMenu({
+  $, solo: SOLO, places: world.places, duraklar: data.duraklar || [], spawn: data.spawn, teleport,
+  harita: menuHarita,
+  ayarUygula(a) {
+    gorselSaat = { sabah: 8.2, ogle: 13, aksam: 18.6, gece: 22.5 }[a.saat] ?? null; skyTimer = 0;
+    fpsSinir = [30, 60].includes(a.fps) ? a.fps : 0;
+    if (a.grafik !== grafik) {
+      grafik = a.grafik;
+      if (grafik === 'dusuk') { pr = PR_ALT; sun.castShadow = false; }
+      else if (grafik === 'yuksek') { pr = PR_UST; sun.castShadow = true; }
+      else sun.castShadow = true;
+      renderer.setPixelRatio(pr); resize();
+    }
+  },
+  kamera(id) {
+    turBitir(); cam.auto = false;
+    if (id === 'kus') { cam.dist = 230; cam.pitch = 1.25; }
+    else if (id === 'tur') { tur.aktif = true; tur.t = 0; tur.i = Math.floor(Math.random() * world.places.length); document.body.classList.add('tur'); }
+    else { cam.dist = CAM_DIST[player.v]; cam.pitch = 0.35; }
+  },
+  foto: () => fotoModu(true),
+  fm: sahne.fm,
+  hesap: {
+    bilgi: () => ({ ad: myName, onay: Boolean(cuzdan?.onayli()), kk: cuzdan?.bakiye() ?? 0 }),
+    cuzdan: () => cuzdan?.toggle(),
+    arkadas: () => arkadas?.toggle(),
+    cikis: () => { giris.cikisYap(); location.reload(); },
+  },
+  kapat: () => canvas.focus(),
+});
 updateSky(player);
 $('loading').remove();
 frame();

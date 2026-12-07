@@ -145,6 +145,7 @@ export function createSahne({ scene, world, camera, sharedNow, playing, sysMsg }
 
   const fwd = new THREE.Vector3();
   return {
+    fm: { acik: () => acik, degistir },
     _ses: () => ctx && { durum: ctx.state, plan: sonPlan, t: ctx.currentTime },
     update() {
       const sahneY = model.g.position.y + 3;

@@ -15,6 +15,7 @@
   <span class="brand"><span class="brand-mark">★</span> yıldız<span class="gold">.</span> <small>Davutpaşa</small></span>
   <span id="clock" class="clock" title="Kampüs saati · bir gün 24 dakika sürer, herkes aynı saati görür">--:--</span>
   <span class="spacer"></span>
+  <button id="menu-btn" class="tbtn menu-btn" aria-pressed="false" title="Menü · Esc">☰ <span>Menü</span></button>
   <button id="kk-btn" class="tbtn kk-btn" aria-pressed="false" title="Cüzdan ve dükkân · K" hidden>💰 <b id="kk-deger">0</b> <span>KK</span></button>
   <button id="friends-btn" class="tbtn friends-btn" aria-pressed="false" title="Arkadaşlar ve DM · F">👥 <span>Arkadaşlar</span><b id="friends-badge" class="badge" hidden>0</b></button>
   <button id="places-btn" class="tbtn" title="Gezi menüsü · G">🧭 <span>Gezi</span></button>
@@ -88,6 +89,13 @@
   <header><h2>💰 Cüzdan · Kampüs Kuruşu</h2><button id="cuzdan-close" type="button" aria-label="Kapat">✕</button></header>
   <div id="cuzdan-body" class="friends-body cuzdan-body"></div>
 </section>
+
+<section id="menu" class="menu" role="dialog" hidden aria-label="Menü">
+  <header class="mn-ust"><h2><span class="gold">★</span> Menü</h2><button id="menu-close" type="button" aria-label="Kapat">✕</button></header>
+  <div id="menu-body" class="mn-govde"></div>
+  <footer class="mn-alt"><button id="menu-devam" type="button" class="primary">Kampüse dön</button></footer>
+</section>
+<div id="tur-bant" class="tur-bant" aria-live="polite">🎬 <b id="tur-ad"></b><small>Bir tuşa bas ya da ekrana dokun: turdan çık</small></div>
 
 <section id="places" class="places" role="dialog" hidden aria-label="Gezi menüsü">
   <header><h2>🧭 Nereye gidelim?</h2><button id="places-close" type="button" aria-label="Kapat">✕</button></header>
