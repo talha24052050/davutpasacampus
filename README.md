@@ -37,6 +37,8 @@ Uçan halıyla Ortabahçe'nin üstünden geç, ringi sen sür, kütüphanede Pom
 - **Gerçek arazi:** yükseklik verisinden üretilmiş yokuşlar, teraslara oturan binalar, yollar, kaldırımlar, merdivenler, otoparklar.
 - **Tanıdık yerler:** Davutpaşa Kışlası, Tarihi Hamam, Mescit, Otağ-ı Hümayun, Kongre ve Kültür Merkezi, fakülteler, yurtlar, kafeler, A Kapısı ve çevre duvarı. Önemli binalar drone modelleri ve 2024–2026 fotoğraflarına bakılarak elle düzeltildi.
 - **Gün ve gece:** bir kampüs günü 24 dakika sürer; herkes aynı saati görür, gece pencerelerin ışığı yanar.
+- **Yaşayan çevre:** Tarihi Hamam'ın kurşun kubbeleri, renkli uç duvarlı yurt blokları, cam sera; çevre mahallede apartman çatılarında güneş enerjili su ısıtıcıları, zemin katlarda tenteli dükkânlar (gece vitrinleri yanar).
+- **Menü (`Esc`):** yer arama, kampüs haritası, sabah/öğle/gün batımı/gece görünümü, kuşbakışı, sinematik tur, fotoğraf modu ve grafik ayarları.
 - **Davutpaşa Fırtınası:** arada bir çıkan rüzgâr seni savurur, scooter'ı yavaşlatır, halıyı sürükler.
 - **Kampüs kedileri ve köpekleri:** Tekir, Pamuk, Paşa, Karabaş ve diğerleri; `E` ile sev, bir süre peşine takılsınlar.
 - **Radar, harita ve gezi menüsü:** bir binaya tek tıkla ışınlan.
