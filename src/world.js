@@ -205,6 +205,18 @@ function buildingDetails(b, r, wall, out) {
       box(s + 0.6, 0.5, s + 0.6, x, top + 0.2, z, r.a, '#d8dbdd');
     }
   }
+  if (b.kubbe) { // sekizgen taş kasnak + kubbe + alem: {r yarıçap, kh kasnak, h kubbe, u/v kayma oranı, kc, c}
+    const { r: rad = 7, kh = 2.2, h = 3.8, u = 0, v = 0, kc = '#bfb8a5', c: cc = '#7d7e7a' } = b.kubbe;
+    const [x, z] = at((u * r.L) / 2, (v * r.W) / 2);
+    const drum = new THREE.CylinderGeometry(rad, rad * 1.04, kh + 0.3, 8).rotateY(Math.PI / 8 - r.a).translate(x, top + kh / 2 - 0.15, z);
+    drum.deleteAttribute('uv'); out.push(tint(drum, C(kc)));
+    const rim = new THREE.CylinderGeometry(rad * 1.03, rad * 1.03, 0.28, 8).rotateY(Math.PI / 8 - r.a).translate(x, top + kh, z);
+    rim.deleteAttribute('uv'); out.push(tint(rim, C('#a8a08e')));
+    const dome = new THREE.SphereGeometry(rad * 0.96, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2).scale(1, h / (rad * 0.96), 1).translate(x, top + kh - 0.1, z);
+    dome.deleteAttribute('uv'); out.push(tint(dome, C(cc)));
+    const spire = new THREE.ConeGeometry(0.18, 1.1, 6).translate(x, top + kh + h + 0.35, z);
+    spire.deleteAttribute('uv'); out.push(tint(spire, C('#9e8850')));
+  }
   if (b.mk) { // çatıda klima / havalandırma makineleri
     const { n = 8, c: cc = '#b9bec2', fr = 0.8 } = b.mk;
     let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
@@ -287,11 +299,43 @@ export async function buildWorld(scene, data, renderer) {
   const ground = terrainMesh(meta, H, groundTexture(data, meta, renderer));
   root.add(ground);
   root.add(zeminCizgileri(data, heightAt, renderer)); // net saha, yol ve otopark çizgileri
-  // Izgaranın dışını sis içinde kaybolan düz bir zeminle doldur
-  let edge = 0, n = 0; for (let i = 0; i < meta.nx; i++) { edge += H[i] + H[(meta.nz - 1) * meta.nx + i]; n += 2; }
-  const outer = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xa7b07c }));
-  outer.position.y = edge / n - 3; outer.receiveShadow = true;
-  root.add(outer);
+  // Izgaranın dışını sis içinde kaybolan etekle doldur (içeride hiç düzlem yok: çukur bölgeleri asla örtmez)
+  {
+    const { x0, z0, step, nx, nz } = meta;
+    const x1 = x0 + (nx - 1) * step, z1 = z0 + (nz - 1) * step, FAR = 6000;
+    const pos = [], idx = [];
+    const addEdge = (inner, outer) => {
+      const base = pos.length / 3;
+      for (let i = 0; i < inner.length; i++) { pos.push(...inner[i], ...outer[i]); }
+      for (let i = 0; i < inner.length - 1; i++) {
+        const a = base + i * 2, b = a + 1, c = a + 2, d = a + 3;
+        const ny = (pos[b * 3 + 2] - pos[a * 3 + 2]) * (pos[c * 3] - pos[a * 3]) - (pos[b * 3] - pos[a * 3]) * (pos[c * 3 + 2] - pos[a * 3 + 2]);
+        if (ny >= 0) idx.push(a, b, c, c, b, d); else idx.push(a, c, b, c, d, b);
+      }
+    };
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const northIn = [], northOut = [], southIn = [], southOut = [], westIn = [], westOut = [], eastIn = [], eastOut = [];
+    for (let i = 0; i < nx; i++) {
+      const t = i / (nx - 1), x = x0 + i * step, fx = lerp(-FAR, FAR, t);
+      const hn = H[i], hs = H[(nz - 1) * nx + i];
+      northIn.push([x, hn, z0]); northOut.push([fx, hn - 2, -FAR]);
+      southIn.push([x, hs, z1]); southOut.push([fx, hs - 2, FAR]);
+    }
+    for (let j = 0; j < nz; j++) {
+      const t = j / (nz - 1), z = z0 + j * step, fz = lerp(-FAR, FAR, t);
+      const hw = H[j * nx], he = H[j * nx + nx - 1];
+      westIn.push([x0, hw, z]); westOut.push([-FAR, hw - 2, fz]);
+      eastIn.push([x1, he, z]); eastOut.push([FAR, he - 2, fz]);
+    }
+    addEdge(northIn, northOut); addEdge(southIn, southOut); addEdge(westIn, westOut); addEdge(eastIn, eastOut);
+    const og = new THREE.BufferGeometry();
+    og.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    og.setIndex(idx);
+    og.computeVertexNormals();
+    const outer = new THREE.Mesh(og, new THREE.MeshLambertMaterial({ color: 0xa7b07c }));
+    outer.receiveShadow = true;
+    root.add(outer);
+  }
 
   // Binalar: platform kotuna otur, yamaçta gömülsün diye 2 m aşağıdan başla
   const campusWalls = ['#ece6d6', '#e2dac6', '#f1ece1', '#dcd3bf', '#e7e1d2'].map(C);
@@ -299,6 +343,7 @@ export async function buildWorld(scene, data, renderer) {
   const cityRoofs = ['#a5654f', '#8f8c87', '#9a5a45', '#86827c'].map(C);
   const geoms = [], roofGeoms = [], detailGeoms = [], colliders = [];
   data.buildings.forEach((b, i) => {
+    if (b.id === 904582255) return; // A Kapısı portalı src/a-kapisi.js'de özel olarak modellenir
     let g;
     try { g = new THREE.ExtrudeGeometry(shapeOf(b.p, b.ho), { depth: b.h + 2, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2); } catch { return; }
     g.translate(0, b.b - 2, 0);
@@ -319,7 +364,7 @@ export async function buildWorld(scene, data, renderer) {
       } catch { /* çatı katı üretilemedi */ }
     }
     // Cephe: uzun yüzler fs, kısa (uç) yüzler es tipinde ve ec renginde
-    const rr = (b.ec || b.es !== undefined || b.col || b.sk || b.can || b.mk || b.pir) ? orientedRect(b.p) : null;
+    const rr = (b.ec || b.es !== undefined || b.col || b.sk || b.can || b.mk || b.pir || b.kubbe) ? orientedRect(b.p) : null;
     const ua = rr ? [Math.cos(rr.a), Math.sin(rr.a)] : null, endC = b.ec ? C(b.ec) : wall;
     const fh = b.fh || 3.3, bay = b.bay || 2.8, fs = b.fs ?? 0, es = b.es ?? fs;
     const nrm = g.attributes.normal, cnt = nrm.count, cols = new Float32Array(cnt * 3), base = new Float32Array(cnt).fill(b.b), fac = new Float32Array(cnt * 4);
@@ -335,7 +380,7 @@ export async function buildWorld(scene, data, renderer) {
     g.deleteAttribute('uv');
     geoms.push(g);
     const xs = b.p.map((p) => p[0]), zs = b.p.map((p) => p[1]);
-    colliders.push({ p: b.p, ho: b.ho, top: b.b + b.h + (b.rs ? (b.rh || 2.5) : 0), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
+    colliders.push({ p: b.p, ho: b.ho, top: b.b + b.h + (b.rs ? (b.rh || 2.5) : 0) + (b.kubbe ? (b.kubbe.kh || 2.2) + (b.kubbe.h || 3.8) : 0), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
   });
   // Birleştirilmiş ağlar 256 m'lik karolara bölünür: görünmeyen karo ne ekranda ne gölge haritasında çizilir
   // (tek parça hâlinde bütün şehir her karede iki kez çiziliyordu)

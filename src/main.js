@@ -12,6 +12,9 @@ import { createEmote } from './emote.js';
 import { createTop } from './top.js';
 import { createYildiz } from './yildiz.js';
 import { createSahne } from './sahne.js';
+import { createArkadas } from './arkadas.js';
+import { createAKapisi } from './a-kapisi.js';
+import { createCevreDuvari } from './cevre-duvari.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -71,8 +74,8 @@ function updateSky(player) {
   tmpC.copy(SKY.night).lerp(SKY.day, day).lerp(SKY.dusk, duskAmt * (1 - night * 0.6));
   scene.background.copy(tmpC); scene.fog.color.copy(tmpC);
   const az = ((h - 6) / 12) * Math.PI;
-  sun.position.set(player.x + Math.cos(az) * 300, Math.max(0.12, Math.abs(elev)) * 420, player.z - 150 + Math.sin(az) * 60);
-  sun.target.position.set(player.x, 0, player.z);
+  sun.position.set(player.x + Math.cos(az) * 300, player.y + Math.max(0.12, Math.abs(elev)) * 420, player.z - 150 + Math.sin(az) * 60);
+  sun.target.position.set(player.x, player.y, player.z);
   sun.intensity = elev > 0 ? 0.4 + 2.2 * day : 0.35;
   sun.color.set(elev > 0 ? 0xfff3dd : 0x9fb4ff).lerp(SKY.dusk, duskAmt * 0.5);
   hemi.intensity = 0.45 + 1.15 * day;
@@ -182,16 +185,25 @@ let playing = false;
 const typing = () => document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
 
 addEventListener('keydown', (e) => {
-  if (typing()) { if (e.key === 'Escape') document.activeElement.blur(); return; }
+  if (typing()) {
+    if (e.key === 'Escape') {
+      const inFriends = $('friends').contains(document.activeElement);
+      document.activeElement.blur();
+      if (inFriends && arkadas?.isOpen()) { e.preventDefault(); arkadas.close(); }
+    }
+    return;
+  }
   if (!playing) return;
   if ((e.ctrlKey && e.code !== 'ControlLeft') || e.metaKey || e.altKey) return;
   if (e.key === 'Escape') {
     if (decor?.isOpen()) { e.preventDefault(); decor.close(); canvas.focus(); return; }
+    if (arkadas?.isOpen()) { e.preventDefault(); arkadas.close(); return; }
     if (!$('places').hidden) { e.preventDefault(); togglePlaces(false); return; }
   }
   if (e.key === 'Enter') { e.preventDefault(); openChat(true); $('chat-input').focus(); return; }
   if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMap(); return; }
   if (e.key === 'g' || e.key === 'G') { e.preventDefault(); togglePlaces(); return; }
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); arkadas?.toggle(); return; }
   if (e.key === ' ') { e.preventDefault(); if (player.v === 0 && player.jy === 0 && !kutuphane.oturuyor()) player.vy = 5.2; }
   if (/^Digit[1-4]$/.test(e.code)) { setMode(+e.code[5] - 1); return; }
   if (e.code === 'KeyE') { promptAct?.(); return; }
@@ -424,7 +436,7 @@ function addOther(p) {
   const nm = document.createElement('b'); renderNameBadge(nm, p.name, fak); tag.appendChild(nm);
   const bubble = document.createElement('span'); bubble.className = 'bubble'; bubble.hidden = true; tag.appendChild(bubble);
   labelLayer.appendChild(tag);
-  const o = { id: p.id, a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, altin: p.altin === true, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
+  const o = { id: p.id, kod: p.kod || '', a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, altin: p.altin === true, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
   others.set(p.id, o);
   setRide(o, VEH_OK(p.v));
   if (p.puan) ring.setPuan(o, p.puan);
@@ -447,6 +459,7 @@ function updateOthers(dt) {
 // ---------- Ağ ----------
 let myId = null, myName = '', myFak = VARSAYILAN_FAKULTE;
 let decor = null; // ağaç süsleme (aşağıda kurulur)
+let arkadas = null; // arkadaşlar ve DM (aşağıda kurulur)
 // Statik barındırmada (GitHub Pages) sunucu yok: tek kişilik çalış. ?sunucu=wss://... ile bir sunucuya bağlanılabilir.
 const SERVER = new URLSearchParams(location.search).get('sunucu');
 const SOLO = !SERVER && (/\.github\.io$/.test(location.hostname) || location.protocol === 'file:' || new URLSearchParams(location.search).has('tek'));
@@ -454,20 +467,20 @@ const net = new Net({
   server: SERVER && /^wss?:\/\//.test(SERVER) ? SERVER : null,
   onStatus(s) {
     const pill = $('online'); pill.dataset.state = s;
-    if (s !== 'online') { $('online-count').textContent = s === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı'; for (const id of [...others.keys()]) removeOther(id); kutuphane?.reset(); }
+    if (s !== 'online') { $('online-count').textContent = s === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı'; for (const id of [...others.keys()]) removeOther(id); kutuphane?.reset(); arkadas?.onReset(); }
   },
   onMessage(m) {
     if (m.t === 'welcome') {
       myId = m.id; if (typeof m.now === 'number') clockOffset = m.now - Date.now();
       $('online').dataset.state = 'online';
       m.players.forEach(addOther); updateCount();
-      kutuphane.welcome(m); emote.welcome(m.players); top.welcome(m);
+      kutuphane.welcome(m); emote.welcome(m.players); top.welcome(m); arkadas?.welcome(m);
       if (Array.isArray(m.orn)) decor?.setAll(m.orn);
       if (m.zone) world.setZone(m.zone);
       if ('wind' in m) ruzgar.setStorm(m.wind);
       sysMsg('Kampüse bağlandın. Merhaba de! 👋');
-    } else if (m.t === 'join') { addOther(m.p); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
-    else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); kutuphane.onLeave(m.id); updateCount(); }
+    } else if (m.t === 'join') { addOther(m.p); arkadas?.onJoin(others.get(m.p.id)); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
+    else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); kutuphane.onLeave(m.id); arkadas?.onLeave(m.id); updateCount(); }
     else if (m.t === 'snap') {
       for (const [id, x, z, r, s, h, v] of m.p) { const o = others.get(id); if (o) { o.tx = x; o.tz = z; o.tr = r; o.m = s; o.th = h || 0; setRide(o, VEH_OK(v)); } }
     } else if (m.t === 'look') { const o = others.get(m.id); if (o && validLook(m.look)) o.a.setLook(m.look); }
@@ -488,6 +501,12 @@ const net = new Net({
     else if (m.t === 'pomo') kutuphane.onPomo(m);
     else if (m.t === 'unorn') decor?.remove(m.id);
     else if (m.t === 'zone') world.setZone(m);
+    else if (m.t === 'ark_istek') arkadas?.onIstek(m);
+    else if (m.t === 'ark_gonderildi') arkadas?.onGonderildi(m);
+    else if (m.t === 'ark_ekle') arkadas?.onEkle(m);
+    else if (m.t === 'ark_red') arkadas?.onRed(m);
+    else if (m.t === 'ark_sil') arkadas?.onSil(m);
+    else if (m.t === 'dm') arkadas?.onDm(m);
     else if (m.t === 'sys') sysMsg(m.text);
     else if (m.t === 'error') sysMsg(m.text);
   },
@@ -584,9 +603,13 @@ const emote = createEmote({ player, avatar: me, meTag, others, myId: () => myId,
 const top = createTop({ scene, world, data, player, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg });
 function altinYap(ent) { ent.altin = true; const v = ent.v; ent.v = -1; setRide(ent, v); }
 const yildiz = createYildiz({ scene, world, player, sysMsg, altinAc: () => { altinYap(meEnt); if (!SOLO && myId) net.send({ t: 'altin' }); } });
-meEnt.altin = yildiz.altin(); net.ekstra = () => ({ altin: yildiz.altin() });
+meEnt.altin = yildiz.altin();
+arkadas = createArkadas({ others, player, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg, teleport, onOpen: () => togglePlaces(false), onClose: () => canvas.focus(), $ });
+net.ekstra = () => ({ altin: yildiz.altin(), ...arkadas.helloEkstra() });
 const sahne = createSahne({ scene, world, camera, sharedNow, playing: () => playing, sysMsg });
-initLabels(); // tüm modüller (ring, kütüphane, sahne, yemekhane) etiketlerini ekledikten sonra oluştur
+createAKapisi({ scene, world, data });
+createCevreDuvari({ scene, world, data });
+initLabels(); // tüm modüller (ring, kütüphane, sahne, yemekhane, A Kapısı) etiketlerini ekledikten sonra oluştur
 if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
 $('chat-toggle').addEventListener('click', () => { openChat($('chat').dataset.open !== 'true'); canvas.focus(); });
 
@@ -700,7 +723,8 @@ function drawMap() {
     const [x, y] = at(o.x, o.z);
     if (o.v === 4) continue;
     if (o.v === 3) { c.save(); c.translate(x, y); c.rotate(-o.r); c.fillStyle = '#ffc400'; c.fillRect(-1.3 * k - 1, -6 * k - 1, 2.6 * k + 2, 12 * k + 2); c.restore(); continue; }
-    c.beginPath(); c.arc(x, y, 3.2, 0, 7); c.fillStyle = FAKULTE_MAP[o.fak]?.renk || '#38e8ff'; c.fill(); c.lineWidth = 1.2; c.strokeStyle = '#120c22'; c.stroke();
+    const ark = arkadas?.isFriend(o);
+    c.beginPath(); c.arc(x, y, ark ? 4.4 : 3.2, 0, 7); c.fillStyle = FAKULTE_MAP[o.fak]?.renk || '#38e8ff'; c.fill(); c.lineWidth = ark ? 2 : 1.2; c.strokeStyle = ark ? '#3ddc84' : '#120c22'; c.stroke();
   }
   c.rotate(-player.rot + Math.PI); // oyuncu oku
   c.beginPath(); c.moveTo(0, -8); c.lineTo(5.5, 6); c.lineTo(0, 3); c.lineTo(-5.5, 6); c.closePath();
@@ -731,7 +755,7 @@ map.addEventListener('click', (e) => {
 map.addEventListener('wheel', (e) => { e.preventDefault(); radarRange = THREE.MathUtils.clamp(radarRange * Math.exp(e.deltaY * 0.0015), 90, 1100); }, { passive: false });
 
 // ---------- Gezi (ışınlanma) menüsü ----------
-function teleport(x, z) {
+function teleport(x, z, yaw = null) {
   if (player.v >= 3) setMode(0);
   for (let rad = 0; rad < 120; rad += 3) {
     for (let a = 0; a < 16; a++) {
@@ -739,7 +763,9 @@ function teleport(x, z) {
       if (!world.isBlocked(px, pz, 0.8)) {
         player.x = px; player.z = pz; labelSortT = 0;
         if (player.v === 2) player.fy = world.heightAt(px, pz) + 1.5;
-        cam.yaw = Math.atan2(px - x, pz - z) || 0; return;
+        cam.yaw = yaw !== null ? yaw : (Math.atan2(px - x, pz - z) || 0);
+        if (yaw !== null) player.rot = yaw + Math.PI;
+        return;
       }
       if (rad === 0) break;
     }
@@ -749,10 +775,10 @@ const placesList = $('places-list');
 const startLi = document.createElement('li'); const startBtn = document.createElement('button'); startBtn.textContent = '★ Başlangıç noktası'; startBtn.onclick = () => { teleport(...data.spawn); togglePlaces(false); }; startLi.appendChild(startBtn); placesList.appendChild(startLi);
 for (const p of world.places) {
   const li = document.createElement('li'), b = document.createElement('button');
-  b.textContent = p.name; b.onclick = () => { teleport(p.x, p.z); togglePlaces(false); };
+  b.textContent = p.name; b.onclick = () => { teleport(p.x, p.z, p.yaw ?? null); togglePlaces(false); };
   li.appendChild(b); placesList.appendChild(li);
 }
-function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; if (el.hidden) canvas.focus(); }
+function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; if (!el.hidden) arkadas?.close(); else canvas.focus(); }
 $('places-btn').addEventListener('click', () => togglePlaces());
 $('places-close').addEventListener('click', () => togglePlaces(false));
 

@@ -15,6 +15,7 @@
   <span class="brand"><span class="brand-mark">★</span> yıldız<span class="gold">.</span> <small>Davutpaşa</small></span>
   <span id="clock" class="clock" title="Kampüs saati · bir gün 24 dakika sürer, herkes aynı saati görür">--:--</span>
   <span class="spacer"></span>
+  <button id="friends-btn" class="tbtn friends-btn" aria-pressed="false" title="Arkadaşlar ve DM · F">👥 <span>Arkadaşlar</span><b id="friends-badge" class="badge" hidden>0</b></button>
   <button id="places-btn" class="tbtn" title="Gezi menüsü · G">🧭 <span>Gezi</span></button>
   <button id="map-btn" class="tbtn" aria-pressed="true" title="Harita · M">🗺️ <span>Harita</span></button>
   <span id="online" class="online" data-state="offline"><i></i><span id="online-count">Çevrimdışı</span></span>
@@ -52,7 +53,7 @@
   </nav>
   <button id="prompt" class="prompt" type="button" hidden></button>
   <div id="fly" class="fly" hidden><button id="fly-up" type="button" aria-label="Yüksel">▲</button><button id="fly-down" type="button" aria-label="Alçal">▼</button><small>Boşluk / C</small></div>
-  <p class="help"><kbd>WASD</kbd> hareket · <kbd>Shift</kbd> hızlan · <kbd>Boşluk</kbd> zıpla/yüksel · <kbd>1–4</kbd> araç · <kbd>E</kbd> etkileşim · <kbd>Z–V</kbd> emote · <kbd>G</kbd> gezi · <kbd>M</kbd> harita · <kbd>N</kbd> müzik</p>
+  <p class="help"><kbd>WASD</kbd> hareket · <kbd>Shift</kbd> hızlan · <kbd>Boşluk</kbd> zıpla/yüksel · <kbd>1–4</kbd> araç · <kbd>E</kbd> etkileşim · <kbd>Z–V</kbd> emote · <kbd>F</kbd> arkadaş/DM · <kbd>G</kbd> gezi · <kbd>M</kbd> harita · <kbd>N</kbd> müzik</p>
   <div id="joy" class="joy" aria-hidden="true"><div id="joy-knob"></div></div>
 </div>
 
@@ -62,6 +63,24 @@
   <div id="decor-colors" class="decor-colors" role="group" aria-label="Renk"></div>
   <p class="decor-hint">Ağaca tıkla / dokun: süs tak · sürükle: bak</p>
   <footer><button id="decor-undo" type="button">↶ Son süsümü geri al</button><small id="decor-count"></small></footer>
+</section>
+
+<section id="friends" class="friends" role="dialog" hidden aria-label="Arkadaşlar ve DM">
+  <header><h2>👥 Arkadaşlar &amp; DM</h2><button id="friends-close" type="button" aria-label="Kapat">✕</button></header>
+  <div class="f-codebar">
+    <span class="f-mycode">Kodun: <strong id="friends-code">------</strong></span>
+    <button id="friends-copy" type="button" class="f-btn">📋 Kopyala</button>
+    <form id="friends-code-form" class="f-codeform">
+      <input id="friends-code-input" type="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="Kod ile ekle…" aria-label="Arkadaş kodu">
+      <button type="submit" class="f-btn f-add">Ekle</button>
+    </form>
+  </div>
+  <div class="ftabs" role="tablist">
+    <button type="button" class="ftab" role="tab" data-tab="ark" aria-selected="true">Arkadaşlar</button>
+    <button type="button" class="ftab" role="tab" data-tab="kampus" aria-selected="false">Kampüste</button>
+    <button type="button" class="ftab" role="tab" data-tab="dm" aria-selected="false">DM</button>
+  </div>
+  <div id="friends-body" class="friends-body"></div>
 </section>
 
 <section id="places" class="places" role="dialog" hidden aria-label="Gezi menüsü">
@@ -92,7 +111,7 @@
     <button type="submit" class="primary">Kampüse gir →</button>
     <details>
       <summary>Gizlilik ve bilgi</summary>
-      <p>Hesap yok. Takma adın, fakülten ve karakterin yalnızca bu tarayıcıda saklanır. Sunucu, bağlıyken adını, fakülteni, karakterini, konumunu ve mesajlarını o an bağlı kişilere iletir; bunlar kaydedilmez (Ortabahçe bölge hakimiyeti de yalnızca o an bağlı oyunculara göre anlık hesaplanır, kaydedilmez). Ağaçlara takılan süsler (yalnızca türü, rengi ve yeri; kimin taktığı değil) sunucuda saklanır ve herkes görür.</p>
+      <p>Hesap yok. Takma adın, fakülten, karakterin ve arkadaş listen yalnızca bu tarayıcıda saklanır. Sunucu, bağlıyken adını, fakülteni, karakterini, konumunu ve mesajlarını o an bağlı kişilere (özel mesajları ise yalnızca ilgili arkadaşa) anlık iletir; bunlar kaydedilmez (Ortabahçe bölge hakimiyeti de yalnızca o an bağlı oyunculara göre anlık hesaplanır, kaydedilmez). Ağaçlara takılan süsler (yalnızca türü, rengi ve yeri; kimin taktığı değil) sunucuda saklanır ve herkes görür.</p>
       <p>Bu, Yıldız Teknik Üniversitesi'nin resmî uygulaması olmayan bağımsız bir projedir. Binalar harita verisinden üretilmiş stilize modellerdir.</p>
       <p class="credit">Harita verisi © OpenStreetMap katkıcıları · ODbL · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">lisans</a></p>
       <p class="credit">Arazi: Tilezen/Mapzen Terrain Tiles, SRTM (USGS) · Kimya-Metalurji Fakültesi'nin avlu ve tonoz çatı bilgisi: <a href="https://www.splusarchitecture.com/academic/school-of-chemical-and-metallurgical-engineering-phase-2/" target="_blank" rel="noopener noreferrer">S+ Architecture</a> · Davutpaşa Kışlası: <a href="https://en.wikipedia.org/wiki/Davutpa%C5%9Fa_Barracks" target="_blank" rel="noopener noreferrer">Vikipedi</a></p>

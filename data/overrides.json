@@ -367,36 +367,47 @@
       "not": "Yemekhane önündeki tek katlı kafe: beyaz, cam cepheli, açık renk düz çatı."
     },
     "525243971": {
-      "h": 5.5,
+      "h": 5.2,
       "rs": "h",
-      "rh": 3,
-      "wc": "#dccaa0",
-      "rc": "#b0553a",
-      "fs": 0,
-      "fh": 5.5,
-      "bay": 3.6,
+      "rh": 2.2,
+      "wc": "#8c624d",
+      "ec": "#beb8ac",
+      "rc": "#4a4e54",
+      "fs": 2,
+      "es": 0,
+      "fh": 4.8,
+      "bay": 3.2,
       "sb": [
         {
           "y": 0.4,
           "h": 0.8,
-          "c": "#b9a57e"
+          "c": "#6b6a66"
         },
         {
-          "y": 5.2,
-          "h": 0.45,
-          "c": "#c9b58e"
+          "y": 4.9,
+          "h": 0.55,
+          "c": "#beb8ac"
         }
       ],
-      "can": {
+      "col": {
         "side": 1,
-        "d": 9,
-        "y": 3.4,
-        "w": 0.5,
-        "u": -0.45,
-        "c": "#e9e9e5"
+        "s": 4.5,
+        "r": 0.28,
+        "h": 4.8,
+        "off": 2.6,
+        "m": 3,
+        "c": "#c7c1b6"
       },
-      "kaynak": "Esri World Imagery uydu görüntüsü (kırmızı kiremit kırma çatı, kuzeybatıda beyaz teras eki); OSM 525243971",
-      "not": "Büyük Ev: kışla yanındaki tek katlı tarihî görünümlü yapı; taş renk duvar, kiremit kırma çatı, camlı teras eki saçak olarak."
+      "can": {
+        "side": -1,
+        "d": 4.5,
+        "y": 3.5,
+        "w": 0.48,
+        "u": -0.25,
+        "c": "#33393d"
+      },
+      "kaynak": "Yandex Maps (Ocak 2025 dış cephe ve revak fotoğrafları); çatı rengi (#4a4e54) kullanıcı onayıyla",
+      "not": "Büyük Ev: tek katlı yüksek salon, terakota/tuğla tonlu cephe, açık gri beton uç ayaklar ve ön revak sütun dizisi, tam boy koyu çerçeveli cam cephe, koyu antrasit kırma çatı ve arka camlı teras saçağı."
     },
     "525244829": {
       "wc": "#e6dcc4",
@@ -1031,9 +1042,664 @@
       "not": "Kütüphanenin yanındaki tek katlı ek bina, düz açık renk çatı.",
       "fs": 2,
       "par": 0.8
+    },
+    "665897399": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar / yildizteknopark.com.tr (Ocak 2025; yalnızca görsel referans)",
+      "not": "Yıldız Teknopark A1 Blok: 3 kat, açık soğuk gri kompozit cephe, petrol mavisi yatay bant pencereler, sağır uç pilon, düz çatı ve parapet."
+    },
+    "665914858": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025, A1 Blok referansı; kullanıcı onayıyla A2–D2 aynı tip)",
+      "not": "Yıldız Teknopark A2 Blok: A1 Blok tipolojisinde 3 kat, açık gri cephe ve yatay bant cam."
+    },
+    "665897111": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025, A1 Blok referansı; kullanıcı onayıyla A2–D2 aynı tip)",
+      "not": "Yıldız Teknopark B1 Blok: A1 Blok tipolojisinde 3 kat, açık gri cephe ve yatay bant cam."
+    },
+    "665901859": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025, A1 Blok referansı; kullanıcı onayıyla A2–D2 aynı tip)",
+      "not": "Yıldız Teknopark B2 Blok: A1 Blok tipolojisinde 3 kat, açık gri cephe ve yatay bant cam."
+    },
+    "665897101": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025, A1 Blok referansı; kullanıcı onayıyla A2–D2 aynı tip)",
+      "not": "Yıldız Teknopark C1 Blok: A1 Blok tipolojisinde 3 kat, açık gri cephe ve yatay bant cam."
+    },
+    "665901862": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025, A1 Blok referansı; kullanıcı onayıyla A2–D2 aynı tip)",
+      "not": "Yıldız Teknopark C2 Blok: A1 Blok tipolojisinde 3 kat, açık gri cephe ve yatay bant cam."
+    },
+    "665896033": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025, A1 Blok referansı; kullanıcı onayıyla A2–D2 aynı tip)",
+      "not": "Yıldız Teknopark D1 Blok: A1 Blok tipolojisinde 3 kat, açık gri cephe ve yatay bant cam."
+    },
+    "665901861": {
+      "h": 11.8,
+      "wc": "#d0d4d8",
+      "ec": "#d0d4d8",
+      "rc": "#c4c8cc",
+      "fs": 1,
+      "es": 4,
+      "fh": 3.7,
+      "bay": 3,
+      "par": 0.9,
+      "parc": "#b8bdc2",
+      "sb": [
+        { "y": 3.7, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 7.4, "h": 0.45, "c": "#d0d4d8" },
+        { "y": 11.4, "h": 0.5, "c": "#d0d4d8" }
+      ],
+      "mk": { "n": 4, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025, A1 Blok referansı; kullanıcı onayıyla A2–D2 aynı tip)",
+      "not": "Yıldız Teknopark D2 Blok: A1 Blok tipolojisinde 3 kat, açık gri cephe ve yatay bant cam."
+    },
+    "909424740": {
+      "h": 12.6,
+      "wc": "#d2d6d9",
+      "ec": "#74797d",
+      "rc": "#c4c9cd",
+      "fs": 1,
+      "es": 5,
+      "fh": 3.9,
+      "bay": 2.8,
+      "par": 0.85,
+      "parc": "#5a6065",
+      "sb": [
+        { "y": 4.0, "h": 0.45, "c": "#d2d6d9" },
+        { "y": 8.0, "h": 0.45, "c": "#d2d6d9" },
+        { "y": 12.2, "h": 0.5, "c": "#d2d6d9" }
+      ],
+      "mk": { "n": 6, "fr": 0.65 },
+      "kaynak": "Yandex Haritalar (Ocak 2025; yalnızca görsel referans)",
+      "not": "YTÜ Merkez Laboratuvarı: 3 kat, gümüş-gri modüler cephe, koyu arduvaz gri giriş uç cephesi, koyu mavi-gri yatay bant camlar, düz çatı ve koyu parapet şapka."
+    },
+    "524024414": {
+      "h": 10.4,
+      "rs": "h",
+      "rh": 1.6,
+      "wc": "#ede0c0",
+      "ec": "#d9531e",
+      "rc": "#54595f",
+      "fs": 0,
+      "es": 0,
+      "fh": 3.3,
+      "bay": 2.6,
+      "sb": [
+        { "y": 0.6, "h": 0.5, "c": "#273b59" },
+        { "y": 7.4, "h": 0.55, "c": "#4b5258" },
+        { "y": 10.1, "h": 0.4, "c": "#f2efe6" }
+      ],
+      "can": { "side": 1, "d": 2.2, "y": 3.4, "c": "#e8e6de", "w": 0.28 },
+      "kaynak": "Yandex Haritalar (Ocak 2025; çatı rengi kullanıcı onayıyla #54595f)",
+      "not": "Şehit Mehmet Şefik Şefkatlioğlu Anaokulu: 3 kat, sıcak krem cephe, turuncu ve koyu gri cephe vurguları, giriş saçağı, koyu gri alçak eğimli çatı."
+    },
+    "522814357": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları C1 Blok: 5 kat + çatı merdiven kulesi, kırık beyaz-gri panelli cephe, zeytin/hardal uç kule vurgusu, düz çatı."
+    },
+    "522847046": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları C2 Blok."
+    },
+    "522814554": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları F Blok."
+    },
+    "522814351": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları J1 Blok."
+    },
+    "522827186": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları J2 Blok."
+    },
+    "522827203": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları J3 Blok."
+    },
+    "522858447": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları K1 Blok."
+    },
+    "522847034": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları K2 Blok."
+    },
+    "522888073": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları L1 Blok."
+    },
+    "522889874": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları L2 Blok."
+    },
+    "522889884": {
+      "h": 17.2,
+      "wc": "#dcdfd8",
+      "ec": "#9c9442",
+      "rc": "#c8ccc4",
+      "fs": 0,
+      "es": 5,
+      "fh": 3.3,
+      "bay": 2.7,
+      "par": 0.85,
+      "parc": "#c8ccc4",
+      "ph": 3.0,
+      "pf": 0.34,
+      "phs": 4,
+      "sb": [
+        { "y": 3.4, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 6.8, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 10.2, "h": 0.28, "c": "#c8ccc4" },
+        { "y": 13.6, "h": 0.28, "c": "#c8ccc4" }
+      ],
+      "kaynak": "Yandex Panorama (2024) + Yandex Haritalar (Ocak 2025)",
+      "not": "YTÜ Lojmanları L3 Blok."
+    },
+    "653541542": {
+      "h": 31.5,
+      "rs": "h",
+      "rh": 2.2,
+      "wc": "#e5d8ae",
+      "ec": "#dfd2a6",
+      "rc": "#a56a52",
+      "fs": 0,
+      "fh": 3.15,
+      "bay": 2.4,
+      "sb": [
+        { "y": 6.3, "h": 0.4, "c": "#efece2" },
+        { "y": 15.8, "h": 0.4, "c": "#efece2" },
+        { "y": 25.2, "h": 0.4, "c": "#efece2" },
+        { "y": 31.2, "h": 0.65, "c": "#efece2" }
+      ],
+      "kaynak": "Yandex Panorama (2024, Şehit Orgeneral Eşref Bitlis Cd. & Ensar Cd.)",
+      "not": "KYK Gülbahar Hatun Öğrenci Yurdu kuzey bloğu: sıcak krem/bej cephe, kırık beyaz kat silmeleri ve korniş, kahverengi doğramalı delikli pencereler, alçak kırma çatı."
+    },
+    "653541545": {
+      "h": 31.5,
+      "rs": "h",
+      "rh": 2.2,
+      "wc": "#e5d8ae",
+      "ec": "#dfd2a6",
+      "rc": "#a56a52",
+      "fs": 0,
+      "fh": 3.15,
+      "bay": 2.4,
+      "sb": [
+        { "y": 6.3, "h": 0.4, "c": "#efece2" },
+        { "y": 15.8, "h": 0.4, "c": "#efece2" },
+        { "y": 25.2, "h": 0.4, "c": "#efece2" },
+        { "y": 31.2, "h": 0.65, "c": "#efece2" }
+      ],
+      "kaynak": "Yandex Panorama (2024)",
+      "not": "KYK Gülbahar Hatun Öğrenci Yurdu kuzeydoğu bloğu."
+    },
+    "1132566271": {
+      "h": 31.5,
+      "rs": "h",
+      "rh": 2.2,
+      "wc": "#e5d8ae",
+      "ec": "#dfd2a6",
+      "rc": "#a56a52",
+      "fs": 0,
+      "fh": 3.15,
+      "bay": 2.4,
+      "sb": [
+        { "y": 6.3, "h": 0.4, "c": "#efece2" },
+        { "y": 15.8, "h": 0.4, "c": "#efece2" },
+        { "y": 25.2, "h": 0.4, "c": "#efece2" },
+        { "y": 31.2, "h": 0.65, "c": "#efece2" }
+      ],
+      "kaynak": "Yandex Panorama (2024)",
+      "not": "KYK Gülbahar Hatun Öğrenci Yurdu batı bloğu."
+    },
+    "1133757760": {
+      "h": 31.5,
+      "rs": "h",
+      "rh": 2.2,
+      "wc": "#e5d8ae",
+      "ec": "#dfd2a6",
+      "rc": "#a56a52",
+      "fs": 0,
+      "fh": 3.15,
+      "bay": 2.4,
+      "sb": [
+        { "y": 6.3, "h": 0.4, "c": "#efece2" },
+        { "y": 15.8, "h": 0.4, "c": "#efece2" },
+        { "y": 25.2, "h": 0.4, "c": "#efece2" },
+        { "y": 31.2, "h": 0.65, "c": "#efece2" }
+      ],
+      "kaynak": "Yandex Panorama (2024)",
+      "not": "KYK Gülbahar Hatun Öğrenci Yurdu güneybatı bloğu."
+    },
+    "1133757761": {
+      "h": 31.5,
+      "rs": "h",
+      "rh": 2.2,
+      "wc": "#e5d8ae",
+      "ec": "#dfd2a6",
+      "rc": "#a56a52",
+      "fs": 0,
+      "fh": 3.15,
+      "bay": 2.4,
+      "sb": [
+        { "y": 6.3, "h": 0.4, "c": "#efece2" },
+        { "y": 15.8, "h": 0.4, "c": "#efece2" },
+        { "y": 25.2, "h": 0.4, "c": "#efece2" },
+        { "y": 31.2, "h": 0.65, "c": "#efece2" }
+      ],
+      "kaynak": "Yandex Panorama (2024, ana yurt blokları referansı; kullanıcı onayıyla Sosyal Tesisi aynı stil)",
+      "not": "Gülbahar Hatun Yurdu Sosyal Tesisi."
+    },
+    "664813158": {
+      "h": 10.4,
+      "wc": "#cfc9b8",
+      "rc": "#b9b3a3",
+      "fs": 0,
+      "fh": 4.8,
+      "bay": 3.1,
+      "par": 0.75,
+      "parc": "#c4beac",
+      "sb": [
+        { "y": 0.5, "h": 1.0, "c": "#b5ae9b" },
+        { "y": 5.2, "h": 0.45, "c": "#a8a08e" },
+        { "y": 10.1, "h": 0.55, "c": "#a8a08e" }
+      ],
+      "kubbe": {
+        "r": 7.2,
+        "kh": 2.3,
+        "h": 3.8,
+        "u": -0.1,
+        "v": 0,
+        "kc": "#bfb8a5",
+        "c": "#7d7e7a"
+      },
+      "kaynak": "Yandex Maps (Ekim 2026 dış cephe fotoğrafı; kullanıcı onayıyla güncellendi)",
+      "not": "Otağ-ı Hümayun: yıpranmış açık kalker taş duvarlar, yatay taş silmeler, düz parapetli yan kanatlar, orta kare salon üstünde sekizgen taş kasnak ve kurşuni gri kubbe."
+    },
+    "663855440": {
+      "h": 7.4,
+      "wc": "#1f2428",
+      "rc": "#23282c",
+      "fs": 2,
+      "fh": 3.7,
+      "bay": 2.8,
+      "par": 0.55,
+      "parc": "#1f2428",
+      "sb": [
+        { "y": 3.8, "h": 0.5, "c": "#181c20" },
+        { "y": 7.2, "h": 0.45, "c": "#181c20" }
+      ],
+      "kaynak": "Yandex Maps (Ocak 2025 dış cephe fotoğrafları)",
+      "not": "YILDIZ CAFE ana iki katlı kütle: koyu antrasit çelik çerçeveli tam boy cam cephe ve koyu düz çatı parapeti."
+    },
+    "663855441": {
+      "h": 3.7,
+      "wc": "#1f2428",
+      "rc": "#2d3339",
+      "fs": 2,
+      "fh": 3.6,
+      "bay": 3.0,
+      "par": 0.4,
+      "parc": "#1f2428",
+      "sb": [
+        { "y": 3.55, "h": 0.45, "c": "#181c20" }
+      ],
+      "kaynak": "Yandex Maps (Ocak 2025 YILDIZ CAFE dış cephe fotoğrafları); OSM 663855441 (building=roof)",
+      "not": "YILDIZ CAFE çevresini saran zemin kat camlı veranda / saçak örtüsü."
+    },
+    "663853431": {
+      "h": 7.8,
+      "wc": "#c9c6be",
+      "rc": "#b4b1a9",
+      "fs": 2,
+      "es": 1,
+      "fh": 3.8,
+      "bay": 2.6,
+      "par": 0.7,
+      "parc": "#b4b1a9",
+      "sb": [
+        { "y": 0.35, "h": 0.7, "c": "#4a4b49" },
+        { "y": 3.9, "h": 0.4, "c": "#4a4b49" },
+        { "y": 7.6, "h": 0.45, "c": "#4a4b49" }
+      ],
+      "kaynak": "Yandex Maps (Ocak 2025 dış cephe fotoğrafları)",
+      "not": "Yıldız Teknik Store: 2 katlı açık gri beton panel cephe, koyu gri yatay fuga şeritleri, iki katlı cam giydirme vitrin ve düz çatı parapeti."
+    },
+    "663491892": {
+      "h": 4.2,
+      "wc": "#222528",
+      "ec": "#c6c4be",
+      "rc": "#2a2e32",
+      "fs": 2,
+      "es": 4,
+      "fh": 3.8,
+      "bay": 2.6,
+      "par": 0.45,
+      "parc": "#222528",
+      "sb": [
+        { "y": 3.95, "h": 0.4, "c": "#3e1f21" }
+      ],
+      "kaynak": "Yandex Maps (Ocak 2025 dış cephe fotoğrafları)",
+      "not": "Academic Lounge ana tek katlı kütle: koyu antrasit çelik/cam cephe, açık gri beton yan duvar ve koyu bordo üst bant."
+    },
+    "662567621": {
+      "h": 3.3,
+      "wc": "#25292d",
+      "rc": "#c82829",
+      "fs": 2,
+      "fh": 3.2,
+      "bay": 2.8,
+      "par": 0.35,
+      "parc": "#c82829",
+      "sb": [
+        { "y": 3.15, "h": 0.45, "c": "#c82829" }
+      ],
+      "kaynak": "Yandex Maps (Ocak 2025 Academic Lounge dış cephe fotoğrafları); OSM 662567621 (building=roof)",
+      "not": "Academic Lounge önündeki kırmızı tenteli/saçaklı camlı oturma verandası."
     }
   },
-  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz, 5 dikey şerit); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; pir: cam piramit (ya da piramit dizisi); mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant",
+  "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz, 5 dikey şerit); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; pir: cam piramit (ya da piramit dizisi); kubbe: sekizgen kasnaklı kubbe; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant",
   "susAgaclari": [
     {
       "ad": "Ortabahçe Ağacı (kuzey)",

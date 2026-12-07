@@ -81,7 +81,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 const wss = new WebSocketServer({
-  server, path: '/ws', maxPayload: 2048,
+  server, path: '/ws', maxPayload: 4096,
   // Başka sitelerin bu sunucuya tarayıcı üzerinden bağlanmasını engelle (harici istemci için ALLOWED_ORIGINS kullan)
   verifyClient: ({ origin, req }) => {
     if (!origin) return true;
@@ -100,7 +100,26 @@ const num = (v, d = 0) => (typeof v === 'number' && Number.isFinite(v) ? v : d);
 const cleanText = (s, max) => String(s ?? '').replace(/[\u0000-\u001f\u007f​-‏‪-‮]/g, '').replace(/\s+/g, ' ').trim().slice(0, max);
 const validColor = (c) => typeof c === 'string' && /^#[0-9a-f]{3,6}$/i.test(c);
 const cleanLook = (l) => (l && ['shirt', 'pants', 'skin', 'hair'].every((k) => validColor(l[k])) ? { shirt: l.shirt, pants: l.pants, skin: l.skin, hair: l.hair } : null);
-const pub = (p) => ({ id: p.id, name: p.name, fak: p.fak, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v, puan: p.puan, pomo: p.pomo, otur: p.otur && { s: p.otur.s, t0: p.otur.t0 }, emote: p.emote, altin: p.altin });
+const KOD_ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const cleanKod = (s) => (typeof s === 'string' && /^[A-Z2-9]{6}$/.test(s.trim().toUpperCase()) ? s.trim().toUpperCase() : null);
+function yeniKod() {
+  for (let d = 0; d < 20; d++) {
+    let k = '';
+    for (let i = 0; i < 6; i++) k += KOD_ALFABE[Math.floor(Math.random() * KOD_ALFABE.length)];
+    if (![...players.values()].some((p) => p.kod === k)) return k;
+  }
+  return 'YTU' + String(nextId % 1000).padStart(3, '2');
+}
+const sendTo = (p, o) => p && p.ws.readyState === 1 && p.ws.send(JSON.stringify(o));
+const arkadasMi = (a, b) => Boolean(a && b && a !== b && ((a.ark.has(b.id) && b.ark.has(a.id)) || (a.kayitliArk.has(b.kod) && b.kayitliArk.has(a.kod))));
+function arkadasYap(a, b) {
+  a.ark.add(b.id); b.ark.add(a.id);
+  a.kayitliArk.add(b.kod); b.kayitliArk.add(a.kod);
+  a.istek.delete(b.id); b.istek.delete(a.id);
+  sendTo(a, { t: 'ark_ekle', p: { id: b.id, name: b.name, fak: b.fak, kod: b.kod } });
+  sendTo(b, { t: 'ark_ekle', p: { id: a.id, name: a.name, fak: a.fak, kod: a.kod } });
+}
+const pub = (p) => ({ id: p.id, kod: p.kod, name: p.name, fak: p.fak, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v, puan: p.puan, pomo: p.pomo, otur: p.otur && { s: p.otur.s, t0: p.otur.t0 }, emote: p.emote, altin: p.altin });
 
 // ---------- Ortabahçe bölge hakimiyeti (yalnızca bellekte, kaydedilmez) ----------
 let zone = { o: null, c: {} };
@@ -224,8 +243,14 @@ wss.on('connection', (ws) => {
       const name = cleanText(m.name, 20);
       if (name.length < 2) { send({ t: 'error', text: 'Geçersiz takma ad.' }); return ws.close(); }
       const fak = fakulteTemizle(m.fak, 'misafir');
-      me = { id: nextId++, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0, pomo: 0, otur: null, emote: -1, lastEmote: 0, lastTekme: 0, altin: m.altin === true };
-      send({ t: 'welcome', id: me.id, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get(), pomoMs: POMO, molaMs: MOLA, top: toplar.map(topWire), skor: toplar.map((t) => [t.skor.A, t.skor.B]) });
+      let kod = cleanKod(m.kod), kodGecici = false;
+      if (!kod || [...players.values()].some((p) => p.kod === kod)) {
+        if (kod) kodGecici = true; // aynı tarayıcıda 2. sekme açılırsa kod çakışmasın
+        kod = yeniKod();
+      }
+      const kayitliArk = new Set(Array.isArray(m.ark) ? m.ark.map(cleanKod).filter((k) => k && k !== kod).slice(0, 80) : []);
+      me = { id: nextId++, kod, kodGecici, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0, pomo: 0, otur: null, emote: -1, lastEmote: 0, lastTekme: 0, altin: m.altin === true, ark: new Set(), kayitliArk, istek: new Set(), lastArk: 0, lastDm: 0 };
+      send({ t: 'welcome', id: me.id, kod: me.kod, kodGecici, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get(), pomoMs: POMO, molaMs: MOLA, top: toplar.map(topWire), skor: toplar.map((t) => [t.skor.A, t.skor.B]) });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
       return;
@@ -288,6 +313,51 @@ wss.on('connection', (ws) => {
       if (me.otur) kalk(me);
     } else if (m.t === 'look') {
       const l = cleanLook(m.look); if (l) { me.look = l; broadcast({ t: 'look', id: me.id, look: l }, me); }
+    } else if (m.t === 'ark_istek') {
+      const now = Date.now();
+      if (now - me.lastArk < 1200) return send({ t: 'error', text: 'Biraz bekle, çok sık istek gönderiyorsun.' });
+      const kod = cleanKod(m.kod);
+      const hedef = Number.isInteger(m.to) ? players.get(m.to) : (kod ? [...players.values()].find((p) => p.kod === kod) : null);
+      if (!hedef) return send({ t: 'error', text: 'Bu oyuncu şu an kampüste değil.' });
+      if (hedef === me) return send({ t: 'error', text: 'Kendine arkadaşlık isteği gönderemezsin 🙂' });
+      if (arkadasMi(me, hedef)) return send({ t: 'error', text: `${hedef.name} zaten arkadaşın.` });
+      if (me.istek.has(hedef.id)) { me.lastArk = now; arkadasYap(me, hedef); return; }
+      if (hedef.istek.has(me.id)) return send({ t: 'error', text: `${hedef.name} adlı oyuncuya zaten istek gönderdin.` });
+      if (hedef.istek.size >= 20) return send({ t: 'error', text: `${hedef.name} şu an çok fazla istek bekliyor.` });
+      me.lastArk = now;
+      hedef.istek.add(me.id);
+      sendTo(hedef, { t: 'ark_istek', from: me.id, name: me.name, fak: me.fak, kod: me.kod });
+      send({ t: 'ark_gonderildi', to: hedef.id, name: hedef.name, kod: hedef.kod });
+    } else if (m.t === 'ark_cevap') {
+      if (!Number.isInteger(m.from) || !me.istek.has(m.from)) return;
+      me.istek.delete(m.from);
+      const gonderen = players.get(m.from);
+      if (m.kabul === true) {
+        if (!gonderen) return send({ t: 'error', text: 'İsteği gönderen oyuncu kampüsten ayrılmış.' });
+        arkadasYap(me, gonderen);
+      } else if (gonderen) {
+        sendTo(gonderen, { t: 'ark_red', id: me.id, name: me.name });
+      }
+    } else if (m.t === 'ark_sil') {
+      const kod = cleanKod(m.kod);
+      const hedef = Number.isInteger(m.id) ? players.get(m.id) : (kod ? [...players.values()].find((p) => p.kod === kod) : null);
+      if (kod) me.kayitliArk.delete(kod);
+      if (hedef && hedef !== me) {
+        me.ark.delete(hedef.id); me.kayitliArk.delete(hedef.kod);
+        hedef.ark.delete(me.id); hedef.kayitliArk.delete(me.kod);
+        sendTo(hedef, { t: 'ark_sil', id: me.id, kod: me.kod, name: me.name });
+      }
+    } else if (m.t === 'dm') {
+      const now = Date.now();
+      if (now - me.lastDm < 600) return send({ t: 'error', text: 'Biraz yavaş yaz 🙂' });
+      if (!Number.isInteger(m.to)) return;
+      const hedef = players.get(m.to);
+      if (!hedef || hedef === me) return send({ t: 'error', text: 'Bu arkadaşın şu an çevrimdışı.' });
+      if (!arkadasMi(me, hedef)) return send({ t: 'error', text: 'Özel mesaj göndermek için arkadaş olmalısınız.' });
+      const text = cleanText(m.text, 240); if (!text) return;
+      me.lastDm = now;
+      sendTo(hedef, { t: 'dm', from: me.id, to: hedef.id, name: me.name, fak: me.fak, kod: me.kod, text, ts: now });
+      send({ t: 'dm', from: me.id, to: hedef.id, name: hedef.name, fak: hedef.fak, kod: hedef.kod, text, ts: now, mine: true });
     }
   });
   ws.on('close', () => {
@@ -295,7 +365,11 @@ wss.on('connection', (ws) => {
     if (me?.otur) kalk(me);
     if (me && players.delete(me.id)) {
       const prefix = `${me.id}:`;
-      for (const p of players.values()) for (const k of p.odul.keys()) if (k.startsWith(prefix)) p.odul.delete(k);
+      for (const p of players.values()) {
+        p.ark.delete(me.id);
+        p.istek.delete(me.id);
+        for (const k of p.odul.keys()) if (k.startsWith(prefix)) p.odul.delete(k);
+      }
       broadcast({ t: 'leave', id: me.id });
     }
   });

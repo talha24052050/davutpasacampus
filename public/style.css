@@ -198,8 +198,10 @@ body.playing .topbar .clock { display: none; }
 }
 @media (pointer: coarse) and (max-height: 500px) { .decor { bottom: 4px; } .decor-hint { display: none; } .decor-kinds { padding-top: 6px; } }
 
-/* Yemekhane: yemek yiyenin etiketinde tepsi */
+/* Yemekhane: yemek yiyenin etiketinde tepsi; arkadaş rozeti */
 .name-tag[data-tepsi="1"] b::after { content: ' 🍲'; }
+.name-tag[data-arkadas="1"] b { border-color: #3ddc84; box-shadow: 0 0 8px rgba(61, 220, 132, .45); }
+.name-tag[data-arkadas="1"] b::before { content: '🤝'; font-size: 11px; }
 
 /* Sol üst bilgi düğmeleri (Yıldız Parçası ve Davutpaşa FM) */
 .yildiz-sayac, .fm-btn { position: fixed; left: 12px; z-index: 14; background: rgba(15, 28, 61, .88); border-radius: 99px; padding: 4px 12px; font-size: 13px; color: #fff; }
@@ -207,3 +209,55 @@ body.playing .topbar .clock { display: none; }
 .fm-btn { top: 92px; border: 1px solid rgba(255, 255, 255, .3); font-weight: 700; }
 @media (max-width: 640px) { .yildiz-sayac, .fm-btn { left: 64px; font-size: 12px; padding: 4px 9px; } }
 @media (pointer: coarse) and (max-height: 500px) { .yildiz-sayac { left: 12px; top: 52px; } .fm-btn { left: 12px; top: 84px; } }
+
+/* Arkadaşlar & DM paneli */
+.friends-btn { position: relative; }
+.badge { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: #ff2e88; color: #fff; font-size: 11px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 0 8px rgba(255, 46, 136, .65); }
+.friends { position: fixed; top: 60px; right: 12px; z-index: 26; width: min(360px, calc(100vw - 24px)); max-height: calc(100vh - 80px); display: flex; flex-direction: column; background: var(--glass); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(10px); overflow: hidden; box-shadow: 0 12px 32px rgba(0, 0, 0, .4); }
+.friends header { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.friends h2 { margin: 0; font-size: 15px; }
+.friends header button { background: none; border: 0; font-size: 16px; }
+.f-codebar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: rgba(0, 0, 0, .18); font-size: 12px; }
+.f-mycode { color: var(--muted); }
+.f-mycode strong { color: var(--gold); letter-spacing: .08em; font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 13px; }
+.f-codeform { display: flex; gap: 5px; margin-left: auto; flex: 1 1 150px; }
+.f-codeform input { flex: 1; min-width: 0; text-transform: uppercase; background: rgba(255, 255, 255, .1); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font: inherit; font-size: 12px; letter-spacing: .06em; }
+.ftabs { display: flex; border-bottom: 1px solid var(--line); }
+.ftab { flex: 1; background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 4px; font-size: 12px; font-weight: 700; color: var(--muted); }
+.ftab[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--gold); background: rgba(255, 255, 255, .06); }
+.friends-body { display: flex; flex-direction: column; overflow-y: auto; padding: 8px; gap: 6px; min-height: 160px; max-height: 55vh; }
+.f-sec { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--gold); padding: 2px 4px; }
+.f-empty { margin: 14px 8px; font-size: 13px; color: var(--muted); text-align: center; line-height: 1.45; }
+.f-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 8px; border-radius: 9px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .07); }
+.f-req { border-color: rgba(242, 182, 50, .45); background: rgba(242, 182, 50, .1); }
+.f-info { display: flex; align-items: center; gap: 6px; min-width: 0; flex: 1; }
+.f-name { font-size: 13px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.f-dist { font-size: 11px; color: var(--muted); white-space: nowrap; }
+.f-dot { width: 8px; height: 8px; border-radius: 50%; background: #64748b; flex: 0 0 auto; }
+.f-dot.on { background: #3ddc84; box-shadow: 0 0 6px #3ddc84; }
+.f-unread { background: #ff2e88; color: #fff; font-size: 10px; font-weight: 800; padding: 1px 6px; border-radius: 99px; }
+.f-acts { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.f-btn { background: rgba(255, 255, 255, .1); border: 1px solid var(--line); border-radius: 7px; padding: 4px 8px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.f-btn:hover:not(:disabled) { background: rgba(255, 255, 255, .18); }
+.f-btn:disabled { opacity: .55; cursor: default; }
+.f-add, .f-dm { background: var(--gold); color: #111; border-color: transparent; }
+.f-add:hover:not(:disabled), .f-dm:hover:not(:disabled) { background: #ffd15c; }
+.f-ok { background: #22c55e; color: #052210; border-color: transparent; }
+.f-no { color: #fca5a5; padding: 4px 7px; }
+.dm-thread { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; background: rgba(255, 255, 255, .05); border: 1px solid rgba(255, 255, 255, .08); border-radius: 9px; padding: 8px 10px; }
+.dm-thread:hover { background: rgba(255, 255, 255, .11); }
+.dm-thread-top { display: flex; align-items: center; gap: 6px; font-size: 13px; }
+.dm-prev { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dm-head { display: flex; align-items: center; gap: 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.dm-log { display: flex; flex-direction: column; gap: 6px; flex: 1; min-height: 150px; max-height: 36vh; overflow-y: auto; padding: 4px 2px; }
+.dm-msg { align-self: flex-start; max-width: 84%; background: rgba(255, 255, 255, .12); border-radius: 10px 10px 10px 3px; padding: 6px 9px; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 2px; }
+.dm-msg.mine { align-self: flex-end; background: rgba(242, 182, 50, .24); border: 1px solid rgba(242, 182, 50, .45); border-radius: 10px 10px 3px 10px; }
+.dm-msg time { font-size: 10px; color: var(--muted); align-self: flex-end; }
+.dm-form { display: flex; gap: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+.dm-form input { flex: 1; min-width: 0; background: rgba(255, 255, 255, .1); color: var(--fg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 13px; }
+.dm-form button { background: var(--gold); color: #111; border: 0; border-radius: 8px; padding: 0 12px; font-weight: 700; font-size: 13px; }
+.dm-form button:disabled { opacity: .45; cursor: default; }
+.dm-toast { position: fixed; left: 50%; top: 58px; transform: translateX(-50%); z-index: 32; max-width: calc(100vw - 24px); background: rgba(15, 28, 61, .95); border: 1.5px solid #ff2e88; border-radius: 99px; padding: 8px 16px; font-size: 13px; font-weight: 700; color: #fff; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); cursor: pointer; }
+@media (max-width: 1100px) { .dm-toast { top: 130px; } }
+@media (max-width: 640px) { .dm-toast { top: 56px; font-size: 12px; padding: 6px 12px; } }
+@media (pointer: coarse) { .f-codeform input, .dm-form input { font-size: 16px; } }

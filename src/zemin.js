@@ -207,6 +207,7 @@ export function zeminCizgileri(data, heightAt, renderer) {
   const bordur = katman(), asfalt = katman(), yaya = katman(), merdiven = katman(), basamak = katman();
   for (const r of data.roads) {
     if (r.p.length < 2) continue;
+    if (r.k === 'pedestrian' && r.l >= 2) continue; // Metro üst geçidi ve spiral rampalar 3B olarak a-kapisi.js'de çizilir
     const arac = r.w >= 5 && r.k !== 'pedestrian';
     if (arac) {
       // arazi ızgarası 4 m: boyuna 4 m örnek yeterli
