@@ -106,3 +106,9 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Kampüs dışındaki tenis/voleybol/futbol sahaları da yeni dokularla çiziliyor ama 3B çit/kale yalnızca toplu 5 sahada.
 - **Bayrak** arka yüzündeki ayna yazı düzeltildi.
 - **Genel kontrol**: sunucuya 300 bozuk/rastgele mesaj gönderildi, çökmedi, süs kaydı bozulmadı. Tarayıcıda tek kişilik ve sunuculu modda sayfa hatası yok; araç modları, emote, top, kütüphane otur/kalk, süs paneli aç/kapa denendi. Görünmez tarayıcı çok yavaş (~1 kare/sn) olduğu için akıcılık ve telefon düzeni ölçülemedi.
+
+## Sis ve yol kenarları (7 Aralık)
+- Sis 1100–3200 m'ye itildi; kampüs içinde pus yok. Uzak şehir artık net göründüğü için gece/alacakaranlıkta ufuk farklı durabilir (bakılmadı).
+- Yollar, bordürler ve yaya yolları zemin dokusundan çıkarılıp araziye yapışık şeritlere çevrildi: ~370 bin köşe / ~440 bin üçgen, ~14 MB ekran kartı belleği (hesap, ölçüm değil). Telefonda kare hızına etkisi denenmedi.
+- Dik şev/kavşak kenarlarında arazi yer yer bordür şeridinin içinden küçük üçgenler halinde çıkabiliyor (ekran görüntüsünde birkaç yerde görüldü).
+- Merdivenler hâlâ eski düşük çözünürlüklü dokuda.
