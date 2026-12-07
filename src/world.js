@@ -104,8 +104,12 @@ function groundTexture(data, meta, renderer) {
   const path = (pts, close = true) => { g.beginPath(); pts.forEach(([x, z], i) => (i ? g.lineTo(x, z) : g.moveTo(x, z))); if (close) g.closePath(); };
   const fill = (pts, c) => { path(pts); g.fillStyle = c; g.fill(); };
 
-  g.fillStyle = '#c8bfae'; g.fillRect(x0, z0, W, D); // kent zemini
-  fill(data.campus, '#b3c290'); // kampüs içi çim
+  // Kampüs dışı: kuru çayır/toprak (düz bej, sis gibi duruyordu); hafif lekelerle canlandırılır
+  g.fillStyle = '#a7b07c'; g.fillRect(x0, z0, W, D);
+  let tohum = 7; const rnd = () => ((tohum = (tohum * 16807) % 2147483647) / 2147483647);
+  const LEKE = ['#8c9d5f', '#bcbd8a', '#86995b', '#aaae72', '#93a766'];
+  for (let i = 0; i < 2600; i++) { g.fillStyle = LEKE[i % 5]; g.beginPath(); g.ellipse(x0 + rnd() * W, z0 + rnd() * D, 4 + rnd() * 14, 3 + rnd() * 9, rnd() * Math.PI, 0, Math.PI * 2); g.fill(); }
+  fill(data.campus, '#a3bf78'); // kampüs içi çim
   const AREA = { grass: '#93bb6b', wood: '#6c9650', playground: '#d9c48f', parking: '#a4a6a8', water: '#5aa5d8', sport: '#a8b79a', track: '#b8573f', pitch: '#4e9a5b' };
   const order = ['grass', 'wood', 'playground', 'sport', 'parking', 'track', 'pitch', 'water'];
   for (const k of order) for (const a of data.areas) if (a.k === k) {
@@ -261,7 +265,7 @@ export async function buildWorld(scene, data, renderer) {
   root.add(zeminCizgileri(data, heightAt, renderer)); // net saha, yol ve otopark çizgileri
   // Izgaranın dışını sis içinde kaybolan düz bir zeminle doldur
   let edge = 0, n = 0; for (let i = 0; i < meta.nx; i++) { edge += H[i] + H[(meta.nz - 1) * meta.nx + i]; n += 2; }
-  const outer = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xc8bfae }));
+  const outer = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xa7b07c }));
   outer.position.y = edge / n - 3; outer.receiveShadow = true;
   root.add(outer);
 
