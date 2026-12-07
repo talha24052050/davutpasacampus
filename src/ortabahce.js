@@ -74,12 +74,19 @@ export function createOrtabahce({ root, heightAt, colliders }) {
   bayrakGeo.translate(BW / 2, 0, 0); // sol kenar direğe sabit
   const bayrakMat = new THREE.MeshStandardMaterial({
     map: bayrakTex, emissive: 0xffffff, emissiveMap: bayrakTex, emissiveIntensity: 0.32,
-    roughness: 0.55, metalness: 0.05, side: THREE.DoubleSide,
+    roughness: 0.55, metalness: 0.05, side: THREE.FrontSide,
   });
   const bayrak = new THREE.Mesh(bayrakGeo, bayrakMat);
   bayrak.position.set(PX + 0.07, DIREK_H + 0.42 - BH / 2, 0);
   bayrak.castShadow = true;
-  g.add(bayrak);
+  // Arka yüz: aynı köşeler (dalgalanma ortak), yatayda ters UV; yazı arkadan da düz okunur
+  const arkaGeo = new THREE.BufferGeometry();
+  arkaGeo.setIndex(bayrakGeo.index); arkaGeo.setAttribute('position', bayrakGeo.attributes.position); arkaGeo.setAttribute('normal', bayrakGeo.attributes.normal);
+  const uvA = bayrakGeo.attributes.uv.array.slice(); for (let i = 0; i < uvA.length; i += 2) uvA[i] = 1 - uvA[i];
+  arkaGeo.setAttribute('uv', new THREE.BufferAttribute(uvA, 2));
+  const bayrakArka = new THREE.Mesh(arkaGeo, bayrakMat.clone()); bayrakArka.material.side = THREE.BackSide;
+  bayrakArka.position.copy(bayrak.position);
+  g.add(bayrak, bayrakArka);
 
   // ---------- Dijital skor tabelası (iki yüzlü LED ekran) ----------
   const SX = 1.65, TW = 4.3, TH = 2.8, TY = 2.82;

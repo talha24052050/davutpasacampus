@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { orientedRect } from './top-ortak.js';
 import { SAHNE } from './sahne.js';
+import { zeminCizgileri } from './zemin.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { GOVDE_Y } from './susler-ortak.js';
 import { ORTABAHCE_MERKEZ } from './fakulte-ortak.js';
@@ -92,51 +93,6 @@ function terrainMesh(meta, H, texture) {
 }
 
 // ---------- Zemin dokusu (canvas) ----------
-function drawPitchLines(g, a, S) {
-  const r = orientedRect(a.p);
-  g.save();
-  g.translate(r.x, r.z); g.rotate(r.a);
-  const L = r.L, W = r.W, lw = Math.max(0.12, 1 / S);
-  const line = () => { g.strokeStyle = 'rgba(255,255,255,0.92)'; g.lineWidth = lw; };
-  const rect = (x, z, w, h) => { line(); g.strokeRect(x, z, w, h); };
-  const sport = a.s || (L > 60 ? 'soccer' : '');
-  if (sport === 'soccer') {
-    const m = Math.min(2, L * 0.03);
-    for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.04)'; g.fillRect(-L / 2 + (i * L) / 12, -W / 2, L / 12, W); }
-    const l = L - 2 * m, w = W - 2 * m, pa = Math.min(16.5, l * 0.16), pw = Math.min(40.3, w * 0.6), ga = Math.min(5.5, l * 0.055), gw = Math.min(18.3, w * 0.28);
-    rect(-l / 2, -w / 2, l, w);
-    line(); g.beginPath(); g.moveTo(0, -w / 2); g.lineTo(0, w / 2); g.stroke();
-    g.beginPath(); g.arc(0, 0, Math.min(9.15, w * 0.14), 0, Math.PI * 2); g.stroke();
-    for (const sd of [-1, 1]) {
-      rect(sd > 0 ? l / 2 - pa : -l / 2, -pw / 2, pa, pw);
-      rect(sd > 0 ? l / 2 - ga : -l / 2, -gw / 2, ga, gw);
-      g.fillStyle = '#fff'; g.fillRect(sd * (l / 2 + 0.3) - 0.3, -3.66, 0.6, 7.32);
-    }
-  } else if (sport === 'basketball') {
-    const l = Math.min(28, L - 1), w = Math.min(15, W - 1);
-    g.fillStyle = 'rgba(200,110,60,0.35)'; g.fillRect(-l / 2, -w / 2, l, w);
-    rect(-l / 2, -w / 2, l, w);
-    line(); g.beginPath(); g.moveTo(0, -w / 2); g.lineTo(0, w / 2); g.stroke();
-    g.beginPath(); g.arc(0, 0, 1.8, 0, Math.PI * 2); g.stroke();
-    for (const sd of [-1, 1]) {
-      g.fillStyle = 'rgba(30,60,120,0.5)'; g.fillRect(sd > 0 ? l / 2 - 5.8 : -l / 2, -2.45, 5.8, 4.9);
-      rect(sd > 0 ? l / 2 - 5.8 : -l / 2, -2.45, 5.8, 4.9);
-      line(); g.beginPath(); g.arc(sd * (l / 2 - 1.6), 0, 6.75, sd > 0 ? Math.PI / 2 : -Math.PI / 2, sd > 0 ? (3 * Math.PI) / 2 : Math.PI / 2); g.stroke();
-    }
-  } else if (sport === 'tennis' || sport === 'padel') {
-    const l = Math.min(23.77, L - 2), w = Math.min(10.97, W - 2), sw = Math.min(8.23, w);
-    g.fillStyle = '#3d6fa8'; g.fillRect(-l / 2, -w / 2, l, w);
-    rect(-l / 2, -w / 2, l, w); rect(-l / 2, -sw / 2, l, sw);
-    line(); g.beginPath(); g.moveTo(0, -w / 2 - 0.9); g.lineTo(0, w / 2 + 0.9);
-    g.moveTo(-6.4, 0); g.lineTo(6.4, 0); g.moveTo(-6.4, -sw / 2); g.lineTo(-6.4, sw / 2); g.moveTo(6.4, -sw / 2); g.lineTo(6.4, sw / 2); g.stroke();
-  } else if (sport === 'volleyball') {
-    rect(-9, -4.5, 18, 9); line(); g.beginPath(); g.moveTo(0, -4.5); g.lineTo(0, 4.5); g.stroke();
-  } else {
-    rect(-L / 2 + 1, -W / 2 + 1, L - 2, W - 2);
-  }
-  g.restore();
-}
-
 function groundTexture(data, meta, renderer) {
   const { x0, z0, step, nx, nz } = meta;
   const W = (nx - 1) * step, D = (nz - 1) * step;
@@ -158,16 +114,6 @@ function groundTexture(data, meta, renderer) {
     if (k === 'pitch' && /tennis|padel/.test(a.s || '')) c = '#5d8f6a';
     fill(a.p, c);
   }
-  // Otopark çizgileri
-  for (const a of data.areas) if (a.k === 'parking') {
-    const r = orientedRect(a.p);
-    g.save(); path(a.p); g.clip();
-    g.translate(r.x, r.z); g.rotate(r.a); g.strokeStyle = 'rgba(255,255,255,0.75)'; g.lineWidth = Math.max(0.12, 1 / S);
-    for (let u = -r.L / 2; u < r.L / 2; u += 2.6) { g.beginPath(); g.moveTo(u, -r.W / 2); g.lineTo(u, -r.W / 2 + 5); g.moveTo(u, r.W / 2); g.lineTo(u, r.W / 2 - 5); g.stroke(); }
-    g.restore();
-  }
-  for (const a of data.areas) if (a.k === 'pitch') drawPitchLines(g, a, S);
-
   // Yollar: önce kenar (bordür), sonra asfalt, sonra yaya yolları ve şerit çizgileri
   g.lineCap = 'round'; g.lineJoin = 'round';
   const veh = data.roads.filter((r) => r.w >= 5 && r.k !== 'pedestrian'), foot = data.roads.filter((r) => r.w < 5 || r.k === 'pedestrian');
@@ -178,9 +124,6 @@ function groundTexture(data, meta, renderer) {
     g.strokeStyle = r.k === 'steps' ? '#b9ae99' : r.k === 'pedestrian' ? '#d7ccb6' : '#e2d8c3'; g.lineWidth = r.w; g.stroke();
     if (r.k === 'steps') { g.setLineDash([0.15, 0.3]); g.strokeStyle = 'rgba(80,70,60,0.6)'; g.lineWidth = r.w * 0.9; g.stroke(); g.setLineDash([]); }
   }
-  g.setLineDash([3, 4]);
-  for (const r of veh) if (r.w >= 7) { path(r.p, false); g.strokeStyle = 'rgba(255,255,255,0.85)'; g.lineWidth = 0.15; g.stroke(); }
-  g.setLineDash([]);
   // Kampüs sınırı (çit hattı)
   path(data.campus); g.strokeStyle = 'rgba(70,70,70,0.6)'; g.lineWidth = 0.4; g.stroke();
 
@@ -315,6 +258,7 @@ export async function buildWorld(scene, data, renderer) {
 
   const ground = terrainMesh(meta, H, groundTexture(data, meta, renderer));
   root.add(ground);
+  root.add(zeminCizgileri(data, heightAt, renderer)); // net saha, yol ve otopark çizgileri
   // Izgaranın dışını sis içinde kaybolan düz bir zeminle doldur
   let edge = 0, n = 0; for (let i = 0; i < meta.nx; i++) { edge += H[i] + H[(meta.nz - 1) * meta.nx + i]; n += 2; }
   const outer = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000).rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color: 0xc8bfae }));

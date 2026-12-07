@@ -33,7 +33,7 @@ export function topSahalari(data) {
     const [cx, cz] = centroid(a.p); if (!icinde(cx, cz, data.campus)) continue;
     const r = orientedRect(a.p), futbol = a.s === 'soccer';
     const s = { id: out.length, tur: futbol ? 'futbol' : 'basket', x: r.x, z: r.z, a: r.a, L: r.L, W: r.W, ca: Math.cos(r.a), sa: Math.sin(r.a) };
-    if (futbol) { const m = Math.min(2, r.L * 0.03); s.cizgi = r.L / 2 - m; s.kale = Math.min(3.66, (r.W - 2 * m) * 0.2); }
+    if (futbol) { const m = Math.min(2, r.L * 0.03); s.cizgi = r.L / 2 - m; s.kale = r.W > 50 ? 3.66 : 2.5; s.kaleH = r.W > 50 ? 2.44 : 2; } // halı sahada kale 5 x 2 m
     else { const l = Math.min(28, r.L - 1); s.cizgi = l / 2; s.pota = l / 2 - 1.575; }
     out.push(s);
   }
@@ -65,7 +65,7 @@ export function topAdim(s, b, dt) {
   b.x += b.vx * dt; b.z += b.vz * dt;
   let [u, w] = yerel(s, b.x, b.z);
   let olay = null;
-  if (futbol && Math.abs(u) > s.cizgi + 0.15 && Math.abs(w) < s.kale && b.y < 2.4) olay = { gol: u > 0 ? 'A' : 'B' };
+  if (futbol && Math.abs(u) > s.cizgi + 0.15 && Math.abs(w) < s.kale && b.y < s.kaleH) olay = { gol: u > 0 ? 'A' : 'B' };
   if (!futbol) for (const sd of [1, -1]) {
     // Pota: halkanın içinden aşağı geçerse sayı
     if (py >= POTA_Y && b.y < POTA_Y && b.vy < 0 && Math.hypot(u - sd * s.pota, w) < 0.3) { olay = { sayi: sd > 0 ? 'A' : 'B' }; b.vx *= 0.15; b.vz *= 0.15; }

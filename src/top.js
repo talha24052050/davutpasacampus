@@ -1,6 +1,7 @@
 // Sahalarda fiziksel top: futbol sahalarında kale + top, basketbol sahalarında pota + top.
 // Çok oyunculuda topu sunucu yönetir (herkes aynı topu görür); istemci arada aynı fizikle tahmin eder.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { topSahalari, yerel, dunya, topAdim, basketSutu, yeniTop, hareketli, TOP_R, TEKME_YAKIN, SUT_YAKIN, POTA_Y, TAKIM } from './top-ortak.js';
 
 function topDokusu(futbol) {
@@ -16,12 +17,66 @@ function topDokusu(futbol) {
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
+// Tel örgü dokusu (baklava desen)
+let telTex = null;
+function telDokusu() {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d'); g.strokeStyle = 'rgba(200,205,210,0.95)'; g.lineWidth = 2.5;
+  g.beginPath(); g.moveTo(0, 32); g.lineTo(32, 0); g.lineTo(64, 32); g.lineTo(32, 64); g.closePath(); g.stroke();
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+// Saha çevresi: tel örgü, direkler, köşe projektörleri, yedek bankları (yerel: x uzun kenar, z enine)
+function sahaDonati(s, world, metal) {
+  const g = new THREE.Group(), buyuk = s.W > 50;
+  const H = buyuk ? 1.3 : s.tur === 'basket' ? 3.5 : 4.5, KARE = 0.5;
+  telTex ||= telDokusu();
+  const direkler = []; // tek parça olarak birleştirilir (çizim çağrısı az olsun)
+  const direk = (w, h, d, x, y, z) => direkler.push(new THREE.BoxGeometry(w, h, d).translate(x, y, z));
+  g.position.set(s.x, world.heightAt(s.x, s.z), s.z); g.rotation.y = -s.a;
+  for (const dikey of [false, true]) for (const sd of [-1, 1]) {
+    const L = dikey ? s.W : s.L, W = dikey ? s.L : s.W;
+    // Uzun kenarın ortasında 3 m kapı boşluğu
+    const parcalar = dikey ? [[-L / 2, L / 2]] : [[-L / 2, -1.5], [1.5, L / 2]];
+    for (const [a, b] of parcalar) {
+      const uz = b - a, t = telTex.clone(); t.needsUpdate = true; t.repeat.set(uz / KARE, H / KARE);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(uz, H), new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide }));
+      const orta = (a + b) / 2;
+      if (dikey) { m.position.set(sd * W / 2, H / 2, orta); m.rotation.y = Math.PI / 2; } else m.position.set(orta, H / 2, sd * W / 2);
+      g.add(m);
+      for (let u = a; u <= b + 0.01; u += 3) {
+        if (dikey) direk(0.08, H + 0.1, 0.08, sd * W / 2, (H + 0.1) / 2, u); else direk(0.08, H + 0.1, 0.08, u, (H + 0.1) / 2, sd * W / 2);
+      }
+    }
+    if (dikey) direk(0.06, 0.06, L, sd * W / 2, H, 0); else direk(L, 0.06, 0.06, 0, H, sd * W / 2);
+  }
+  g.add(new THREE.Mesh(mergeGeometries(direkler), metal));
+  // Köşe projektörleri (sahaya dönük)
+  const lamba = new THREE.MeshLambertMaterial({ color: 0xfff6d8, emissive: 0xfff1c0, emissiveIntensity: 0.6 });
+  for (const su of [-1, 1]) for (const sv of [-1, 1]) {
+    const PH = buyuk ? 14 : 9, x = su * (s.L / 2 + 0.6), z = sv * (s.W / 2 + 0.6);
+    const d = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, PH, 8), metal); d.position.set(x, PH / 2, z); d.castShadow = true; g.add(d);
+    const kafa = new THREE.Group(); kafa.position.set(x, PH, z); kafa.rotation.y = Math.atan2(-x, -z); g.add(kafa);
+    const kutu = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.7, 0.25), metal); kutu.rotation.x = 0.5; kafa.add(kutu);
+    const yuz = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 0.55), lamba); yuz.position.set(0, 0, 0.13); kutu.add(yuz);
+  }
+  // Yedek bankları (uzun kenarın dışında, kapının iki yanında)
+  const mavi = new THREE.MeshLambertMaterial({ color: 0x2f6fd6 });
+  for (const bx of [-5, 5]) {
+    const z = -(s.W / 2 + 1.4);
+    const b = new THREE.Mesh(new THREE.BoxGeometry(3, 0.08, 0.45), mavi); b.position.set(bx, 0.45, z); b.castShadow = true; g.add(b);
+    const sirt = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5, 0.06), mavi); sirt.position.set(bx, 0.75, z - 0.22); g.add(sirt);
+    for (const lx of [-1.3, 1.3]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.4), metal); a.position.set(bx + lx, 0.22, z); g.add(a); }
+  }
+  return g;
+}
+
 export function createTop({ scene, world, data, player, myId, solo, send, sysMsg }) {
   const sahalar = topSahalari(data);
   const beyaz = new THREE.MeshLambertMaterial({ color: 0xffffff }), metal = new THREE.MeshLambertMaterial({ color: 0x5b6470 });
   const ag = new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true, transparent: true, opacity: 0.35 });
   const toplar = sahalar.map((s) => {
     const y0 = world.heightAt(s.x, s.z), futbol = s.tur === 'futbol';
+    scene.add(sahaDonati(s, world, metal));
     // Kaleler / potalar
     for (const sd of [1, -1]) {
       const g = new THREE.Group();
@@ -30,9 +85,10 @@ export function createTop({ scene, world, data, player, myId, solo, send, sysMsg
       g.position.set(x, world.heightAt(x, z), z); g.rotation.y = Math.atan2(-sd * s.ca, -sd * s.sa);
       const d = (m, w, h, dd, px, py, pz) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, dd), m); b.position.set(px, py, pz); b.castShadow = true; g.add(b); return b; };
       if (futbol) {
-        const k = s.kale;
-        d(beyaz, 0.12, 2.44, 0.12, -k, 1.22, 0); d(beyaz, 0.12, 2.44, 0.12, k, 1.22, 0); d(beyaz, 2 * k + 0.12, 0.12, 0.12, 0, 2.44, 0);
-        const net = new THREE.Mesh(new THREE.BoxGeometry(2 * k, 2.44, 1.6, 8, 5, 3), ag); net.position.set(0, 1.22, -0.85); g.add(net);
+        const k = s.kale, H = s.kaleH, D = H > 2.2 ? 1.8 : 1.2;
+        d(beyaz, 0.12, H, 0.12, -k, H / 2, 0); d(beyaz, 0.12, H, 0.12, k, H / 2, 0); d(beyaz, 2 * k + 0.12, 0.12, 0.12, 0, H, 0);
+        d(beyaz, 0.06, 0.06, D, -k, H, -D / 2); d(beyaz, 0.06, 0.06, D, k, H, -D / 2); d(beyaz, 2 * k, 0.06, 0.06, 0, 0.03, -D); // file iskeleti
+        const net = new THREE.Mesh(new THREE.BoxGeometry(2 * k, H, D, Math.round(k * 4), Math.round(H * 4), 4), ag); net.position.set(0, H / 2, -D / 2); g.add(net);
       } else {
         d(metal, 0.15, 3.9, 0.15, 0, 1.95, -1.45); d(metal, 0.1, 0.1, 1.1, 0, 3.65, -0.9);
         d(beyaz, 1.8, 1.05, 0.06, 0, POTA_Y + 0.35, -0.38);
