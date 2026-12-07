@@ -2,13 +2,13 @@
 // (yalnızca SHA-256 özeti saklanır) ve @std.yildiz.edu.tr öğrenci maili doğrulaması.
 // Kayıt: kayit/hesaplar.json (git'e girmez). Mail: SMTP_URL ortam değişkeni (ör. smtps://kullanici:sifre@smtp.ornek.com),
 // gönderen adresi MAIL_FROM. SMTP_URL yoksa doğrulama kodu sunucu konsoluna yazılır (yalnızca geliştirme için).
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, renameSync } from 'node:fs';
 import { writeFile, mkdir, rename } from 'node:fs/promises';
 import { scrypt, randomBytes, randomInt, createHash, timingSafeEqual } from 'node:crypto';
 import path from 'node:path';
 
 const KAD_RE = /^[A-Za-z0-9_.çğıöşüÇĞİÖŞÜ]{3,20}$/;
-export const OGRENCI_MAIL_RE = /^[a-z0-9._%+-]{1,64}@std\.yildiz\.edu\.tr$/;
+export const OGRENCI_MAIL_RE = /^[a-z0-9._-]{1,64}@std\.yildiz\.edu\.tr$/; // '+' yok: ad+1@ gibi takma adlarla aynı kutudan çok hesap doğrulanmasın
 const SCRYPT = { N: 16384, r: 8, p: 1, maxmem: 64 * 1024 * 1024 };
 const KILIT_DENEME = 5, KILIT_MS = 5 * 60000;
 const MAIL_KOD_MS = 15 * 60000, MAIL_ARALIK_MS = 60000, MAIL_GUNLUK = 8, MAIL_DENEME = 5;
@@ -27,16 +27,25 @@ export function createHesaplar(dosya) {
   const sifreGonderim = new Map(); // kadKey -> { son, gun, sayi }
   const mailGonderim = new Map(); // kadKey -> { son, gun, sayi }
 
-  let saveT = null;
+  // Kayıt: en geç 500 ms sonra yazılır (sık değişiklik yazmayı ertelemez); yazmalar sıraya girer
+  let saveT = null, yaziyor = Promise.resolve();
   function kaydet() {
-    clearTimeout(saveT);
-    saveT = setTimeout(async () => {
-      try {
+    if (saveT) return;
+    saveT = setTimeout(() => {
+      saveT = null;
+      const json = JSON.stringify(veri);
+      yaziyor = yaziyor.then(async () => {
         await mkdir(path.dirname(dosya), { recursive: true });
-        await writeFile(dosya + '.tmp', JSON.stringify(veri), { mode: 0o600 });
+        await writeFile(dosya + '.tmp', json, { mode: 0o600 });
         await rename(dosya + '.tmp', dosya);
-      } catch (e) { console.warn('Hesaplar kaydedilemedi:', e.message); }
+      }).catch((e) => console.warn('Hesaplar kaydedilemedi:', e.message));
     }, 500);
+  }
+  // Kapanırken bekleyen değişiklikleri hemen yaz
+  function hemenKaydet() {
+    if (!saveT) return;
+    clearTimeout(saveT); saveT = null;
+    try { mkdirSync(path.dirname(dosya), { recursive: true }); writeFileSync(dosya + '.tmp', JSON.stringify(veri), { mode: 0o600 }); renameSync(dosya + '.tmp', dosya); } catch (e) { console.warn('Hesaplar kaydedilemedi:', e.message); }
   }
 
   // Aynı anda en fazla 4 scrypt (CPU'yu kilitlememek için)
@@ -99,7 +108,7 @@ export function createHesaplar(dosya) {
   function mailKodu(key, mailHam) {
     const h = veri.k[key]; if (!h) return { hata: 'Hesap bulunamadı.' };
     if (h.onay) return { hata: 'Mailin zaten doğrulanmış.' };
-    const mail = String(mailHam ?? '').trim().toLowerCase();
+    const mail = (typeof mailHam === 'string' ? mailHam : '').trim().toLowerCase();
     if (!OGRENCI_MAIL_RE.test(mail)) return { hata: 'Yalnızca @std.yildiz.edu.tr uzantılı öğrenci maili doğrulanabilir.' };
     if (Object.values(veri.k).some((x) => x !== h && x.onay && x.mail === mail)) return { hata: 'Bu mail başka bir hesapta doğrulanmış.' };
     const now = Date.now(), g = mailGonderim.get(key) || { son: 0, gun: 0, sayi: 0 };
@@ -114,7 +123,7 @@ export function createHesaplar(dosya) {
   function mailOnayla(key, kodHam) {
     const h = veri.k[key], b = mailBekleyen.get(key);
     if (!h || !b || Date.now() > b.son) { mailBekleyen.delete(key); return { hata: 'Geçerli bir kod yok; yeniden kod iste.' }; }
-    const kod = String(kodHam ?? '').replace(/\D/g, '');
+    const kod = (typeof kodHam === 'string' || typeof kodHam === 'number' ? String(kodHam) : '').replace(/\D/g, '');
     if (ozet(key + ':' + kod) !== b.kodOzet) {
       if (++b.deneme >= MAIL_DENEME) { mailBekleyen.delete(key); return { hata: 'Çok fazla yanlış kod; yeniden kod iste.' }; }
       return { hata: `Kod yanlış (${MAIL_DENEME - b.deneme} hakkın kaldı).` };
@@ -145,7 +154,7 @@ export function createHesaplar(dosya) {
     const key = kadKey(kad), h = veri.k[key], b = sifreBekleyen.get(key);
     if (!h || !b || Date.now() > b.son) { sifreBekleyen.delete(key); return { hata: 'Kod geçersiz ya da süresi dolmuş; yeniden kod iste.' }; }
     if (typeof sifre !== 'string' || sifre.length < 8 || sifre.length > 72) return { hata: 'Yeni şifre 8–72 karakter olmalı.' };
-    const kod = String(kodHam ?? '').replace(/\D/g, '');
+    const kod = (typeof kodHam === 'string' || typeof kodHam === 'number' ? String(kodHam) : '').replace(/\D/g, '');
     if (ozet('sifre:' + key + ':' + kod) !== b.kodOzet) {
       if (++b.deneme >= MAIL_DENEME) { sifreBekleyen.delete(key); return { hata: 'Çok fazla yanlış kod; yeniden kod iste.' }; }
       return { hata: `Kod yanlış (${MAIL_DENEME - b.deneme} hakkın kaldı).` };
@@ -158,7 +167,7 @@ export function createHesaplar(dosya) {
     return bilgi(h, yeniOturum(h));
   }
 
-  return { kayit, giris, oturumBul, cikis, mailKodu, mailOnayla, sifreKodu, sifreSifirla, hesap: (key) => veri.k[key], hepsi: () => Object.entries(veri.k), kaydet };
+  return { kayit, giris, oturumBul, cikis, mailKodu, mailOnayla, sifreKodu, sifreSifirla, hesap: (key) => veri.k[key], hepsi: () => Object.entries(veri.k), kaydet, hemenKaydet };
 }
 
 // ---------- Mail gönderimi ----------

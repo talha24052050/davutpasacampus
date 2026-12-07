@@ -179,6 +179,8 @@ const sureYaz = (ms) => { const s = Math.ceil(ms / 1000); return s >= 60 ? `${Ma
 // Binmeyi başlat; hata metni ya da null döner
 function aracBasla(p, v, soforId) {
   const a = ARAC[v]; if (!a) return 'Geçersiz araç.';
+  // Hesap başına aynı anda tek araç: başka sekmedeki aracı bitir
+  for (const q of players.values()) if (q !== p && q.hesap === p.hesap && q.arac) { q.v = 0; q.dirty = true; aracBitir(q, 'Hesabın başka bir sekmede araca bindi; buradaki aracın durdu.'); }
   const now = Date.now(), x = eko.e(p.hesap);
   let ucret = a.acilis, bedava = false, sofor = null, durak0 = null, not = '';
   if (v === 2 && x.haliMs > 0) { ucret = 0; bedava = true; not = `🧞 Ücretsiz halı süren: ${sureYaz(x.haliMs)}`; }
@@ -204,6 +206,7 @@ const ciftOdul = new Map(); // "şoför|yolcu" -> [zamanlar]
 function aracBitir(p, neden = '', x = p.x, z = p.z) {
   const a = p.arac; if (!a) return;
   p.arac = null;
+  if (a.bedava) eko.haliHarca(p.hesap, Math.max(0, Date.now() - a.son)); // son tikten inişe kadar geçen ücretsiz süre
   if (a.v === 4) kaptanPuani(p, 'in', x, z);
   if (a.v === 4 && a.soforHesap && a.soforHesap !== p.hesap) {
     const sofor = players.get(a.sofor), now = Date.now();
@@ -227,7 +230,7 @@ setInterval(() => {
     const dt = now - a.son; a.son = now;
     if (a.bedava) {
       const kalan = eko.haliHarca(p.hesap, dt);
-      if (kalan <= 0) { a.bedava = false; a.t0 = now; a.dk = 0; kkBildir(p.hesap, 0, `🧞 Ücretsiz halı süren bitti; bundan sonra dakikası ${ARAC[2].dakika} KK.`); }
+      if (kalan <= 0) { a.bedava = false; a.t0 = now - DK_MS; a.dk = 0; kkBildir(p.hesap, 0, `🧞 Ücretsiz halı süren bitti; bundan sonra dakikası ${ARAC[2].dakika} KK.`); }
       continue;
     }
     const birim = ARAC[a.v].dakika; if (!birim) continue;
@@ -343,7 +346,8 @@ setInterval(() => {
           // KK: son 2 dk'da topa en az 4 farklı hesap dokunduysa (2'ye 2 maç) golü atana
           const atan = players.get(t.sonKimId);
           const hesaplarSahada = new Set([...t.dokunan].filter(([, z]) => now - z < 120_000).map(([k]) => k));
-          if (atan && hesaplarSahada.size >= MAC_OYUNCU) {
+          const onayliSahada = [...hesaplarSahada].filter((k) => hesaplar.hesap(k)?.onay).length;
+          if (atan && hesaplarSahada.size >= MAC_OYUNCU && onayliSahada >= 2) { // yan hesaplarla kasılmasın: en az 2'si doğrulanmış
             const m = eko.kazan(atan.hesap, o.gol ? ODUL.gol : ODUL.sayi, o.gol ? 'gol' : 'sayi');
             if (m) kkBildir(atan.hesap, m, `${o.gol ? '⚽ Gol' : '🏀 Sayı'}: +${m} KK`);
           }
@@ -383,7 +387,9 @@ wss.on('connection', (ws, req) => {
   const refill = setInterval(() => { budget = 60; }, 1000);
   const send = (o) => ws.readyState === 1 && ws.send(JSON.stringify(o));
 
-  ws.on('message', (raw) => {
+  // Mesaj işleyicisi: beklenmedik girdi sunucuyu çökertmesin
+  ws.on('message', (raw) => { try { mesaj(raw); } catch (e) { console.warn('Mesaj işlenemedi:', e.message); } });
+  const mesaj = (raw) => {
     if (--budget < 0) return ws.close(1008, 'çok hızlı');
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m !== 'object') return;
@@ -412,16 +418,14 @@ wss.on('connection', (ws, req) => {
           const d = davetIp.get(ip);
           if (d && d.n >= 3) return bitir({ hata: 'Bu bağlantıdan bugün çok fazla davetli hesap açıldı. Davet kodunu silip kayıt olabilirsin.' });
         }
+        if (davetKey) { const d = davetIp.get(ip); if (d) d.n++; else davetIp.set(ip, { t0: Date.now(), n: 1 }); } // eşzamanlı isteklerde sınır aşılmasın
         (m.t === 'kayit' ? hesaplar.kayit(m.kad, m.sifre) : hesaplar.giris(m.kad, m.sifre))
           .then((r) => {
             if (m.t === 'kayit' && r.token) {
               const key = kadKey(m.kad);
               eko.e(key); kodHesap.clear(); // başlangıç parası; kod önbelleği yeni hesabı da görsün
-              if (davetKey) {
-                r.davetHali = eko.davetKayit(key, davetKey);
-                const d = davetIp.get(ip); if (d) d.n++; else davetIp.set(ip, { t0: Date.now(), n: 1 });
-              }
-            }
+              if (davetKey) r.davetHali = eko.davetKayit(key, davetKey);
+            } else if (davetKey) { const d = davetIp.get(ip); if (d) d.n = Math.max(0, d.n - 1); } // kayıt olmadı: sayacı geri al
             bitir(r);
           }, (e) => bitir({ hata: e.message === 'mesgul' ? 'Sunucu şu an meşgul, birkaç saniye sonra tekrar dene.' : 'Bir hata oluştu.' }));
         return;
@@ -454,6 +458,8 @@ wss.on('connection', (ws, req) => {
       const istenen = clamp(Math.trunc(num(m.v)), 0, 4);
       if (istenen === 0 && me.arac) aracBitir(me, '', px, pz);
       me.v = me.arac ? me.arac.v : 0;
+      if (me.v !== 2) me.h = Math.min(me.h, 3); // halı yoksa uçamazsın (zıplama ~1 m)
+      me.m = Math.min(me.m, [16, 16, 40, 20, 20][me.v]);
       if (istenen !== me.v && Date.now() - me.lastAracRed > 3000) { me.lastAracRed = Date.now(); sendTo(me, { t: 'arac_bitti', v: istenen, sessiz: true }); }
       // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu (kaptan puanı aracBasla/aracBitir'de)
       if (me.otur && (me.v !== 0 || Math.hypot(me.x - KOLTUKLAR[me.otur.s].x, me.z - KOLTUKLAR[me.otur.s].z) > 2)) kalk(me); // yerinden kalktı
@@ -490,7 +496,7 @@ wss.on('connection', (ws, req) => {
       kkBildir(me.hesap, -ucret);
       send({ t: 'harca_tamam', sey: m.sey, i: Number.isInteger(m.i) ? m.i : -1 });
     } else if (m.t === 'dukkan_al') {
-      const r = eko.satinAl(me.hesap, String(m.id ?? ''));
+      const r = eko.satinAl(me.hesap, typeof m.id === 'string' ? m.id : '');
       if (r.hata) return send({ t: 'error', text: r.hata });
       kkBildir(me.hesap, -r.u.fiyat, `🛍️ ${r.u.simge} ${r.u.ad} senin! (-${r.u.fiyat} KK)`);
       if (r.u.yuva !== 'emote') { me.aks = { ...eko.e(me.hesap).aks }; broadcast({ t: 'aks', id: me.id, aks: me.aks }); }
@@ -517,7 +523,8 @@ wss.on('connection', (ws, req) => {
       const gonderen = Number.isInteger(m.from) ? players.get(m.from) : null; if (!gonderen) return send({ t: 'error', text: 'İsteği gönderen oyuncu kampüsten ayrılmış.' });
       const k = gonderen.hesap + '>' + me.hesap, ist = dmIstek.get(k);
       if (!ist || Date.now() - ist.t > DM_BEKLEME_MS) { dmIstek.delete(k); return send({ t: 'error', text: 'Bu DM isteğinin süresi dolmuş.' }); }
-      dmIstek.delete(k);
+      dmIstek.delete(k); dmIstek.delete(me.hesap + '>' + gonderen.hesap); // karşılıklı istek iki kez ödenmesin
+      if (m.kabul === true && (!arkadasMi(gonderen, me) || (gonderen.onay && me.onay) || eko.dmIzinli(gonderen.hesap, me.hesap))) return send({ t: 'sys', text: `✉️ ${gonderen.name} ile DM için izin gerekmiyor ya da artık arkadaş değilsiniz; para kesilmedi.` });
       if (m.kabul !== true) return sendTo(gonderen, { t: 'sys', text: `✉️ ${me.name} DM isteğini kabul etmedi; para kesilmedi.` });
       if (!eko.harca(gonderen.hesap, DM_UCRET, 'dm_izin')) {
         sendTo(gonderen, { t: 'sys', text: `✉️ ${me.name} DM isteğini kabul etti ama bakiyen yetmedi (${DM_UCRET} KK).` });
@@ -561,6 +568,8 @@ wss.on('connection', (ws, req) => {
       if (!Number.isInteger(m.s) || !k || me.v !== 0) return;
       if (Math.hypot(me.x - k.x, me.z - k.z) > OTUR_YAKIN) return send({ t: 'error', text: 'Bu yere oturmak için yanına git.' });
       if (koltuk.has(m.s) && koltuk.get(m.s) !== me.id) return send({ t: 'error', text: 'Bu yer dolu 📚' });
+      if (me.otur?.s === m.s) return; // aynı yere yeniden oturmak sayacı sıfırlamasın
+      if ([...players.values()].some((q) => q !== me && q.hesap === me.hesap && q.otur)) return send({ t: 'error', text: 'Hesabın başka bir sekmede zaten oturuyor 📚' });
       if (me.otur) kalk(me);
       me.otur = { s: m.s, t0: Date.now(), n: 0 }; koltuk.set(m.s, me.id);
       broadcast({ t: 'koltuk', s: m.s, id: me.id, t0: me.otur.t0 });
@@ -633,7 +642,7 @@ wss.on('connection', (ws, req) => {
       sendTo(hedef, { t: 'dm', from: me.id, to: hedef.id, name: me.name, fak: me.fak, kod: me.kod, text, ts: now });
       send({ t: 'dm', from: me.id, to: hedef.id, name: hedef.name, fak: hedef.fak, kod: hedef.kod, text, ts: now, mine: true });
     }
-  });
+  };
   ws.on('close', () => {
     clearInterval(hb); clearInterval(refill);
     if (me?.otur) kalk(me);
@@ -663,9 +672,8 @@ setInterval(() => {
     for (const b of binalar) {
       if (!b.p.some((q) => Math.hypot(p.x - q.cx, p.z - q.cz) < q.r + 12)) continue;
       if (eko.e(p.hesap).kesif.includes(b.ad)) continue;
-      const m = eko.kesif(p.hesap, b.ad);
-      kkBildir(p.hesap, m || 0, `🧭 Yeni yer keşfettin: ${b.ad}${m ? ` · +${m} KK` : ''}`);
-      break; // tik başına bir bina
+      const m = eko.kesif(p.hesap, b.ad); // günlük tavan doluysa sayılmaz, sonra yine kazanılabilir
+      if (m) { kkBildir(p.hesap, m, `🧭 Yeni yer keşfettin: ${b.ad} · +${m} KK`); break; } // tik başına bir bina
     }
   }
 }, 3000);
@@ -684,4 +692,6 @@ setInterval(() => {
   }
 }, 1500);
 
+// Kapanırken (Ctrl+C, servis durdurma) bekleyen hesap/bakiye değişikliklerini diske yaz
+for (const sinyal of ['SIGINT', 'SIGTERM']) process.on(sinyal, () => { hesaplar.hemenKaydet(); process.exit(0); });
 server.listen(PORT, () => console.log(`YTÜ kampüsü: http://localhost:${PORT}`));

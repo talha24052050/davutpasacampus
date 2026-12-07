@@ -122,9 +122,10 @@ export function createEkonomi({ hesaplar, defterDosya }) {
 
   // Keşif: binaya ilk kez gelince
   function kesif(key, id) {
-    const x = e(key); if (!x || x.kesif.includes(id)) return null;
-    x.kesif.push(id); hesaplar.kaydet();
-    return kazan(key, ODUL.kesif, 'kesif');
+    const x = e(key); if (!x || x.kesif.includes(id)) return 0;
+    const m = kazan(key, ODUL.kesif, 'kesif');
+    if (m) { x.kesif.push(id); hesaplar.kaydet(); } // tavan doluyken bina sonraya kalır
+    return m;
   }
 
   // Dükkân
