@@ -127,4 +127,5 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Hareketsiz gruplar (ring durakları, kütüphane çalışma alanları, saha donatısı, kaleler/potalar) malzemeye göre birleştirildi (src/birlestir.js).
 - Figürlerde gövde+baş+saç+gözler köşe renkli tek parça (10 → 6 parça). Yürürken baş da gövdeyle birlikte 4 cm yaylanıyor (eskiden yalnız gövde).
 - Ölçüm (aynı nokta, Ortabahçe'den yerden bakış): kare başına üçgen ~927 bin → ~501 bin, çizim çağrısı 416 → 398. Karolama çağrı sayısını biraz artırıyor, üçgeni azaltıyor; telefonda hangisinin baskın olduğu denenmedi.
-- Ortabahçe sahnesi her parçaya ayrı malzeme verdiği için birleştirilmedi; kediler ve araçlar hareketli olduğu için dokunulmadı.
+- Ortabahçe sahnesi: hareketsiz kutular köşe renkli tek parça (22 → 12 parça; yanıp sönen 6 lamba ve titreşen 4 hoparlör zarı ayrı). Kedi/köpek: gövde+sırt bir, baş+burun+göz+kulak bir parça (~15 → 7). Baş artık burnu, gözü ve kulağıyla birlikte dönüyor (eskiden yalnız baş küpü dönüyordu). Kedi gözleri artık ışıktan etkileniyor (eskiden her zaman parlak), gölgede biraz koyulaşabilir.
+- Bu adımdan sonra Ortabahçe ölçümü: çizim çağrısı 398 → 337. Araçlar (scooter, halı, ring) birleştirilmedi.

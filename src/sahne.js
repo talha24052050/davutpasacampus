@@ -2,6 +2,7 @@
 // Ses dosyası yok; her şey Web Audio ile sentezlenir. Ritim ortak saate bağlı: herkes aynı anda aynı vuruşu duyar.
 // Sahneye yaklaştıkça ses artar ve yönü duyulur (3B ses: dinleyici = kamera).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const SAHNE = { x: -122, z: -126 }; // Ortabahçe'nin güneydoğu ucu, bayrağa ve ağaçlara çarpmaz
 const BPM = 80, VURUS = 60 / BPM, OLCU = VURUS * 4, DUYMA = 170;
@@ -13,11 +14,17 @@ const PENTA = [69, 72, 74, 76, 79, 81], HICAZ = [69, 70, 73, 74, 76, 77, 79, 81]
 
 function rng(n) { let s = (n * 2654435761) >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 
+const ZAR_GEO = new THREE.CylinderGeometry(0.42, 0.42, 0.05, 16), ZAR_MAT = new THREE.MeshLambertMaterial({ color: 0x444444 });
 function sahneModeli(heightAt) {
   const g = new THREE.Group();
   g.position.set(SAHNE.x, heightAt(SAHNE.x, SAHNE.z), SAHNE.z);
   g.rotation.y = Math.atan2(-185 - SAHNE.x, -50 - SAHNE.z); // Ortabahçe merkezine bak
-  const kutu = (w, h, d, renk, x, y, z, ek) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: renk, ...ek })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m; };
+  // Hareketsiz kutular köşe renkli tek parçada toplanır (sonda); yalnız ayrı malzemesi gereken (yanıp sönen lamba) ayrı ağ olur
+  const sabit = [];
+  const kutu = (w, h, d, renk, x, y, z, ek) => {
+    if (!ek) { sabit.push(renkli(new THREE.BoxGeometry(w, h, d).translate(x, y, z), renk)); return null; }
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshLambertMaterial({ color: renk, ...ek })); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; g.add(m); return m;
+  };
   kutu(11, 0.9, 6.5, 0x2b2f3a, 0, 0.45, 0); // platform
   kutu(11.2, 0.08, 6.7, 0x14161c, 0, 0.92, 0);
   for (let i = 0; i < 3; i++) { const h = 0.3 * (3 - i); kutu(3, h, 0.45, 0x3a3f4b, 0, h / 2, 3.475 + i * 0.45); } // basamaklar
@@ -37,7 +44,7 @@ function sahneModeli(heightAt) {
   for (const sx of [-6.3, 6.3]) {
     kutu(1.4, 2.6, 1.2, 0x1a1a1a, sx, 1.3, 1.5);
     for (const y of [0.8, 1.9]) {
-      const k = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.05, 16), new THREE.MeshLambertMaterial({ color: 0x444444 }));
+      const k = new THREE.Mesh(ZAR_GEO, ZAR_MAT);
       k.rotation.x = Math.PI / 2; k.position.set(sx, y, 2.12); g.add(k); hoparlor.push(k);
     }
   }
@@ -46,7 +53,17 @@ function sahneModeli(heightAt) {
   kutu(10.8, 0.18, 0.18, 0x777777, 0, 6.3, 2.6);
   const RENK = [0xff4fa3, 0x38e8ff, 0xf2b632, 0x7fd18b, 0xff4fa3, 0x38e8ff];
   const lambalar = RENK.map((r, i) => { const m = kutu(0.35, 0.35, 0.35, r, -4.2 + i * 1.68, 6.05, 2.6, { emissive: r, emissiveIntensity: 0.4 }); return m; });
+  const govde = new THREE.Mesh(mergeGeometries(sabit), new THREE.MeshLambertMaterial({ vertexColors: true }));
+  govde.castShadow = govde.receiveShadow = true; g.add(govde);
   return { g, hoparlor, lambalar };
+}
+// Kutuya düz renk özniteliği ekler (uv atılır: birleştirmede öznitelikler aynı olsun)
+function renkli(geo, renk) {
+  geo.deleteAttribute('uv');
+  const c = new THREE.Color(renk), n = geo.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return geo;
 }
 
 export function createSahne({ scene, world, camera, sharedNow, playing, sysMsg }) {

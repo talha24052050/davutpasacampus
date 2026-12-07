@@ -2,6 +2,7 @@
 // Dolaşma ortak saate bağlı (herkes aynı yerde görür). E ile sevince kalp çıkar ve 1 dakika seni takip eder
 // (takip yalnızca senin ekranında; diğerleri hayvanı kendi yerinde görür).
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 const TAKIP_MS = 60000, ADIM = 9; // her ADIM saniyede bir yeni hedef
 const HAYVANLAR = [
@@ -19,18 +20,34 @@ const HAYVANLAR = [
 
 function hash(a, b) { let h = (a * 374761393 + b * 668265263) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 
+const KEDI_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+function renkli(geo, renk) {
+  geo.deleteAttribute('uv');
+  const c = new THREE.Color(renk), n = geo.attributes.position.count, a = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { a[i * 3] = c.r; a[i * 3 + 1] = c.g; a[i * 3 + 2] = c.b; }
+  geo.setAttribute('color', new THREE.BufferAttribute(a, 3));
+  return geo;
+}
 function govde(tur, [c1, c2]) {
   const g = new THREE.Group(), m1 = new THREE.MeshLambertMaterial({ color: c1 }), m2 = new THREE.MeshLambertMaterial({ color: c2 });
   const kopek = tur === 'kopek', s = kopek ? 1.8 : 1.3; // oyunda görünsün diye gerçeğinden biraz büyük
   const box = (w, h, d, m, x, y, z) => { const b = new THREE.Mesh(new THREE.BoxGeometry(w * s, h * s, d * s), m); b.position.set(x * s, y * s, z * s); b.castShadow = true; g.add(b); return b; };
-  box(0.22, 0.2, 0.5, m1, 0, 0.3, 0); // gövde
-  box(0.16, 0.06, 0.34, m2, 0, 0.41, -0.02); // sırt deseni
-  const bas = box(0.2, 0.18, 0.18, m1, 0, 0.44, 0.3);
-  box(0.1, 0.07, 0.06, m2, 0, 0.4, 0.4); // burun
-  const goz = new THREE.MeshBasicMaterial({ color: kopek ? 0x111111 : 0x9bd34a });
-  for (const x of [-0.05, 0.05]) { const e = new THREE.Mesh(new THREE.BoxGeometry(0.03 * s, 0.03 * s, 0.01), goz); e.position.set(x * s, 0.47 * s, 0.395 * s); g.add(e); }
-  if (kopek) for (const x of [-0.11, 0.11]) box(0.04, 0.14, 0.08, m2, x, 0.44, 0.27); // sarkık kulak
-  else for (const x of [-0.06, 0.06]) { const k = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.09, 4), m1); k.position.set(x, 0.57, 0.28); g.add(k); }
+  // Hareketsiz parçalar köşe renkli birleşik ağlarda: gövde (+sırt) bir, baş (+burun, göz, kulak) bir parça.
+  // Baş artık burnu, gözleri ve kulaklarıyla birlikte döner (eskiden yalnız baş küpü dönüyordu).
+  const parca = (geo, renk, x, y, z) => renkli(geo.translate(x * s, y * s, z * s), renk);
+  const kutuG = (w, h, d) => new THREE.BoxGeometry(w * s, h * s, d * s);
+  const govdeM = new THREE.Mesh(mergeGeometries([
+    parca(kutuG(0.22, 0.2, 0.5), c1, 0, 0.3, 0), // gövde
+    parca(kutuG(0.16, 0.06, 0.34), c2, 0, 0.41, -0.02), // sırt deseni
+  ]), KEDI_MAT);
+  govdeM.castShadow = true; g.add(govdeM);
+  const BX = 0, BY = 0.44, BZ = 0.3, gozR = kopek ? '#111111' : '#9bd34a'; // baş merkezi (dönme noktası)
+  const basP = [parca(kutuG(0.2, 0.18, 0.18), c1, 0, 0, 0), parca(kutuG(0.1, 0.07, 0.06), c2, 0, -0.04, 0.1)]; // baş, burun
+  for (const x of [-0.05, 0.05]) basP.push(renkli(new THREE.BoxGeometry(0.03 * s, 0.03 * s, 0.01).translate(x * s, 0.03 * s, 0.095 * s), gozR));
+  if (kopek) for (const x of [-0.11, 0.11]) basP.push(parca(kutuG(0.04, 0.14, 0.08), c2, x, 0, -0.03)); // sarkık kulak
+  else for (const x of [-0.06, 0.06]) basP.push(renkli(new THREE.ConeGeometry(0.045, 0.09, 4).translate(x, (0.57 - BY * s), 0.28 - BZ * s), c1)); // kulak (ölçeksiz, eskisi gibi)
+  const bas = new THREE.Mesh(mergeGeometries(basP), KEDI_MAT);
+  bas.position.set(BX * s, BY * s, BZ * s); bas.castShadow = true; g.add(bas);
   const bacak = [];
   for (const [x, z] of [[-0.07, 0.17], [0.07, 0.17], [-0.07, -0.17], [0.07, -0.17]]) bacak.push(box(0.06, 0.22, 0.06, m1, x, 0.11, z));
   const kuyruk = new THREE.Group(); kuyruk.position.set(0, 0.36 * s, -0.25 * s);
