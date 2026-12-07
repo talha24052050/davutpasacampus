@@ -21,7 +21,8 @@ export const POMO_MS = 25 * 60_000, MOLA_MS = 5 * 60_000;
 
 // t0'dan beri geçen süreye göre: tamamlanan pomodoro, şu anki evre ve evrenin bitmesine kalan
 export function pomodoroDurum(gecen, pomo = POMO_MS, mola = MOLA_MS) {
-  const dongu = pomo + mola, n = Math.floor(gecen / dongu), u = gecen - n * dongu;
+  const g = Math.max(0, gecen);
+  const dongu = pomo + mola, n = Math.floor(g / dongu), u = g - n * dongu;
   const odak = u < pomo;
   return { tamam: n + (odak ? 0 : 1), odak, kalan: odak ? pomo - u : dongu - u };
 }

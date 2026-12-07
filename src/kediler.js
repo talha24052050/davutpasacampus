@@ -67,7 +67,7 @@ export function createKediler({ scene, world, sharedNow }) {
   const list = HAYVANLAR.map(([ad, tur, renk, hx, hz, R], i) => {
     // Yuva bir binanın içine düştüyse en yakın boş yere kaydır
     let cx = hx, cz = hz;
-    for (let r = 0; r < 30 && !free(cx, cz); r += 1.5) for (let a = 0; a < 8; a++) { const x = hx + Math.cos(a) * r, z = hz + Math.sin(a) * r; if (free(x, z)) { cx = x; cz = z; r = 99; break; } }
+    for (let r = 0; r < 30 && !free(cx, cz); r += 1.5) for (let a = 0; a < 8; a++) { const ang = (a / 8) * Math.PI * 2, x = hx + Math.cos(ang) * r, z = hz + Math.sin(ang) * r; if (free(x, z)) { cx = x; cz = z; r = 99; break; } }
     const b = govde(tur, renk); scene.add(b.g);
     return { i, ad, tur, cx, cz, R, ...b, x: cx, z: cz, rot: 0, hiz: 0, takip: 0, don: false };
   });
@@ -140,7 +140,7 @@ export function createKediler({ scene, world, sharedNow }) {
     yakin(x, z) { let best = null, bd = 2.6; for (const h of list) { const d = Math.hypot(h.x - x, h.z - z); if (d < bd) { bd = d; best = h; } } return best; },
     sev(h) { kalpCikar(h); h.takip = performance.now() + TAKIP_MS; h.don = false; },
     // Türkçe belirtme hâli: Tekir'i, Pamuk'u, Paşa'yı, Çomar'ı
-    ismi(h) { const v = (h.ad.match(/[aeıioöuüAEIİOÖUÜ]/g) || ['a']).pop().toLowerCase(), e = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[v] || 'ı'; return `${h.ad}'${/[aeıioöuü]$/i.test(h.ad) ? 'y' : ''}${e}`; },
+    ismi(h) { const v = (h.ad.toLocaleLowerCase('tr').match(/[aeıioöuü]/g) || ['a']).pop(), e = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[v] || 'ı'; return `${h.ad}'${/[aeıioöuü]$/i.test(h.ad) ? 'y' : ''}${e}`; },
     simge: (h) => (h.tur === 'kopek' ? '🐶' : '🐱'),
     takipte: (h) => h.takip > performance.now(),
   };

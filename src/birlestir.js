@@ -7,7 +7,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 // Düz renkli (dokusuz, opak) Lambert parçaları renkleri köşelere işleyerek birleştirir: farklı renkler de tek ağ olur.
 // Işıma (emissive) rengi ve gölge düşürme farklı olanlar ayrı ağda kalır. Hareket ettirilen parça userData.ayri ile işaretlenmeli.
 const renkliMat = new Map();
-export function renkliBirlestir(grup) {
+export function renkliBirlestir(grup, disposeSrc = false) {
   grup.updateMatrixWorld(true);
   const ters = grup.matrixWorld.clone().invert(), kova = new Map(), mat4 = new THREE.Matrix4(), c = new THREE.Color();
   grup.traverse((m) => {
@@ -32,13 +32,14 @@ export function renkliBirlestir(grup) {
       return g;
     });
     const birlesik = mergeGeometries(geos);
+    for (const g of geos) g.dispose();
     if (!birlesik) continue;
     const e = liste[0].material;
     const mk = e.emissive.getHexString() + '|' + e.emissiveIntensity;
     if (!renkliMat.has(mk)) renkliMat.set(mk, new THREE.MeshLambertMaterial({ vertexColors: true, emissive: e.emissive.clone(), emissiveIntensity: e.emissiveIntensity }));
     const yeni = new THREE.Mesh(birlesik, renkliMat.get(mk));
     yeni.castShadow = liste[0].castShadow; yeni.receiveShadow = liste[0].receiveShadow;
-    for (const m of liste) m.parent.remove(m);
+    for (const m of liste) { m.parent.remove(m); if (disposeSrc && !m.userData.sharedGeo) m.geometry.dispose(); }
     grup.add(yeni);
   }
   return grup;
@@ -65,6 +66,7 @@ export function statikBirlestir(grup) {
       return g.applyMatrix4(mat4.multiplyMatrices(ters, m.matrixWorld));
     });
     const birlesik = mergeGeometries(geos);
+    for (const g of geos) g.dispose();
     if (!birlesik) continue; // uyumsuz öznitelik: dokunma
     const yeni = new THREE.Mesh(birlesik, mat);
     yeni.castShadow = liste.some((m) => m.castShadow); yeni.receiveShadow = liste.some((m) => m.receiveShadow);

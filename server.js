@@ -2,8 +2,10 @@
 // Yalnızca ağaç süsleri (tür, renk, konum) kayit/susler.json dosyasında saklanır; başka hiçbir şey kaydedilmez.
 // Çalıştır: npm run build && npm start   (PORT ortam değişkeni, varsayılan 8080)
 import http from 'node:http';
-import { readFile, writeFile, mkdir, rename } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, rename, stat } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
+import { gzip } from 'node:zlib';
+import { promisify } from 'node:util';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
@@ -17,6 +19,7 @@ import { EMOTELER, EMOTE_ARALIK } from './src/emote-ortak.js';
 import { KOLTUKLAR, OTUR_YAKIN, POMO_MS, MOLA_MS, pomodoroDurum } from './src/kutuphane-ortak.js';
 
 const PORT = Number(process.env.PORT) || 8080;
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const MAX_PLAYERS = 200;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
@@ -24,6 +27,9 @@ const KAYIT = path.join(ROOT, 'kayit', 'susler.json');
 const BOX = { minX: -910, maxX: 910, minZ: -1032, maxZ: 1032 };
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon', '.txt': 'text/plain; charset=utf-8' };
+const COMPRESS = new Set(['.html', '.js', '.css', '.json', '.svg', '.bin', '.txt']);
+const gzipAsync = promisify(gzip);
+const gzCache = new Map(); // file -> { etag, buf }
 const SECURITY = {
   'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer', 'X-Frame-Options': 'DENY',
@@ -32,7 +38,7 @@ const SECURITY = {
 
 let yemekOnbellek = null, yemekZaman = 0, yemekIs = null;
 async function yemekGetir() {
-  if (yemekOnbellek && Date.now() - yemekZaman < 3600000) return yemekOnbellek;
+  if (yemekZaman && Date.now() - yemekZaman < 3600000) return yemekOnbellek;
   yemekIs ??= yemekCek().then((d) => { yemekOnbellek = JSON.stringify(d); yemekZaman = Date.now(); }).catch((e) => { console.warn('Yemek listesi alınamadı:', e.message); yemekZaman = Date.now() - 3000000; }).finally(() => { yemekIs = null; });
   await yemekIs;
   return yemekOnbellek;
@@ -50,16 +56,41 @@ const server = http.createServer(async (req, res) => {
   const file = path.normalize(path.join(PUB, p));
   if (!file.startsWith(PUB + path.sep)) { res.writeHead(403, SECURITY); return res.end(); }
   try {
-    const buf = await readFile(file);
-    res.writeHead(200, { ...SECURITY, 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
-    res.end(req.method === 'HEAD' ? undefined : buf);
+    const st = await stat(file);
+    if (!st.isFile()) { res.writeHead(404, { ...SECURITY, 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Bulunamadı'); }
+    const etag = `W/"${st.size}-${Math.trunc(st.mtimeMs)}"`;
+    const headers = { ...SECURITY, 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ETag: etag, Vary: 'Accept-Encoding' };
+    if (req.headers['if-none-match'] === etag) { res.writeHead(304, headers); return res.end(); }
+    const useGzip = COMPRESS.has(path.extname(file)) && st.size > 1024 && /\bgzip\b/i.test(req.headers['accept-encoding'] || '');
+    let body;
+    if (useGzip) {
+      let cached = gzCache.get(file);
+      if (!cached || cached.etag !== etag) {
+        const raw = await readFile(file);
+        cached = { etag, buf: await gzipAsync(raw, { level: 6 }) };
+        gzCache.set(file, cached);
+      }
+      body = cached.buf;
+      headers['Content-Encoding'] = 'gzip';
+    } else {
+      body = await readFile(file);
+    }
+    res.writeHead(200, headers);
+    res.end(req.method === 'HEAD' ? undefined : body);
   } catch { res.writeHead(404, { ...SECURITY, 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Bulunamadı'); }
 });
 
 const wss = new WebSocketServer({
   server, path: '/ws', maxPayload: 2048,
-  // Başka sitelerin bu sunucuya tarayıcı üzerinden bağlanmasını engelle
-  verifyClient: ({ origin, req }) => { if (!origin) return true; try { return new URL(origin).host === req.headers.host; } catch { return false; } },
+  // Başka sitelerin bu sunucuya tarayıcı üzerinden bağlanmasını engelle (harici istemci için ALLOWED_ORIGINS kullan)
+  verifyClient: ({ origin, req }) => {
+    if (!origin) return true;
+    try {
+      const u = new URL(origin);
+      if (u.host === req.headers.host) return true;
+      return ALLOWED_ORIGINS.includes('*') || ALLOWED_ORIGINS.includes(u.origin) || ALLOWED_ORIGINS.includes(u.host);
+    } catch { return false; }
+  },
 });
 
 const players = new Map(); // id -> oyuncu
@@ -153,7 +184,10 @@ setInterval(() => {
       }
     }
     if (t.sifirla && now > t.sifirla) { t.sifirla = 0; if (t.s.tur === 'futbol') { t.b = yeniTop(t.s); t.ani = t.kirli = true; } }
-    if (t.son && now - t.son > 180000) { t.skor = { A: 0, B: 0 }; t.son = 0; } // 3 dk kimse oynamazsa skor sıfırlanır
+    if (t.son && now - t.son > 180000) {
+      if (t.skor.A || t.skor.B) { t.skor = { A: 0, B: 0 }; broadcast({ t: 'skor', b: t.s.id, skor: [0, 0] }); }
+      t.son = 0;
+    } // 3 dk kimse oynamazsa skor sıfırlanır ve istemcilere bildirilir
   }
   if (++topTik % 3 === 0) {
     const b = toplar.filter((t) => t.kirli);
@@ -174,6 +208,7 @@ const firtina = createStormScheduler({
 
 wss.on('connection', (ws) => {
   let me = null, budget = 60, alive = true;
+  ws.on('error', () => {});
   ws.on('pong', () => { alive = true; });
   const hb = setInterval(() => { if (!alive) return ws.terminate(); alive = false; ws.ping(); }, 30000);
   const refill = setInterval(() => { budget = 60; }, 1000);
@@ -201,14 +236,15 @@ wss.on('connection', (ws) => {
       me.r = clamp(num(m.r), -50, 50); me.m = clamp(num(m.m), 0, 40);
       me.h = clamp(num(m.h), 0, 250); me.v = clamp(Math.trunc(num(m.v)), 0, 4); me.dirty = true;
       if (prevV !== me.v && (prevV === 4 || me.v === 4)) kaptanPuani(me, prevV === 4 ? 'in' : 'bin', prevV === 4 ? px : me.x, prevV === 4 ? pz : me.z); // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu
-      if (me.otur && (me.v !== 0 || Math.hypot(me.x - KOLTUKLAR[me.otur.s].x, me.z - KOLTUKLAR[me.otur.s].z) > 2)) kalk(me); // yerinden kalktı // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu
+      if (me.otur && (me.v !== 0 || Math.hypot(me.x - KOLTUKLAR[me.otur.s].x, me.z - KOLTUKLAR[me.otur.s].z) > 2)) kalk(me); // yerinden kalktı
       if (me.emote >= 0 && (me.v !== 0 || me.m > 0.2)) me.emote = -1; // hareket edince emote biter
     } else if (m.t === 'emote') {
       const now = Date.now(), e = Number.isInteger(m.e) && m.e >= -1 && m.e < EMOTELER.length ? m.e : null;
-      if (e === null || now - me.lastEmote < EMOTE_ARALIK - 100 || (e >= 0 && me.v !== 0)) return;
+      if (e === null || now - me.lastEmote < EMOTE_ARALIK - 100 || (e >= 0 && (me.v !== 0 || me.otur))) return;
       me.lastEmote = now; me.emote = e;
       broadcast({ t: 'emote', id: me.id, e });
     } else if (m.t === 'tekme') {
+      if (!Number.isInteger(m.b)) return;
       const t = toplar[m.b], now = Date.now();
       if (!t || me.v !== 0 || now - me.lastTekme < 100) return;
       if (Math.hypot(me.x - t.b.x, me.z - t.b.z) > SUT_YAKIN + 2.5 || t.b.y > 2) return; // oyuncunun bilinen konumu biraz geride olabilir
@@ -257,7 +293,11 @@ wss.on('connection', (ws) => {
   ws.on('close', () => {
     clearInterval(hb); clearInterval(refill);
     if (me?.otur) kalk(me);
-    if (me && players.delete(me.id)) broadcast({ t: 'leave', id: me.id });
+    if (me && players.delete(me.id)) {
+      const prefix = `${me.id}:`;
+      for (const p of players.values()) for (const k of p.odul.keys()) if (k.startsWith(prefix)) p.odul.delete(k);
+      broadcast({ t: 'leave', id: me.id });
+    }
   });
 });
 

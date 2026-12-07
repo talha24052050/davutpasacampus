@@ -47,17 +47,17 @@ export function createRing({ scene, world, data, others, meEnt, meTag, player, m
 
   // Stil (ayrı dosyaya dokunmadan)
   const st = document.createElement('style');
-  st.textContent = `.tepki{position:fixed;right:12px;bottom:190px;z-index:16;display:flex;flex-direction:column;gap:8px}
+  st.textContent = `.tepki{position:fixed;right:12px;bottom:234px;z-index:16;display:flex;flex-direction:column;gap:8px}
 .tepki button{background:rgba(15,28,61,.9);border:1px solid var(--gold);border-radius:99px;padding:9px 14px;font-size:14px;font-weight:600;color:#fff}
 .tepki kbd{margin-left:6px;opacity:.7}
 .kaptan-rozet{font-size:11px;font-weight:700;background:#f2b632;color:#111;border-radius:99px;padding:1px 7px}
 .ring-toast{position:fixed;left:50%;top:84px;transform:translateX(-50%);z-index:30;background:rgba(15,28,61,.95);border:2px solid var(--gold);border-radius:14px;padding:12px 20px;font-size:20px;font-weight:800;pointer-events:none;animation:ringpop .25s ease-out}
 @keyframes ringpop{from{transform:translateX(-50%) scale(.7);opacity:0}}
-@media (pointer:coarse){.tepki{bottom:auto;top:120px;right:8px}.tepki kbd{display:none}}`;
+@media (max-width:640px),(pointer:coarse){.tepki{bottom:auto;top:124px;right:8px}.tepki kbd{display:none}}`;
   document.head.appendChild(st);
 
   // Yolcu / şoför tepki düğmeleri
-  const panel = document.createElement('div'); panel.className = 'tepki'; panel.hidden = true; document.body.appendChild(panel);
+  const panel = document.createElement('div'); panel.className = 'tepki'; panel.hidden = true; (document.getElementById('hud') || document.body).appendChild(panel);
   const dugme = (k, tus) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = `${TEPKILER[k]}<kbd>${tus}</kbd>`; b.addEventListener('click', () => tepki(k)); panel.appendChild(b); return b; };
   const yolcuDugmeleri = [dugme(0, 'Z'), dugme(1, 'X')], korna = dugme(2, 'H');
   let sonTepki = 0;
@@ -67,7 +67,7 @@ export function createRing({ scene, world, data, others, meEnt, meTag, player, m
     if (solo || !myId()) onTepki({ id: myId() ?? 0, k, ben: true }); else send({ t: 'tepki', k });
   }
   addEventListener('keydown', (e) => {
-    if (!playing() || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
+    if (!playing() || e.ctrlKey || e.metaKey || e.altKey || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
     if (e.code === 'KeyZ') tepki(0); else if (e.code === 'KeyX') tepki(1); else if (e.code === 'KeyH') tepki(2);
   });
 

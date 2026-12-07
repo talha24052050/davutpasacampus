@@ -4,15 +4,16 @@ import { EMOTELER, EMOTE_ARALIK } from './emote-ortak.js';
 
 export function createEmote({ player, avatar, meTag, others, myId, playing, solo, send, engel }) {
   const st = document.createElement('style');
-  st.textContent = `.emote-bar{position:fixed;right:12px;bottom:190px;z-index:16;display:flex;flex-direction:column;gap:6px}
+  st.textContent = `.emote-bar{position:fixed;right:12px;bottom:234px;z-index:16;display:flex;flex-direction:column;gap:6px}
 .emote-bar button{background:rgba(15,28,61,.88);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;color:#fff;text-align:left}
 .emote-bar button[data-on="1"]{border-color:var(--gold);background:rgba(242,182,50,.3)}
 .emote-bar kbd{margin-left:6px;opacity:.7}
-@media (pointer:coarse){.emote-bar{bottom:auto;top:120px;right:8px}.emote-bar kbd,.emote-bar span{display:none}.emote-bar button{font-size:20px;padding:6px 10px}}`;
+@media (max-width:640px),(pointer:coarse){.emote-bar{bottom:auto;top:124px;right:8px}.emote-bar kbd,.emote-bar span{display:none}.emote-bar button{font-size:18px;padding:5px 9px}}
+@media (pointer:coarse) and (max-height:500px){.emote-bar{flex-direction:row;top:92px;right:8px}}`;
   document.head.appendChild(st);
-  const bar = document.createElement('div'); bar.className = 'emote-bar'; bar.hidden = true; document.body.appendChild(bar);
+  const bar = document.createElement('div'); bar.className = 'emote-bar'; bar.hidden = true; (document.getElementById('hud') || document.body).appendChild(bar);
   const dugmeler = EMOTELER.map((e, i) => {
-    const b = document.createElement('button'); b.type = 'button'; b.title = e.ad;
+    const b = document.createElement('button'); b.type = 'button'; b.title = e.ad; b.setAttribute('aria-pressed', 'false');
     b.innerHTML = `${e.simge}<span> ${e.ad}</span><kbd>${e.tus}</kbd>`;
     b.addEventListener('click', () => { yap(i); b.blur(); });
     bar.appendChild(b); return b;
@@ -26,7 +27,7 @@ export function createEmote({ player, avatar, meTag, others, myId, playing, solo
   function uygula(e, i) { e.a.setEmote(i >= 0 ? EMOTELER[i].id : null); }
   function ayarla(i) {
     benim = i; avatar.setEmote(i >= 0 ? EMOTELER[i].id : null);
-    dugmeler.forEach((b, k) => { b.dataset.on = k === i ? '1' : ''; });
+    dugmeler.forEach((b, k) => { b.dataset.on = k === i ? '1' : ''; b.setAttribute('aria-pressed', String(k === i)); });
     if (i >= 0) balon(meTag, EMOTELER[i].balon, true);
   }
   function yap(i) {
@@ -37,7 +38,7 @@ export function createEmote({ player, avatar, meTag, others, myId, playing, solo
     if (!solo && myId()) send({ t: 'emote', e: yeni });
   }
   addEventListener('keydown', (e) => {
-    if (!playing() || e.repeat || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
+    if (!playing() || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) return;
     const i = EMOTELER.findIndex((m) => `Key${m.tus}` === e.code);
     if (i >= 0 && player.v === 0) yap(i);
   });

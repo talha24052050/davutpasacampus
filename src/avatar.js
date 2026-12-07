@@ -89,6 +89,7 @@ export function makeAvatar(look) {
     // Kampüs emote'ları (yalnızca ayaktayken): cimen, cay, halay, kapan; null: bitir
     setEmote(e) { emote = pose === 'stand' ? e : null; et = 0; cup.visible = emote === 'cay'; },
     get emote() { return emote; },
+    dispose() { ustGeo.dispose(); cup.geometry.dispose(); cup.material.dispose(); },
     animate(dt, speed) {
       if (emote) return animEmote(dt);
       const P = POSES[pose] || POSES.stand;

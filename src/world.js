@@ -380,9 +380,19 @@ export async function buildWorld(scene, data, renderer) {
   // Çarpışma ızgarası (20 m hücreler)
   const CELL = 20, grid = new Map();
   const key = (cx, cz) => cx * 100003 + cz;
-  for (const c of colliders)
+  const insertCol = (c) => {
     for (let cx = Math.floor(c.x0 / CELL); cx <= Math.floor(c.x1 / CELL); cx++)
       for (let cz = Math.floor(c.z0 / CELL); cz <= Math.floor(c.z1 / CELL); cz++) { const k = key(cx, cz); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(c); }
+  };
+  for (const c of colliders) insertCol(c);
+  function addBoxCollider(cx, cz, hw, hd, rot = 0, top = 4) {
+    const cr = Math.cos(rot), sr = Math.sin(rot);
+    const p = [[-hw, -hd], [hw, -hd], [hw, hd], [-hw, hd]].map(([lx, lz]) => [cx + lx * cr + lz * sr, cz - lx * sr + lz * cr]);
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (const [x, z] of p) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (z < z0) z0 = z; if (z > z1) z1 = z; }
+    const c = { p, top, x0, x1, z0, z1 };
+    colliders.push(c); insertCol(c);
+  }
   const pointBlocked = (x, z) => {
     const list = grid.get(key(Math.floor(x / CELL), Math.floor(z / CELL)));
     if (list) for (const c of list) if (x >= c.x0 && x <= c.x1 && z >= c.z0 && z <= c.z1 && pointInPoly(x, z, c.p) && !(c.ho && c.ho.some((h) => pointInPoly(x, z, h)))) return true;
@@ -420,9 +430,15 @@ export async function buildWorld(scene, data, renderer) {
 
   // Etiketler ve gezi listesi
   const labels = data.buildings.filter((b) => b.c && b.n).map((b) => { const [x, z] = centroid(b.p); return { name: b.n, x, z, y: b.b + b.h + (b.rh || 0) + 2.5 }; });
+  const sahaSay = {};
   for (const a of data.areas) if (a.k === 'pitch' && a.y !== undefined) {
     const [x, z] = centroid(a.p);
-    if (pointInPoly(x, z, data.campus)) labels.push({ name: { soccer: '⚽ Futbol sahası', basketball: '🏀 Basketbol sahası', tennis: '🎾 Tenis kortu', volleyball: '🏐 Voleybol sahası' }[a.s] || '🏟️ Saha', x, z, y: a.y + 3, minor: true });
+    if (pointInPoly(x, z, data.campus)) {
+      const ad = { soccer: '⚽ Futbol sahası', basketball: '🏀 Basketbol sahası', tennis: '🎾 Tenis kortu', volleyball: '🏐 Voleybol sahası' }[a.s] || '🏟️ Saha';
+      const n = (sahaSay[ad] = (sahaSay[ad] || 0) + 1);
+      const etiket = a.s === 'soccer' || a.s === 'basketball' ? `${ad} ${n}` : ad;
+      labels.push({ name: etiket, x, z, y: a.y + 3, minor: !(a.s === 'soccer' || a.s === 'basketball') });
+    }
   }
   for (const t of bigTrees) labels.push({ name: `🎄 ${t.ad}`, x: t.x + t.r + 3, z: t.z, y: t.y + t.h + 1.5 });
   labels.push({ name: '🚩 Ortabahçe', x: ORTABAHCE_MERKEZ.x, z: ORTABAHCE_MERKEZ.z, y: ortabahce.topY, minor: true });
@@ -436,5 +452,5 @@ export async function buildWorld(scene, data, renderer) {
     .map((r) => { let L = 0; const seg = []; for (let i = 0; i < r.p.length - 1; i++) { const l = Math.hypot(r.p[i + 1][0] - r.p[i][0], r.p[i + 1][1] - r.p[i][1]); seg.push(l); L += l; } return { p: r.p, seg, L }; })
     .filter((w) => w.L > 40);
 
-  return { uniforms, isBlocked, topAt, heightAt, labels, places, walkways, bigTrees, setZone: ortabahce.setZone, update: ortabahce.update };
+  return { uniforms, isBlocked, topAt, heightAt, addBoxCollider, labels, places, walkways, bigTrees, setZone: ortabahce.setZone, update: ortabahce.update };
 }

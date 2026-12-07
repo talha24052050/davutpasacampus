@@ -69,19 +69,21 @@ function renkli(geo, renk) {
 export function createSahne({ scene, world, camera, sharedNow, playing, sysMsg }) {
   const model = sahneModeli(world.heightAt);
   scene.add(model.g);
-  const lbl = { name: '🎸 Ortabahçe Sahnesi', x: SAHNE.x, z: SAHNE.z, y: world.heightAt(SAHNE.x, SAHNE.z) + 7.5 };
-  world.labels.push(lbl); world.places.push(lbl);
+  const rot = model.g.rotation.y, y0 = model.g.position.y;
+  // Sahne platformu + hoparlörler için çarpışma kutusu; gezi noktası sahnenin 7.5 m önünde
+  world.addBoxCollider?.(SAHNE.x, SAHNE.z, 7.1, 3.6, rot, y0 + 6.5);
+  world.labels.push({ name: '🎸 Ortabahçe Sahnesi', x: SAHNE.x, z: SAHNE.z, y: y0 + 7.5 });
+  world.places.push({ name: '🎸 Ortabahçe Sahnesi', x: SAHNE.x + Math.sin(rot) * 7.5, z: SAHNE.z + Math.cos(rot) * 7.5 });
   world.places.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
   let acik = localStorage.getItem('ytu.muzik') !== '0';
-  const btn = document.createElement('button'); btn.type = 'button';
-  btn.style.cssText = 'position:fixed;left:12px;top:92px;z-index:14;background:rgba(15,28,61,.88);border:1px solid rgba(255,255,255,.3);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:700;color:#fff';
-  btn.hidden = true; document.body.appendChild(btn);
+  const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'fm-btn';
+  btn.hidden = true; (document.getElementById('hud') || document.body).appendChild(btn);
   const yaz = () => { btn.textContent = acik ? '🔊 Davutpaşa FM · N' : '🔇 Davutpaşa FM · N'; };
   yaz();
-  function degistir() { acik = !acik; localStorage.setItem('ytu.muzik', acik ? '1' : '0'); yaz(); if (ana) ana.gain.setTargetAtTime(acik ? 1 : 0, ctx.currentTime, 0.1); }
+  function degistir() { acik = !acik; localStorage.setItem('ytu.muzik', acik ? '1' : '0'); yaz(); if (acik) kur(); if (ana) ana.gain.setTargetAtTime(acik ? 1 : 0, ctx.currentTime, 0.1); }
   btn.addEventListener('click', () => { degistir(); btn.blur(); });
-  addEventListener('keydown', (e) => { if (e.code === 'KeyN' && playing() && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) degistir(); });
+  addEventListener('keydown', (e) => { if (e.code === 'KeyN' && !e.ctrlKey && !e.metaKey && !e.altKey && playing() && !(document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName))) degistir(); });
 
   // ---------- Ses motoru ----------
   let ctx = null, ana = null, bus = null, panner = null, gurultu = null, sonPlan = -1;
@@ -90,6 +92,7 @@ export function createSahne({ scene, world, camera, sharedNow, playing, sysMsg }
     try { ctx = new AudioContext(); } catch { return; }
     ana = ctx.createGain(); ana.gain.value = acik ? 1 : 0; ana.connect(ctx.destination);
     panner = new PannerNode(ctx, { panningModel: 'HRTF', distanceModel: 'inverse', refDistance: 9, rolloffFactor: 1.3, maxDistance: 10000 });
+    panner.positionX.value = SAHNE.x; panner.positionY.value = y0 + 3; panner.positionZ.value = SAHNE.z;
     panner.connect(ana);
     const komp = ctx.createDynamicsCompressor(); komp.connect(panner);
     const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200; lp.connect(komp); // lo-fi: tizleri kıs
@@ -101,7 +104,7 @@ export function createSahne({ scene, world, camera, sharedNow, playing, sysMsg }
     for (let i = 0; i < cd.length; i++) cd[i] = (Math.random() < 0.0006 ? (Math.random() - 0.5) * 0.9 : 0) + (Math.random() - 0.5) * 0.012;
     const src = ctx.createBufferSource(); src.buffer = cz; src.loop = true; const czg = ctx.createGain(); czg.gain.value = 0.5; src.connect(czg).connect(bus); src.start();
   }
-  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (playing()) kur(); });
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => { if (playing() && acik) kur(); });
 
   const zarf = (g, t, tepe, atak, bitis) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(tepe, t + atak); g.gain.exponentialRampToValueAtTime(0.0001, t + bitis); };
   function nota(t, f, sure, tip, ses, hedef = bus) {
@@ -158,7 +161,6 @@ export function createSahne({ scene, world, camera, sharedNow, playing, sysMsg }
       camera.getWorldDirection(fwd);
       if (L.positionX) { L.positionX.setValueAtTime(camera.position.x, t); L.positionY.setValueAtTime(camera.position.y, t); L.positionZ.setValueAtTime(camera.position.z, t); L.forwardX.setValueAtTime(fwd.x, t); L.forwardY.setValueAtTime(fwd.y, t); L.forwardZ.setValueAtTime(fwd.z, t); L.upX.setValueAtTime(0, t); L.upY.setValueAtTime(1, t); L.upZ.setValueAtTime(0, t); }
       else { L.setPosition(camera.position.x, camera.position.y, camera.position.z); L.setOrientation(fwd.x, fwd.y, fwd.z, 0, 1, 0); }
-      panner.positionX.value = SAHNE.x; panner.positionY.value = sahneY; panner.positionZ.value = SAHNE.z;
       if (d > DUYMA || !acik) { sonPlan = -1; return; } // uzaktayken hiç çalma (işlemci ve pil)
       // Önümüzdeki ölçüyü ortak saate göre planla
       const fark = zaman - t; // ortak saniye = ses saati + fark

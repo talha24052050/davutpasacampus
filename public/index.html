@@ -52,7 +52,7 @@
   </nav>
   <button id="prompt" class="prompt" type="button" hidden></button>
   <div id="fly" class="fly" hidden><button id="fly-up" type="button" aria-label="Yüksel">▲</button><button id="fly-down" type="button" aria-label="Alçal">▼</button><small>Boşluk / C</small></div>
-  <p class="help"><kbd>WASD</kbd> hareket · <kbd>Shift</kbd> hızlan · <kbd>Boşluk</kbd> zıpla/yüksel · <kbd>1–4</kbd> araç · <kbd>E</kbd> ringe bin/in, ağaç süsle · sürükle: bak</p>
+  <p class="help"><kbd>WASD</kbd> hareket · <kbd>Shift</kbd> hızlan · <kbd>Boşluk</kbd> zıpla/yüksel · <kbd>1–4</kbd> araç · <kbd>E</kbd> etkileşim · <kbd>Z–V</kbd> emote · <kbd>G</kbd> gezi · <kbd>M</kbd> harita · <kbd>N</kbd> müzik</p>
   <div id="joy" class="joy" aria-hidden="true"><div id="joy-knob"></div></div>
 </div>
 
@@ -64,7 +64,7 @@
   <footer><button id="decor-undo" type="button">↶ Son süsümü geri al</button><small id="decor-count"></small></footer>
 </section>
 
-<section id="places" class="places" hidden aria-label="Gezi menüsü">
+<section id="places" class="places" role="dialog" hidden aria-label="Gezi menüsü">
   <header><h2>🧭 Nereye gidelim?</h2><button id="places-close" type="button" aria-label="Kapat">✕</button></header>
   <ul id="places-list"></ul>
 </section>

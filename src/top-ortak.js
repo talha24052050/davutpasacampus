@@ -70,8 +70,9 @@ export function topAdim(s, b, dt) {
     // Pota: halkanın içinden aşağı geçerse sayı
     if (py >= POTA_Y && b.y < POTA_Y && b.vy < 0 && Math.hypot(u - sd * s.pota, w) < 0.3) { olay = { sayi: sd > 0 ? 'A' : 'B' }; b.vx *= 0.15; b.vz *= 0.15; }
   }
-  // Tel örgü: kenarlardan sek
-  const U = s.L / 2 - TOP_R[s.tur], V = s.W / 2 - TOP_R[s.tur];
+  // Tel örgü: kenarlardan sek (görsel top yarıçapıyla uyumlu: futbol 2x, basket 1.5x)
+  const rGor = TOP_R[s.tur] * (futbol ? 2 : 1.5);
+  const U = s.L / 2 - rGor, V = s.W / 2 - rGor;
   const [lu, lv] = [b.vx * s.ca + b.vz * s.sa, -b.vx * s.sa + b.vz * s.ca];
   let nu = lu, nv = lv;
   if (Math.abs(u) > U) { u = Math.sign(u) * U; if (Math.sign(lu) === Math.sign(u)) nu = -lu * 0.55; }

@@ -31,21 +31,29 @@ function alan(k, heightAt) {
 export function createKutuphane({ scene, world, player, avatar, meTag, others, myId, solo, send, sysMsg }) {
   for (const k of KUTUPHANELER) {
     scene.add(alan(k, world.heightAt));
-    const lbl = { name: `📚 ${k.ad} çalışma alanı`, x: k.x, z: k.z, y: world.heightAt(k.x, k.z) + 3 };
-    world.labels.push(lbl); world.places.push(lbl);
+    const y0 = world.heightAt(k.x, k.z);
+    // Çalışma masaları için çarpışma (banklara oturulabilsin diye yalnızca masalar engellenir)
+    const mx = k.x + 0.95 * Math.sin(k.r), mz = k.z + 0.95 * Math.cos(k.r);
+    world.addBoxCollider?.(mx, mz, 5.9, 0.5, k.r, y0 + 1.4);
+    // Gezi menüsü noktası bankların hemen arkası (bankın içine doğmasın)
+    const tx = k.x - 1.8 * Math.sin(k.r), tz = k.z - 1.8 * Math.cos(k.r);
+    world.labels.push({ name: `📚 ${k.ad} çalışma alanı`, x: k.x, z: k.z, y: y0 + 3 });
+    world.places.push({ name: `📚 ${k.ad} çalışma alanı`, x: tx, z: tz });
   }
   world.places.sort((a, b) => a.name.localeCompare(b.name, 'tr'));
 
   const st = document.createElement('style');
-  st.textContent = `.pomo-panel{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:12px;background:rgba(15,28,61,.92);border:2px solid #f2b632;border-radius:16px;padding:8px 16px;font-weight:800}
+  st.textContent = `.pomo-panel{position:fixed;left:50%;top:96px;transform:translateX(-50%);z-index:15;display:flex;align-items:center;gap:12px;background:rgba(15,28,61,.92);border:2px solid #f2b632;border-radius:16px;padding:8px 16px;font-weight:800}
 .pomo-panel b{font-size:30px;font-variant-numeric:tabular-nums}.pomo-panel small{font-size:12px;font-weight:600;opacity:.85;display:block}
 .pomo-panel[data-mola="1"]{border-color:#7fd18b}
 .pomo-etiket,.tac{font-size:11px;font-weight:700;border-radius:99px;padding:1px 7px;background:rgba(15,28,61,.85)}
 .tac{background:#f2b632;color:#111}
-@media (max-width:1100px){.pomo-panel{top:auto;bottom:178px}}`;
+@media (max-width:1100px){.pomo-panel{top:208px}}
+@media (max-width:640px){.pomo-panel{top:164px;max-width:calc(100vw - 128px);padding:6px 10px}.pomo-panel b{font-size:20px}}
+@media (pointer:coarse) and (max-height:500px){.pomo-panel{top:132px}}`;
   document.head.appendChild(st);
   const panel = document.createElement('div'); panel.className = 'pomo-panel'; panel.hidden = true;
-  const saat = document.createElement('b'), bilgi = document.createElement('div'); panel.append(saat, bilgi); document.body.appendChild(panel);
+  const saat = document.createElement('b'), bilgi = document.createElement('div'); panel.append(saat, bilgi); (document.getElementById('hud') || document.body).appendChild(panel);
 
   let pomoMs = POMO_MS, molaMs = MOLA_MS;
   const doluluk = new Map(); // koltuk -> { id, t0 }
@@ -70,13 +78,17 @@ export function createKutuphane({ scene, world, player, avatar, meTag, others, m
     player.x = k.x; player.z = k.z; player.rot = k.r; avatar.setPose(...OTURMA);
     sysMsg(`📚 Oturdun. 25 dakikalık Pomodoro başladı; bitince 5 dk mola. Kesintisiz bitirene "👑 4.00 Ortalama" tacı! (E veya hareket: kalk)`);
   }
-  function kalkYerel() { if (!benim) return; benim = null; avatar.setPose('stand'); meTag.tag.querySelector('.pomo-etiket')?.remove(); panel.hidden = true; document.title = baslik; }
+  function kalkYerel() { if (!benim) return; benim = null; sonPanelKey = ''; avatar.setPose('stand'); meTag.tag.querySelector('.pomo-etiket')?.remove(); panel.hidden = true; document.title = baslik; }
   const baslik = document.title;
-  function bip() { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g).connect(a.destination); o.start(); o.stop(a.currentTime + 0.35); } catch { /* ses yok */ } }
+  let bipCtx = null;
+  function bip() { try { bipCtx ||= new AudioContext(); if (bipCtx.state === 'suspended') bipCtx.resume(); const o = bipCtx.createOscillator(), g = bipCtx.createGain(); o.frequency.value = 880; g.gain.value = 0.08; o.connect(g).connect(bipCtx.destination); o.start(); o.stop(bipCtx.currentTime + 0.35); } catch { /* ses yok */ } }
 
   if (solo) tac(meTag.tag, benimPomo);
+  let sonPanelKey = '';
+  const sonEtiket = new Map();
 
   return {
+    reset() { for (const s of [...doluluk.keys()]) birak(s); sonEtiket.clear(); kalkYerel(); },
     welcome(m) {
       if (m.pomoMs > 0) pomoMs = m.pomoMs; if (m.molaMs > 0) molaMs = m.molaMs;
       if (typeof m.now === 'number') saatFarki = m.now - Date.now();
@@ -104,11 +116,12 @@ export function createKutuphane({ scene, world, player, avatar, meTag, others, m
     },
     update() {
       const now = simdi();
-      // Oturanların etiketlerinde kalan süre
+      // Oturanların etiketlerinde kalan süre (yalnızca saniye değişince DOM güncelle)
       for (const [, d] of doluluk) {
         const o = others.get(d.id); if (!o) continue;
         const p = pomodoroDurum(now - d.t0, pomoMs, molaMs);
-        etiket(o.tag, 'pomo-etiket').textContent = `${p.odak ? '📚' : '☕'} ${sure(p.kalan)}`;
+        const yazi = `${p.odak ? '📚' : '☕'} ${sure(p.kalan)}`;
+        if (sonEtiket.get(d.id) !== yazi) { sonEtiket.set(d.id, yazi); etiket(o.tag, 'pomo-etiket').textContent = yazi; }
       }
       if (!benim) return;
       const k = KOLTUKLAR[benim.s];
@@ -116,11 +129,15 @@ export function createKutuphane({ scene, world, player, avatar, meTag, others, m
       if (Math.hypot(player.x - k.x, player.z - k.z) > 0.15 || player.v !== 0) { if (solo) kalkYerel(); else { send({ t: 'kalk' }); kalkYerel(); } return; }
       player.x = k.x; player.z = k.z; player.rot = k.r; avatar.group.position.x = k.x; avatar.group.position.z = k.z; avatar.group.rotation.y = k.r;
       const p = pomodoroDurum(now - benim.t0, pomoMs, molaMs);
-      panel.hidden = false; panel.dataset.mola = p.odak ? '' : '1';
-      saat.textContent = `${p.odak ? '📚' : '☕'} ${sure(p.kalan)}`;
-      bilgi.innerHTML = `${p.odak ? 'Odak' : 'Mola'} · tamamlanan: ${benimPomo}<small>E veya hareket: kalk · sekme arka planda da sayar</small>`;
-      etiket(meTag.tag, 'pomo-etiket').textContent = `${p.odak ? '📚' : '☕'} ${sure(p.kalan)}`;
-      document.title = `${p.odak ? '📚' : '☕'} ${sure(p.kalan)} · ${baslik}`;
+      const sureStr = sure(p.kalan), key = `${p.odak}|${sureStr}|${benimPomo}`;
+      if (key !== sonPanelKey) {
+        sonPanelKey = key;
+        panel.hidden = false; panel.dataset.mola = p.odak ? '' : '1';
+        saat.textContent = `${p.odak ? '📚' : '☕'} ${sureStr}`;
+        bilgi.innerHTML = `${p.odak ? 'Odak' : 'Mola'} · tamamlanan: ${benimPomo}<small>E veya hareket: kalk · sekme arka planda da sayar</small>`;
+        etiket(meTag.tag, 'pomo-etiket').textContent = `${p.odak ? '📚' : '☕'} ${sureStr}`;
+        document.title = `${p.odak ? '📚' : '☕'} ${sureStr} · ${baslik}`;
+      }
       if (sonEvre !== null && sonEvre !== p.odak) { bip(); sysMsg(p.odak ? '📚 Mola bitti, yeni Pomodoro başladı.' : '☕ Pomodoro bitti! 5 dakika mola.'); }
       sonEvre = p.odak;
       if (solo && p.tamam > soloN) { benimPomo += p.tamam - soloN; soloN = p.tamam; localStorage.setItem(SOLO_KEY, benimPomo); tac(meTag.tag, benimPomo); sysMsg('👑 Pomodoro tamam: 4.00 Ortalama tacı senin!'); }

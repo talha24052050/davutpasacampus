@@ -61,6 +61,7 @@ const yemek = createYemekhane({ scene, world, hourNow }); // yemekhane panosu + 
 
 const SKY = { day: new THREE.Color(0x9ccbf0), dusk: new THREE.Color(0xf2a36e), night: new THREE.Color(0x0c1630) };
 const tmpC = new THREE.Color();
+scene.background = new THREE.Color(0x9ccbf0);
 function updateSky(player) {
   const h = hourNow();
   const elev = Math.sin(((h - 6) / 12) * Math.PI); // gündüz > 0
@@ -68,7 +69,7 @@ function updateSky(player) {
   const night = 1 - THREE.MathUtils.smoothstep(elev, -0.25, 0.05);
   const duskAmt = Math.max(0, 1 - Math.abs(elev) / 0.3) * 0.8;
   tmpC.copy(SKY.night).lerp(SKY.day, day).lerp(SKY.dusk, duskAmt * (1 - night * 0.6));
-  scene.background = tmpC.clone(); scene.fog.color.copy(tmpC);
+  scene.background.copy(tmpC); scene.fog.color.copy(tmpC);
   const az = ((h - 6) / 12) * Math.PI;
   sun.position.set(player.x + Math.cos(az) * 300, Math.max(0.12, Math.abs(elev)) * 420, player.z - 150 + Math.sin(az) * 60);
   sun.target.position.set(player.x, 0, player.z);
@@ -96,11 +97,18 @@ const VEH = { 1: makeScooter, 2: makeCarpet, 3: makeBus };
 const POSE = ['stand', 'ride', 'sit', 'drive', 'seat'];
 const CAM_DIST = [9, 10, 14, 20, 20];
 const TAG_Y = [2.4, 2.65, 1.9, 4.2, 4.2];
+function disposeVeh(veh) {
+  if (!veh?.group) return;
+  veh.group.traverse((o) => { if (o.isMesh && o.geometry && !o.userData.sharedGeo) o.geometry.dispose(); });
+}
 function setRide(ent, v) {
   if (ent.v === v) return;
-  if (ent.veh) ent.a.group.remove(ent.veh.group);
+  if (ent.veh) { ent.a.group.remove(ent.veh.group); disposeVeh(ent.veh); }
   ent.veh = VEH[v] ? VEH[v](Boolean(ent.altin)) : null; // altin: 10 Yıldız Parçası ödülü
-  if (ent.veh) ent.a.group.add(ent.veh.group);
+  if (ent.veh) {
+    ent.a.group.add(ent.veh.group);
+    if (ent.a.group.layers.mask !== 1) ent.veh.group.traverse((m) => { m.layers.mask = ent.a.group.layers.mask; });
+  }
   // Şoför kendi koltuğunda; yolcu, kimliğinden türeyen sabit bir koltukta oturur
   const id = ent === meEnt ? myId : ent.id;
   ent.a.setPose(POSE[v] || 'stand', v === 3 ? DRIVER_SEAT : v === 4 ? BUS_SEATS[((id ?? 0) * 7) % BUS_SEATS.length] : null);
@@ -176,11 +184,15 @@ const typing = () => document.activeElement && /INPUT|TEXTAREA/.test(document.ac
 addEventListener('keydown', (e) => {
   if (typing()) { if (e.key === 'Escape') document.activeElement.blur(); return; }
   if (!playing) return;
-  if (e.key === 'Escape' && decor?.isOpen()) { decor.close(); return; }
+  if ((e.ctrlKey && e.code !== 'ControlLeft') || e.metaKey || e.altKey) return;
+  if (e.key === 'Escape') {
+    if (decor?.isOpen()) { e.preventDefault(); decor.close(); canvas.focus(); return; }
+    if (!$('places').hidden) { e.preventDefault(); togglePlaces(false); return; }
+  }
   if (e.key === 'Enter') { e.preventDefault(); openChat(true); $('chat-input').focus(); return; }
-  if (e.key === 'm' || e.key === 'M') { toggleMap(); return; }
-  if (e.key === 'g' || e.key === 'G') { togglePlaces(); return; }
-  if (e.key === ' ') { e.preventDefault(); if (player.v === 0 && player.jy === 0) player.vy = 5.2; }
+  if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMap(); return; }
+  if (e.key === 'g' || e.key === 'G') { e.preventDefault(); togglePlaces(); return; }
+  if (e.key === ' ') { e.preventDefault(); if (player.v === 0 && player.jy === 0 && !kutuphane.oturuyor()) player.vy = 5.2; }
   if (/^Digit[1-4]$/.test(e.code)) { setMode(+e.code[5] - 1); return; }
   if (e.code === 'KeyE') { promptAct?.(); return; }
   keys.add(e.code);
@@ -289,26 +301,26 @@ function updatePlayer(dt) {
         k /= 1 + Math.max(0, rise) * 0.7;
         if (!tryMove(fx * k, fz * k, (x, z) => world.isBlocked(x, z, 0.5))) player.vel = 0;
       } else {
-        // Halı: Boşluk/▲ yüksel, C/▼ alçal; binaların üstünden geçer, içinden geçemez
+        // Halı: Boşluk/▲ yüksel, C/▼ alçal; binaların üstünden geçer, çatının içine gömülmez
         const up = (keys.has('Space') || fly.up ? 1 : 0) - (keys.has('KeyC') || keys.has('ControlLeft') || fly.down ? 1 : 0);
-        const g0 = world.heightAt(player.x, player.z);
-        player.fy = THREE.MathUtils.clamp(player.fy + up * 7 * dt, g0 + 0.6, g0 + 220);
+        const g0 = world.heightAt(player.x, player.z), floor0 = Math.max(g0, world.topAt(player.x, player.z)) + 0.6;
+        player.fy = THREE.MathUtils.clamp(player.fy + up * 7 * dt, floor0, g0 + 220);
         if (!tryMove(fx * k, fz * k, (x, z) => world.topAt(x, z) > player.fy - 0.4)) player.vel *= 0.5;
-        player.fy = Math.max(player.fy, world.heightAt(player.x, player.z) + 0.6);
+        player.fy = Math.max(player.fy, Math.max(world.heightAt(player.x, player.z), world.topAt(player.x, player.z)) + 0.6);
       }
       speed = Math.abs(player.vel);
     }
   }
-  // Davutpaşa Fırtınası: yürürken savrul, halıda sürüklen ve sallan (ring etkilenmez)
+  // Davutpaşa Fırtınası: yürürken savrul, halıda sürüklen ve sallan (ring ve kütüphanede oturan etkilenmez)
   const W = ruzgar.w;
-  if (W.active && (v === 0 || v === 1 || v === 2)) {
+  if (W.active && (v === 0 || v === 1 || v === 2) && !kutuphane.oturuyor()) {
     const s = W.strength, tt = performance.now() / 1000;
     if (v === 0) { const k = (player.jy > 0 ? 3.5 : 1.3) * s * dt; tryMove(W.wx * k, W.wz * k, (x, z) => world.isBlocked(x, z)); }
     else if (v === 1) { const k = 0.6 * s * dt; tryMove(W.wx * k, W.wz * k, (x, z) => world.isBlocked(x, z, 0.5)); }
     else {
       const k = 4.5 * s * dt; tryMove(W.wx * k, W.wz * k, (x, z) => world.topAt(x, z) > player.fy - 0.4);
       player.rot += Math.sin(tt * 2.3) * s * 0.9 * dt;
-      player.fy = Math.max(world.heightAt(player.x, player.z) + 0.6, player.fy + (Math.sin(tt * 1.6) * 1.4 + W.gust * 2) * s * dt);
+      player.fy = Math.max(Math.max(world.heightAt(player.x, player.z), world.topAt(player.x, player.z)) + 0.6, player.fy + (Math.sin(tt * 1.6) * 1.4 + W.gust * 2) * s * dt);
     }
   }
   const b = data.box;
@@ -337,7 +349,18 @@ function updateCamera(dt) {
   if ((player.v === 3 || player.v === 4) && pointers.size === 0 && player.speed > 0.5) cam.yaw += wrapA(player.rot + Math.PI - cam.yaw) * Math.min(1, dt * 1.8);
   const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
   const tx = player.x, ty = player.y + (player.v >= 3 ? 2.6 : player.v === 2 ? 1 : 1.6), tz = player.z;
-  camera.position.set(tx + Math.sin(cam.yaw) * cp * cam.dist, ty + sp * cam.dist, tz + Math.cos(cam.yaw) * cp * cam.dist);
+  const dx = Math.sin(cam.yaw) * cp, dy = sp, dz = Math.cos(cam.yaw) * cp;
+  // Bina duvarının içine girmemesi için kamerayı engel varsa yaklaştır
+  let d = cam.dist;
+  if (d <= 60) {
+    for (let step = 1.5; step <= d; step += 0.5) {
+      const cx = tx + dx * step, cy = ty + dy * step, cz = tz + dz * step;
+      if (world.topAt(cx, cz) > cy - 0.3) { d = Math.max(1.8, step - 0.8); break; }
+    }
+  }
+  const cx = tx + dx * d, cz = tz + dz * d;
+  const cy = Math.max(ty + dy * d, world.heightAt(cx, cz) + 0.6);
+  camera.position.set(cx, cy, cz);
   camera.lookAt(tx, ty, tz);
 }
 
@@ -407,7 +430,7 @@ function addOther(p) {
   if (p.puan) ring.setPuan(o, p.puan);
 }
 const VEH_OK = (v) => (Number.isInteger(v) && v >= 0 && v <= 4 ? v : 0);
-function removeOther(id) { const o = others.get(id); if (!o) return; scene.remove(o.a.group); o.tag.remove(); others.delete(id); }
+function removeOther(id) { const o = others.get(id); if (!o) return; disposeVeh(o.veh); o.a.dispose?.(); scene.remove(o.a.group); o.tag.remove(); others.delete(id); }
 function updateOthers(dt) {
   const k = 1 - Math.exp(-dt * 10);
   for (const o of others.values()) {
@@ -431,7 +454,7 @@ const net = new Net({
   server: SERVER && /^wss?:\/\//.test(SERVER) ? SERVER : null,
   onStatus(s) {
     const pill = $('online'); pill.dataset.state = s;
-    if (s !== 'online') { $('online-count').textContent = s === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı'; for (const id of [...others.keys()]) removeOther(id); }
+    if (s !== 'online') { $('online-count').textContent = s === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı'; for (const id of [...others.keys()]) removeOther(id); kutuphane?.reset(); }
   },
   onMessage(m) {
     if (m.t === 'welcome') {
@@ -460,6 +483,7 @@ const net = new Net({
     else if (m.t === 'emote') emote.onEmote(m);
     else if (m.t === 'top') top.onTop(m);
     else if (m.t === 'gol') top.onGol(m);
+    else if (m.t === 'skor') top.onSkor(m);
     else if (m.t === 'altin') { const o = others.get(m.id); if (o) { altinYap(o); sysMsg(`✨ ${o.name} 10 Yıldız Parçası'nı buldu; halısı artık altın!`); } }
     else if (m.t === 'pomo') kutuphane.onPomo(m);
     else if (m.t === 'unorn') decor?.remove(m.id);
@@ -490,7 +514,10 @@ const meTag = (() => {
 
 // ---------- Etiketler ----------
 const v3 = new THREE.Vector3();
-const bLabels = world.labels.map((l) => { const el = document.createElement('div'); el.className = 'place-tag'; el.textContent = l.name; el.hidden = true; labelLayer.appendChild(el); return { ...l, el }; });
+let bLabels = [], nearLabels = [], labelSortT = 0;
+function initLabels() {
+  bLabels = world.labels.map((l) => { const el = document.createElement('div'); el.className = 'place-tag'; el.textContent = l.name; el.hidden = true; labelLayer.appendChild(el); return { ...l, el }; });
+}
 function place(el, x, y, z) {
   v3.set(x, y, z).project(camera);
   if (v3.z > 1 || Math.abs(v3.x) > 1.2 || Math.abs(v3.y) > 1.2) { el.hidden = true; return false; }
@@ -498,10 +525,14 @@ function place(el, x, y, z) {
   el.style.transform = `translate(-50%, -100%) translate(${(v3.x * 0.5 + 0.5) * canvas.clientWidth}px, ${(-v3.y * 0.5 + 0.5) * canvas.clientHeight}px)`;
   return true;
 }
-function updateLabels(now) {
+function updateLabels(now, dt) {
   yemek.update(); meTag.tag.dataset.tepsi = yemek.aktif() ? '1' : '';
-  const near = bLabels.map((l) => ({ l, d: Math.hypot(l.x - player.x, l.z - player.z) })).sort((a, b) => a.d - b.d);
-  near.forEach(({ l, d }, i) => { if (i < 8 && d < 180 + cam.dist) place(l.el, l.x, l.y, l.z); else l.el.hidden = true; });
+  if ((labelSortT -= dt) <= 0) {
+    labelSortT = 0.25;
+    for (const l of bLabels) l.d = Math.hypot(l.x - player.x, l.z - player.z);
+    nearLabels = [...bLabels].sort((a, b) => a.d - b.d);
+  }
+  nearLabels.forEach((l, i) => { if (i < 8 && l.d < 180 + cam.dist) place(l.el, l.x, l.y, l.z); else l.el.hidden = true; });
   for (const o of others.values()) {
     const vis = o.v !== 4 && Math.hypot(o.x - player.x, o.z - player.z) < 120;
     if (!vis) { o.tag.hidden = true; continue; }
@@ -555,8 +586,9 @@ function altinYap(ent) { ent.altin = true; const v = ent.v; ent.v = -1; setRide(
 const yildiz = createYildiz({ scene, world, player, sysMsg, altinAc: () => { altinYap(meEnt); if (!SOLO && myId) net.send({ t: 'altin' }); } });
 meEnt.altin = yildiz.altin(); net.ekstra = () => ({ altin: yildiz.altin() });
 const sahne = createSahne({ scene, world, camera, sharedNow, playing: () => playing, sysMsg });
+initLabels(); // tüm modüller (ring, kütüphane, sahne, yemekhane) etiketlerini ekledikten sonra oluştur
 if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
-$('chat-toggle').addEventListener('click', () => openChat($('chat').dataset.open !== 'true'));
+$('chat-toggle').addEventListener('click', () => { openChat($('chat').dataset.open !== 'true'); canvas.focus(); });
 
 // ---------- Ring: oyuncular sürer, diğerleri duran ringe biner ----------
 let promptAct = null, promptText = '';
@@ -625,7 +657,7 @@ for (const [id, k] of [['fly-up', 'up'], ['fly-down', 'down']]) {
   const el = $(id);
   el.addEventListener('pointerdown', (e) => {
     el.setPointerCapture(e.pointerId); fly[k] = true;
-    if (k === 'up' && player.v === 0 && player.jy === 0) player.vy = 5.2; // yürürken zıpla
+    if (k === 'up' && player.v === 0 && player.jy === 0 && !kutuphane.oturuyor()) player.vy = 5.2; // yürürken zıpla
   });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(ev, () => { fly[k] = false; });
 }
@@ -686,11 +718,12 @@ function drawMap() {
   c.fillStyle = '#fff'; c.font = 'italic 900 11px "Arial Black", Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('K', nx, ny + 0.5);
   c.restore();
 }
-function toggleMap() { $('map-panel').hidden = !$('map-panel').hidden; $('map-btn').setAttribute('aria-pressed', !$('map-panel').hidden); }
+function toggleMap() { $('map-panel').hidden = !$('map-panel').hidden; $('map-btn').setAttribute('aria-pressed', !$('map-panel').hidden); canvas.focus(); }
 $('map-btn').addEventListener('click', toggleMap);
-// Radara tıkla → oraya ışınlan (dönüşü geri al); tekerlek → yakınlaş/uzaklaş
+// Radara tıkla → oraya ışınlan (dönüşü ve mobil ölçeğini geri al); tekerlek → yakınlaş/uzaklaş
 map.addEventListener('click', (e) => {
-  const r = map.getBoundingClientRect(), px = e.clientX - r.left - RADAR, py = e.clientY - r.top - RADAR;
+  const r = map.getBoundingClientRect(), scale = r.width / (RADAR * 2);
+  const px = (e.clientX - r.left - r.width / 2) / scale, py = (e.clientY - r.top - r.height / 2) / scale;
   const R = RADAR - 8; if (px * px + py * py > R * R) return;
   const c = Math.cos(cam.yaw), s = Math.sin(cam.yaw), k = R / radarRange;
   teleport(player.x + (px * c + py * s) / k, player.z + (-px * s + py * c) / k);
@@ -700,11 +733,14 @@ map.addEventListener('wheel', (e) => { e.preventDefault(); radarRange = THREE.Ma
 // ---------- Gezi (ışınlanma) menüsü ----------
 function teleport(x, z) {
   if (player.v >= 3) setMode(0);
-  if (player.v === 2) player.fy = world.heightAt(x, z) + 1.5;
   for (let rad = 0; rad < 120; rad += 3) {
     for (let a = 0; a < 16; a++) {
       const px = x + Math.cos((a / 16) * Math.PI * 2 + Math.PI / 2) * rad, pz = z + Math.sin((a / 16) * Math.PI * 2 + Math.PI / 2) * rad;
-      if (!world.isBlocked(px, pz, 0.8)) { player.x = px; player.z = pz; cam.yaw = Math.atan2(px - x, pz - z) || 0; return; }
+      if (!world.isBlocked(px, pz, 0.8)) {
+        player.x = px; player.z = pz; labelSortT = 0;
+        if (player.v === 2) player.fy = world.heightAt(px, pz) + 1.5;
+        cam.yaw = Math.atan2(px - x, pz - z) || 0; return;
+      }
       if (rad === 0) break;
     }
   }
@@ -716,7 +752,7 @@ for (const p of world.places) {
   b.textContent = p.name; b.onclick = () => { teleport(p.x, p.z); togglePlaces(false); };
   li.appendChild(b); placesList.appendChild(li);
 }
-function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; }
+function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; if (el.hidden) canvas.focus(); }
 $('places-btn').addEventListener('click', () => togglePlaces());
 $('places-close').addEventListener('click', () => togglePlaces(false));
 
@@ -820,7 +856,7 @@ function uzaktakileriGizle(dt) {
     if (c.atla) continue;
     const dx = o.position.x + c.ox - camera.position.x, dz = o.position.z + c.oz - camera.position.z;
     const uzak = Math.hypot(dx, dz) - c.r > UZAK;
-    if (uzak !== c.uzak || uzak) { c.uzak = uzak; o.traverse((m) => m.layers.set(uzak ? 1 : 0)); }
+    if (uzak !== c.uzak) { c.uzak = uzak; o.traverse((m) => m.layers.set(uzak ? 1 : 0)); }
   }
 }
 // Uyarlanır çözünürlük: 2 sn'lik ortalama kare süresi uzunsa piksel oranını düşür, uzun süre rahatsa geri çıkar
@@ -852,7 +888,7 @@ function frame() {
   world.update(clock.elapsedTime);
   uzaktakileriGizle(dt);
   renderer.render(scene, camera);
-  updateLabels(now);
+  updateLabels(now, dt);
   drawMap();
   if (playing) { sendState(now); updateHud(); }
   updatePrompt();

@@ -18,7 +18,7 @@ export function makeScooter(altin = false) {
   box(g, 0.12, 0.05, 0.08, '#fff7c2', 0, 1.0, 0.58, { emissive: '#665d22' }); // far
   wheel(g, 0.11, 0.06, '#151515', 0, 0.11, 0.46);
   wheel(g, 0.11, 0.06, '#151515', 0, 0.11, -0.44);
-  renkliBirlestir(g); // 7 parça → 2-3 (ışıyan far ve altın gövde ayrı)
+  renkliBirlestir(g, true); // 7 parça → 2-3 (ışıyan far ve altın gövde ayrı)
   return { group: g, update() {} };
 }
 
@@ -36,23 +36,26 @@ function carpetTexture(altin) {
   g.fillStyle = '#f2e6c8'; g.beginPath(); g.arc(64, 96, 7, 0, Math.PI * 2); g.fill();
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
-const carpetTex = {};
+const carpetTex = {}, carpetMat = {};
+let haleMat = null;
 
 // altin: 10 Yıldız Parçası'nı bulanların parlayan altın halısı
 export function makeCarpet(altin = false) {
   const g = new THREE.Group();
   carpetTex[altin] ||= carpetTexture(altin);
+  carpetMat[altin] ||= new THREE.MeshLambertMaterial({ map: carpetTex[altin], side: THREE.DoubleSide, ...(altin ? { emissive: 0x6a4a00, emissiveMap: carpetTex[altin] } : {}) });
   const geo = new THREE.PlaneGeometry(1.5, 2.3, 6, 12).rotateX(-Math.PI / 2);
   const base = geo.attributes.position.array.slice();
-  const m = new THREE.Mesh(geo, new THREE.MeshLambertMaterial({ map: carpetTex[altin], side: THREE.DoubleSide, ...(altin ? { emissive: 0x6a4a00, emissiveMap: carpetTex[altin] } : {}) }));
+  const m = new THREE.Mesh(geo, carpetMat[altin]);
   if (altin) { // ışık eklemek tüm gölgelendiricileri yeniden derletir; onun yerine parlayan hale
-    const hale = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false }));
+    haleMat ||= new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
+    const hale = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4).rotateX(-Math.PI / 2), haleMat);
     hale.position.y = 0.02; g.add(hale);
   }
   m.position.y = 0.05; m.castShadow = true; g.add(m);
   // Püsküller
   for (const z of [-1.15, 1.15]) for (let i = 0; i < 6; i++) box(g, 0.04, 0.02, 0.14, '#e0b04a', -0.62 + i * 0.25, 0.05, z + Math.sign(z) * 0.07);
-  renkliBirlestir(g); // 12 püskül → 1 (dalgalanan halı dokulu olduğu için ayrı kalır)
+  renkliBirlestir(g, true); // 12 püskül → 1 (dalgalanan halı dokulu olduğu için ayrı kalır)
   let t = 0;
   return {
     group: g,
@@ -208,9 +211,9 @@ for (const z of [3.6, 2.75, 1.9, -1.2, -2.05, -2.9]) BUS_SEATS.push([-0.95, z]);
 for (const x of [0.95, 0.5, 0.05, -0.4, -0.85]) BUS_SEATS.push([x, -5.35]);                                                // arka beşli koltuk
 export const SEAT_HIP_Y = SEAT_Y;
 
-let interiorGeo = null;
+let interiorMesh = null;
 function busInterior() {
-  if (!interiorGeo) {
+  if (!interiorMesh) {
     const parts = {}; // renk -> geometri listesi
     const add = (c, geo, x, y, z, rx = 0) => { geo.rotateX(rx); geo.translate(x, y, z); (parts[c] ||= []).push(geo); };
     const { L, W } = BUS;
@@ -238,13 +241,22 @@ function busInterior() {
     add('#9aa3aa', new THREE.BoxGeometry(0.04, 1.2, 0.8), dx - 0.42, 1.25, dz + 0.05);           // kabin bölmesi
     // Validatör (kart okuyucu) ön kapı yanında
     add('#2f6db5', new THREE.BoxGeometry(0.16, 0.3, 0.12), -0.6, 1.35, 4.5);
-    interiorGeo = Object.entries(parts).map(([c, list]) => [c, mergeGeometries(list.map((g) => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; }))]);
+    const tmp = new THREE.Group();
+    for (const [c, list] of Object.entries(parts)) {
+      const norm = list.map((g) => { g.deleteAttribute('uv'); return g.index ? g.toNonIndexed() : g; });
+      const mg = mergeGeometries(norm);
+      for (const g of norm) g.dispose();
+      const m = new THREE.Mesh(mg, M(c)); m.receiveShadow = true; tmp.add(m);
+    }
+    renkliBirlestir(tmp, true);
+    interiorMesh = tmp.children[0];
   }
-  const grp = new THREE.Group();
-  for (const [c, geo] of interiorGeo) { const m = new THREE.Mesh(geo, M(c)); m.receiveShadow = true; grp.add(m); }
-  return grp;
+  const m = new THREE.Mesh(interiorMesh.geometry, interiorMesh.material);
+  m.receiveShadow = true; m.userData.ayri = true; m.userData.sharedGeo = true;
+  return m;
 }
 
+let busBodyMats = null, busLedMats = null;
 export function makeBus() {
   const { L, W, y0, y1, fAxle, rAxle, wr } = BUS, H = y1 - y0;
   if (!busTex.left) {
@@ -252,15 +264,14 @@ export function makeBus() {
     busTex.ledFront = ledTex(1.9, 0.26, [['41AT', 0.06, 0.2], ['AYAZAĞA', 1.84, 0.17, 'right']]);
     busTex.ledSide = ledTex(1.8, 0.28, [['41AT', 0.05, 0.16], ['AYAZAĞA – DAVUTPAŞA Y.T.Ü.', 0.48, 0.1]]);
     busTex.ledBack = ledTex(0.62, 0.24, [['41AT', 0.31, 0.18, 'center']]);
+    const lam = (o) => new THREE.MeshLambertMaterial(o);
+    const glass = (map) => new THREE.MeshLambertMaterial({ map, transparent: true, side: THREE.DoubleSide, alphaTest: 0.02 });
+    busBodyMats = [glass(busTex.left), glass(busTex.right), lam({ color: WHITE }), lam({ color: '#222' }), glass(busTex.front), lam({ map: busTex.back })];
+    busLedMats = { front: new THREE.MeshBasicMaterial({ map: busTex.ledFront }), side: new THREE.MeshBasicMaterial({ map: busTex.ledSide }), back: new THREE.MeshBasicMaterial({ map: busTex.ledBack }) };
   }
   const g = new THREE.Group();
-  const lam = (o) => new THREE.MeshLambertMaterial(o);
-  // Camlı yüzler: yarı saydam, iki yüzlü (içeriden de görünür)
-  const glass = (map) => new THREE.MeshLambertMaterial({ map, transparent: true, side: THREE.DoubleSide, alphaTest: 0.02 });
   // BoxGeometry yüz sırası: +x (sol), -x (sağ, kapılar), +y, -y, +z (ön), -z (arka)
-  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, L), [
-    glass(busTex.left), glass(busTex.right), lam({ color: WHITE }), lam({ color: '#222' }), glass(busTex.front), lam({ map: busTex.back }),
-  ]);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(W, H, L), busBodyMats);
   body.position.y = y0 + H / 2; body.castShadow = true; body.receiveShadow = true; g.add(body);
   g.add(busInterior());
   // Çatı: beyaz pah, ön üstte klima ünitesi (4 fan), arkada havalandırma kutusu
@@ -272,10 +283,10 @@ export function makeBus() {
   box(g, 1.3, 0.35, 0.9, '#ecece8', 0, y1 + 0.2, -5.3);
   for (let i = 0; i < 4; i++) box(g, 1.1, 0.04, 0.06, '#9a9a96', 0, y1 + 0.38, -5.65 + i * 0.22);
   // LED tabelalar (ışıksız malzeme: gece de parlar)
-  const led = (tex, w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: tex })); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); };
-  led(busTex.ledFront, 1.9, 0.26, 0, 2.86, L / 2 + 0.012, 0);
-  led(busTex.ledSide, 1.8, 0.28, -W / 2 - 0.012, 2.89 - 0.14 + 0.0, 4.1, -Math.PI / 2);
-  led(busTex.ledBack, 0.62, 0.24, 0.6, 2.75, -L / 2 - 0.012, Math.PI);
+  const led = (mat, w, h, x, y, z, ry) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); m.position.set(x, y, z); m.rotation.y = ry; g.add(m); };
+  led(busLedMats.front, 1.9, 0.26, 0, 2.86, L / 2 + 0.012, 0);
+  led(busLedMats.side, 1.8, 0.28, -W / 2 - 0.012, 2.89 - 0.14 + 0.0, 4.1, -Math.PI / 2);
+  led(busLedMats.back, 0.62, 0.24, 0.6, 2.75, -L / 2 - 0.012, Math.PI);
   // Ayna kolları ("tavşan kulağı") ve aynalar
   for (const s of [-1, 1]) {
     const arm = box(g, 0.05, 0.05, 0.55, '#141414', s * (W / 2 - 0.02), 2.75, L / 2 + 0.22); arm.rotation.y = s * 0.25;
@@ -293,6 +304,6 @@ export function makeBus() {
     wheel(g, 0.3, 0.32, '#8d9196', s * (W / 2 - 0.19), wr, z);
     wheel(g, 0.12, 0.34, '#55595e', s * (W / 2 - 0.19), wr, z);
   }
-  renkliBirlestir(g); // iç mekân, çatı, ayna, lamba ve tekerlekler: ~45 parça → birkaç ağ
+  renkliBirlestir(g, true); // iç mekân, çatı, ayna, lamba ve tekerlekler: ~45 parça → birkaç ağ
   return { group: g, update() {} };
 }

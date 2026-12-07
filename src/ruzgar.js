@@ -32,11 +32,13 @@ export function createRuzgar({ scene, camera, sharedNow, solo, sysMsg, touch, ca
 @keyframes fu{0%{opacity:0;transform:translateX(-50%) scale(.6)}12%{opacity:1;transform:translateX(-50%) scale(1.08)}20%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0}}
 .ruzgar-gosterge{position:fixed;left:50%;top:58px;transform:translateX(-50%);z-index:14;display:flex;align-items:center;gap:8px;background:rgba(15,28,61,.88);border:1px solid #7fc8ff;border-radius:99px;padding:4px 12px 4px 6px;font-size:13px;font-weight:700;pointer-events:none}
 .ruzgar-gosterge i{display:inline-block;width:24px;height:24px;border-radius:50%;background:#7fc8ff;color:#0f1c3d;text-align:center;line-height:24px;font-style:normal;font-size:15px}
-@media (max-width:1100px){.ruzgar-gosterge{top:auto;bottom:178px}}`;
+@media (max-width:1100px){.ruzgar-gosterge{top:170px}}
+@media (max-width:640px){.ruzgar-gosterge{top:126px}}
+@media (pointer:coarse) and (max-height:500px){.ruzgar-gosterge{top:94px}}`;
   document.head.appendChild(st);
   const gosterge = document.createElement('div'); gosterge.className = 'ruzgar-gosterge'; gosterge.hidden = true;
   const ok = document.createElement('i'); ok.textContent = '↑'; const yazi = document.createElement('span');
-  gosterge.append(ok, yazi); document.body.appendChild(gosterge);
+  gosterge.append(ok, yazi); (document.getElementById('hud') || document.body).appendChild(gosterge);
 
   function setStorm(s) { storm = firtinaTemizle(s); }
   if (solo) {

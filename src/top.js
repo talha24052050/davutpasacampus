@@ -98,10 +98,10 @@ export function createTop({ scene, world, data, player, myId, solo, send, sysMsg
       scene.add(statikBirlestir(g));
     }
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(TOP_R[s.tur], 16, 12), new THREE.MeshLambertMaterial({ map: topDokusu(futbol) }));
-    mesh.castShadow = true; const olcek = futbol ? 2 : 1.5; mesh.scale.setScalar(olcek); // oyunda görünsün diye gerçek boyuttan büyük
+    mesh.castShadow = true; mesh.rotation.order = 'YXZ'; const olcek = futbol ? 2 : 1.5; mesh.scale.setScalar(olcek); // oyunda görünsün diye gerçek boyuttan büyük
     scene.add(mesh);
     const b = yeniTop(s);
-    return { s, b, mesh, olcek, gx: b.x, gz: b.z, gy: 0, y0, skor: { A: 0, B: 0 }, sifirla: 0 };
+    return { s, b, mesh, olcek, gx: b.x, gz: b.z, gy: 0, spin: 0, y0, skor: { A: 0, B: 0 }, sifirla: 0 };
   });
 
   // Gol / sayı duyurusu
@@ -156,7 +156,7 @@ export function createTop({ scene, world, data, player, myId, solo, send, sysMsg
         const r = TOP_R[t.s.tur] * t.olcek;
         t.mesh.position.set(t.gx, world.heightAt(t.gx, t.gz) + r + t.gy, t.gz);
         const v = Math.hypot(t.b.vx, t.b.vz);
-        if (v > 0.01) { t.mesh.rotation.y = Math.atan2(t.b.vx, t.b.vz); t.mesh.rotateX((v * dt) / r); }
+        if (v > 0.01) { t.spin += (v * dt) / r; t.mesh.rotation.set(t.spin, Math.atan2(t.b.vx, t.b.vz), 0); }
       }
       // Sürme: yürürken topa değince önüne it
       if (player.v === 0 && player.speed > 0.5 && now - sonTekme > 140) {
@@ -188,6 +188,7 @@ export function createTop({ scene, world, data, player, myId, solo, send, sysMsg
       }
     },
     onGol(m) { const t = toplar[m.b]; if (!t) return; t.skor = { A: m.skor[0], B: m.skor[1] }; duyur(t, m.gol ? { gol: m.takim } : { sayi: m.takim }, m.kim); },
+    onSkor(m) { const t = toplar[m.b]; if (t && Array.isArray(m.skor)) t.skor = { A: m.skor[0], B: m.skor[1] }; },
     welcome(m) { if (Array.isArray(m.top)) this.onTop({ b: m.top, ani: true }); if (Array.isArray(m.skor)) m.skor.forEach((sk, i) => { if (toplar[i]) toplar[i].skor = { A: sk[0], B: sk[1] }; }); },
   };
 }

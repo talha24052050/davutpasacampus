@@ -40,10 +40,10 @@ export function createYildiz({ scene, world, player, sysMsg, altinAc }) {
     return { g, y: yy };
   });
 
-  // Sayaç (bir tane bulunca görünür)
+  // Sayaç (bir tane bulunca görünür; #hud içinde olduğu için karşılama ekranında çıkmaz)
   const el = document.createElement('div');
-  el.style.cssText = 'position:fixed;left:12px;top:58px;z-index:14;background:rgba(15,28,61,.88);border:1px solid #f2b632;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:800;pointer-events:none';
-  document.body.appendChild(el);
+  el.className = 'yildiz-sayac';
+  (document.getElementById('hud') || document.body).appendChild(el);
   const yaz = () => { el.textContent = bulunan.size >= YILDIZLAR.length ? '✨ Altın halı senin' : `⭐ Yıldız Parçası ${bulunan.size}/${YILDIZLAR.length}`; el.hidden = bulunan.size === 0; };
   yaz();
 
