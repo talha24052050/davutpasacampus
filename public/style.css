@@ -282,3 +282,31 @@ body.playing .topbar .clock { display: none; }
 @media (pointer: coarse) { .hesap .field input { font-size: 16px; } }
 .linkbtn{background:none;border:0;padding:4px 0;margin-top:4px;color:var(--gold,#f2b632);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 .hesap-not{font-size:12px;opacity:.8;margin:6px 0 0}
+
+/* ---------- Cüzdan (Kampüs Kuruşu) ---------- */
+.kk-btn { position: relative; font-variant-numeric: tabular-nums; border-color: rgba(242, 182, 50, .55); }
+.kk-btn b { color: var(--gold); }
+.kk-ucan { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); font-weight: 800; font-size: 13px; color: #7dffa8; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); pointer-events: none; white-space: nowrap; animation: kkUcan 1.8s ease-out forwards; }
+.kk-ucan.eksi { color: #ff8a8a; }
+@keyframes kkUcan { from { opacity: 0; margin-top: 0; } 15% { opacity: 1; } to { opacity: 0; margin-top: 26px; } }
+.cuzdan-body { padding: 10px 12px; overflow-y: auto; font-size: 13px; }
+.kk-ozet { display: grid; gap: 4px; margin-bottom: 8px; }
+.kk-satir { display: flex; justify-content: space-between; padding: 5px 8px; border-radius: 6px; background: rgba(255, 255, 255, .06); }
+.kk-satir b { color: var(--gold); font-variant-numeric: tabular-nums; }
+.kk-not { margin: 6px 0; padding: 7px 9px; border-radius: 8px; background: rgba(46, 196, 182, .15); border: 1px solid rgba(46, 196, 182, .4); }
+.kk-davet { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 8px 0; }
+.kk-davet strong { letter-spacing: 2px; color: var(--gold); }
+.kk-davet small { flex-basis: 100%; opacity: .8; }
+.cuzdan-body h3 { margin: 12px 0 6px; font-size: 14px; }
+.kk-dukkan { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.kk-dukkan li { display: flex; align-items: center; gap: 8px; padding: 5px 6px; border-radius: 6px; background: rgba(255, 255, 255, .05); }
+.kk-simge { font-size: 18px; width: 24px; text-align: center; }
+.kk-ad { flex: 1; }
+.kk-dukkan .f-btn { min-width: 70px; }
+.kk-bilgi { margin-top: 10px; }
+.kk-bilgi summary { cursor: pointer; opacity: .85; }
+.kk-bilgi ul { margin: 6px 0 0; padding-left: 18px; line-height: 1.5; }
+.modes .fiyat { display: block; font-size: 10px; font-weight: 700; color: var(--gold); opacity: .9; }
+.dm-izin-kart { margin: 6px 0; padding: 8px; border-radius: 8px; background: rgba(242, 182, 50, .14); border: 1px solid rgba(242, 182, 50, .45); display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.dm-izin-kart span { flex-basis: 100%; }
+@media (pointer: coarse) { .modes .fiyat { display: none; } }

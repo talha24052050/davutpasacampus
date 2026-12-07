@@ -35,6 +35,15 @@ function ustGovde() {
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
   return g;
 }
+// Dükkân aksesuarları: kafa (kep/şapka/bere), yüz (gözlük), boyun (atkı). Parçalar [geometri, renk, x, y, z]
+const kutu = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+const AKS_PARCA = {
+  kep: [[kutu(0.44, 0.12, 0.44), '#1b1b1f', 0, 2.08, 0], [kutu(0.64, 0.035, 0.64), '#1b1b1f', 0, 2.155, 0], [kutu(0.04, 0.2, 0.04), '#f2b632', 0.28, 2.06, 0.28]],
+  sapka: [[kutu(0.47, 0.17, 0.47), '#1d3466', 0, 2.06, -0.01], [kutu(0.42, 0.03, 0.22), '#f2b632', 0, 2.0, 0.31], [kutu(0.1, 0.06, 0.01), '#f2b632', 0, 2.08, 0.237]],
+  bere: [[kutu(0.48, 0.2, 0.48), '#c0392b', 0, 2.06, -0.01], [kutu(0.5, 0.06, 0.5), '#ecf0f1', 0, 1.97, -0.01], [kutu(0.12, 0.12, 0.12), '#ecf0f1', 0, 2.22, -0.01]],
+  gozluk: [[kutu(0.15, 0.09, 0.02), '#111', -0.1, 1.79, 0.226], [kutu(0.15, 0.09, 0.02), '#111', 0.1, 1.79, 0.226], [kutu(0.44, 0.025, 0.02), '#111', 0, 1.815, 0.226]],
+  atki: [[kutu(0.5, 0.13, 0.4), null, 0, 1.52, 0], [kutu(0.13, 0.42, 0.05), null, -0.13, 1.3, 0.2]],
+};
 const matCache = new Map();
 const mat = (c) => { if (!matCache.has(c)) matCache.set(c, new THREE.MeshLambertMaterial({ color: c })); return matCache.get(c); };
 
@@ -74,14 +83,31 @@ export function makeAvatar(look) {
     else if (emote === 'cay') { y = -0.72; lL = lR = -1.45; sp = 0.35; aL = -0.3; aR = et % 5 < 1.2 ? -2.35 : -1.1; } // bağdaş kur, arada bir yudum
     else if (emote === 'halay') { // omuz omuza halay: zıpla, omuz salla, kollar yanda
       const b = s(et * 7); y = Math.abs(b) * 0.13; lL = b * 0.45; lR = -b * 0.45; zL = -1.15 - s(et * 3.5) * 0.15; zR = 1.15 + s(et * 3.5) * 0.15; ry = s(et * 3.5) * 0.3; rz = s(et * 7) * 0.05;
-    } else if (emote === 'kapan') { rx = 1.42; y = 0.24; aL = -2.9 + s(et * 9) * 0.35; aR = -2.9 - s(et * 9) * 0.35; } // vizeden çıkıp yere kapan, yumrukla yeri döv
+    } else if (emote === 'dans') { // sağa sola salın, kollar havada dönüşümlü
+      const b = s(et * 6); y = Math.abs(s(et * 12)) * 0.08; ry = b * 0.5; rz = b * 0.08; lL = b * 0.35; lR = -b * 0.35; aL = -2.6 + b * 0.5; aR = -2.6 - b * 0.5; zL = -0.3; zR = 0.3;
+    } else if (emote === 'selam') { aR = -2.55; zR = -0.55; rx = -0.04; } // dik dur, sağ el alında
+    else if (emote === 'kapan') { rx = 1.42; y = 0.24; aL = -2.9 + s(et * 9) * 0.35; aR = -2.9 - s(et * 9) * 0.35; } // vizeden çıkıp yere kapan, yumrukla yeri döv
     to(rig.rotation, 'x', rx, k); to(rig.rotation, 'y', ry, k); to(rig.rotation, 'z', rz, k); to(rig.position, 'y', y, k);
     to(legL.rotation, 'x', lL, k); to(legR.rotation, 'x', lR, k); to(legL.rotation, 'z', -sp, k); to(legR.rotation, 'z', sp, k);
     to(armL.rotation, 'x', aL, k); to(armR.rotation, 'x', aR, k); to(armL.rotation, 'z', zL, k); to(armR.rotation, 'z', zR, k);
     body.position.y = 0;
   }
+  // Aksesuarlar gövdeye bağlanır (yürürken baş ile birlikte yaylanır); renk: atkının fakülte rengi
+  let aksGrup = null;
+  function setAks(aks, renk = '#f2b632') {
+    if (aksGrup) { body.remove(aksGrup); aksGrup = null; }
+    const ids = Object.values(aks || {}).filter((id) => AKS_PARCA[id]);
+    if (!ids.length) return;
+    aksGrup = new THREE.Group();
+    for (const id of ids) for (const [geom, c, x, y, z] of AKS_PARCA[id]) {
+      const m = new THREE.Mesh(geom, mat(c || renk)); m.position.set(x, y, z); m.castShadow = true; m.userData.sharedGeo = true; aksGrup.add(m);
+    }
+    if (g.layers.mask !== 1) aksGrup.traverse((m) => { m.layers.mask = g.layers.mask; });
+    body.add(aksGrup);
+  }
   return {
     group: g,
+    setAks,
     setLook(l) { legL.material = legR.material = mat(l.pants); armL.material = armR.material = mat(l.shirt); boya(l); },
     // off: araç içindeki yer [x, z] (koltuk); yoksa merkez
     // off[2]: ek yükseklik (otobüste ayakta duran / tavanda oturan yolcu)

@@ -10,7 +10,9 @@ import { promisify } from 'node:util';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
-import { createHesaplar, mailGonder, maskeMail } from './hesap.js';
+import { createHesaplar, mailGonder, maskeMail, kadKey } from './hesap.js';
+import { createEkonomi } from './ekonomi.js';
+import { ARAC, VARDIYA_MS, SOFOR_PAY, YOLCULUK_MIN_MS, SOFOR_CIFT_SAAT, UYARI_MS, ODUL, MAC_OYUNCU, DM_ESIK, DM_UCRET, DM_BEKLEME_MS, YEMEK_UCRET, MAMA_UCRET, aksTemizle } from './src/ekonomi-ortak.js';
 import { yemekCek } from './scripts/yemek-cek.mjs';
 import { SUS_TUR, SUS_MAX, susTemizle } from './src/susler-ortak.js';
 import { fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './src/fakulte-ortak.js';
@@ -25,8 +27,19 @@ const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map((s) =
 const PUB = path.join(path.dirname(fileURLToPath(import.meta.url)), 'public');
 const MAX_PLAYERS = 200;
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const KAYIT = path.join(ROOT, 'kayit', 'susler.json');
-const hesaplar = createHesaplar(path.join(ROOT, 'kayit', 'hesaplar.json'));
+// Kalıcı veriler (KAYIT_DIR ile değiştirilebilir; testler ayrı klasör kullanır)
+const KAYIT_DIR = process.env.KAYIT_DIR ? path.resolve(process.env.KAYIT_DIR) : path.join(ROOT, 'kayit');
+const KAYIT = path.join(KAYIT_DIR, 'susler.json');
+const hesaplar = createHesaplar(path.join(KAYIT_DIR, 'hesaplar.json'));
+const eko = createEkonomi({ hesaplar, defterDosya: path.join(KAYIT_DIR, 'kk-defter.jsonl') });
+// Davetle kayıt: IP başına günde en fazla 3 (davet kodundan toplu hesap açılıp halı süresi toplanmasın)
+const davetIp = new Map();
+const dmIstek = new Map(); // "gönderenHesap>alanHesap" -> { t, from }  (paralı DM isteği; para kabul edilince kesilir)
+setInterval(() => {
+  const t = Date.now();
+  for (const [k, v] of davetIp) if (t - v.t0 > 86_400_000) davetIp.delete(k);
+  for (const [k, v] of dmIstek) if (t - v.t > DM_BEKLEME_MS) dmIstek.delete(k);
+}, 600_000);
 // Giriş/kayıt denemeleri: IP başına 10 dakikada 20 (Cloudflare tüneli arkasında gerçek IP cf-connecting-ip başlığındadır)
 const ipDeneme = new Map();
 setInterval(() => { const t = Date.now(); for (const [k, v] of ipDeneme) if (t - v.t0 > 600000) ipDeneme.delete(k); }, 60000);
@@ -115,7 +128,7 @@ const KOD_ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const cleanKod = (s) => (typeof s === 'string' && /^[A-Z2-9]{6}$/.test(s.trim().toUpperCase()) ? s.trim().toUpperCase() : null);
 // Arkadaş kodu, hesaptan sunucu anahtarıyla HMAC ile türetilir: kodu bilmek o kişi gibi bağlanmaya yetmez.
 // Sunucu anahtarı kayit/kod-anahtari dosyasında (veya KOD_ANAHTARI ortam değişkeninde) durur; değişirse herkesin kodu değişir.
-const KOD_ANAHTAR_DOSYA = path.join(ROOT, 'kayit', 'kod-anahtari');
+const KOD_ANAHTAR_DOSYA = path.join(KAYIT_DIR, 'kod-anahtari');
 let kodAnahtari = process.env.KOD_ANAHTARI || '';
 if (!kodAnahtari) try { kodAnahtari = readFileSync(KOD_ANAHTAR_DOSYA, 'utf8').trim(); } catch { /* ilk çalıştırma */ }
 if (!kodAnahtari) {
@@ -128,6 +141,13 @@ function hesaptanKod(s) {
   let k = '';
   for (let i = 0; i < 6; i++) k += KOD_ALFABE[h[i] & 31];
   return k;
+}
+// Davet kodu = hesabın arkadaş kodu. Koddan hesabı bulmak için önbellek (bulunamazsa yeniden kurulur)
+const kodHesap = new Map();
+function koddanHesap(kod) {
+  if (!kod) return null;
+  if (!kodHesap.has(kod)) { kodHesap.clear(); for (const [key] of hesaplar.hepsi()) kodHesap.set(hesaptanKod('hesap:' + key), key); }
+  return kodHesap.get(kod) || null;
 }
 function yeniKod() {
   for (let d = 0; d < 20; d++) {
@@ -146,7 +166,82 @@ function arkadasYap(a, b) {
   sendTo(a, { t: 'ark_ekle', p: { id: b.id, name: b.name, fak: b.fak, kod: b.kod } });
   sendTo(b, { t: 'ark_ekle', p: { id: a.id, name: a.name, fak: a.fak, kod: a.kod } });
 }
-const pub = (p) => ({ id: p.id, kod: p.kod, onay: p.onay, name: p.name, fak: p.fak, look: p.look, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v, puan: p.puan, pomo: p.pomo, otur: p.otur && { s: p.otur.s, t0: p.otur.t0 }, emote: p.emote, altin: p.altin });
+const pub = (p) => ({ id: p.id, kod: p.kod, onay: p.onay, name: p.name, fak: p.fak, look: p.look, aks: p.aks, x: p.x, z: p.z, r: p.r, h: p.h, v: p.v, puan: p.puan, pomo: p.pomo, otur: p.otur && { s: p.otur.s, t0: p.otur.t0 }, emote: p.emote, altin: p.altin });
+
+// ---------- Kampüs Kuruşu: bildirim, araç ücretleri ----------
+// Hesabın açık tüm sekmelerine güncel cüzdanı gönder (d: değişim, text: sohbete düşecek açıklama)
+function kkBildir(key, d = 0, text = '') {
+  const durum = eko.durum(key); if (!durum) return;
+  for (const p of players.values()) if (p.hesap === key) sendTo(p, { t: 'kk', ...durum, d, text });
+}
+const sureYaz = (ms) => { const s = Math.ceil(ms / 1000); return s >= 60 ? `${Math.floor(s / 60)} dk${s % 60 ? ' ' + (s % 60) + ' sn' : ''}` : `${s} sn`; };
+// Araç oturumu: p.arac = { v, t0, dk (ödenen dakika), bedava (ücretsiz halı süresi kullanılıyor), son (son tik), uyari, sofor, soforHesap, durak0 }
+// Binmeyi başlat; hata metni ya da null döner
+function aracBasla(p, v, soforId) {
+  const a = ARAC[v]; if (!a) return 'Geçersiz araç.';
+  const now = Date.now(), x = eko.e(p.hesap);
+  let ucret = a.acilis, bedava = false, sofor = null, durak0 = null, not = '';
+  if (v === 2 && x.haliMs > 0) { ucret = 0; bedava = true; not = `🧞 Ücretsiz halı süren: ${sureYaz(x.haliMs)}`; }
+  if (v === 3 && x.vardiya > now) { ucret = 0; not = `🚌 Vardiyan sürüyor (${sureYaz(x.vardiya - now)} daha ücretsiz binebilirsin)`; }
+  if (v === 4) {
+    sofor = players.get(soforId);
+    if (!sofor || sofor === p || sofor.v !== 3) return 'Bu ring artık sürülmüyor.';
+    if (Math.hypot(sofor.x - p.x, sofor.z - p.z) > 12) return 'Ringe binmek için yanına git.';
+    if (sofor.m >= DUR_HIZ) return 'Ring dururken binebilirsin.';
+    durak0 = yakinDurak(duraklar, sofor.x, sofor.z)?.id || null;
+  }
+  if (ucret && !eko.harca(p.hesap, ucret, 'arac' + v)) return `Bakiyen yetmiyor: ${a.ad} ${ucret} KK.`;
+  if (v === 3 && ucret) { x.vardiya = now + VARDIYA_MS; not = `🚌 Vardiya başladı: 30 dk boyunca ringe ücretsiz binersin. Yolcu başına +${SOFOR_PAY} KK.`; }
+  p.arac = { v, t0: now, dk: 0, bedava, son: now, uyari: 0, sofor: sofor?.id || 0, soforHesap: sofor?.hesap || null, durak0 };
+  p.v = v; p.dirty = true;
+  if (v === 4) kaptanPuani(p, 'bin', p.x, p.z);
+  if (ucret || bedava) kkBildir(p.hesap, -ucret, ucret ? `${a.ad}: -${ucret} KK${a.dakika ? ` · sonra dakikası ${a.dakika} KK` : ''}` : '');
+  return { not };
+}
+// İnince: ring yolcusuysa şoför payı (en az 1 durak ve 30 sn yolculuk, aynı ikiliden saatte en fazla 2)
+const DK_MS = Number(process.env.ARAC_DK_MS) > 0 ? Number(process.env.ARAC_DK_MS) : 60_000; // test için kısaltılabilir
+const ciftOdul = new Map(); // "şoför|yolcu" -> [zamanlar]
+function aracBitir(p, neden = '', x = p.x, z = p.z) {
+  const a = p.arac; if (!a) return;
+  p.arac = null;
+  if (a.v === 4) kaptanPuani(p, 'in', x, z);
+  if (a.v === 4 && a.soforHesap && a.soforHesap !== p.hesap) {
+    const sofor = players.get(a.sofor), now = Date.now();
+    const durak1 = sofor ? yakinDurak(duraklar, sofor.x, sofor.z)?.id || null : null;
+    if (a.durak0 && durak1 && durak1 !== a.durak0 && now - a.t0 >= YOLCULUK_MIN_MS) {
+      const k = a.soforHesap + '|' + p.hesap, l = (ciftOdul.get(k) || []).filter((t) => now - t < 3_600_000);
+      if (l.length < SOFOR_CIFT_SAAT) {
+        l.push(now); ciftOdul.set(k, l);
+        const m = eko.kazan(a.soforHesap, SOFOR_PAY, 'sofor');
+        if (m) kkBildir(a.soforHesap, m, `🚌 ${p.name} yolculuğunu tamamladı: +${m} KK`);
+      }
+    }
+  }
+  if (neden) sendTo(p, { t: 'arac_bitti', v: a.v, text: neden });
+}
+setInterval(() => {
+  const now = Date.now();
+  for (const [k, l] of ciftOdul) if (!l.some((t) => now - t < 3_600_000)) ciftOdul.delete(k);
+  for (const p of players.values()) {
+    const a = p.arac; if (!a) continue;
+    const dt = now - a.son; a.son = now;
+    if (a.bedava) {
+      const kalan = eko.haliHarca(p.hesap, dt);
+      if (kalan <= 0) { a.bedava = false; a.t0 = now; a.dk = 0; kkBildir(p.hesap, 0, `🧞 Ücretsiz halı süren bitti; bundan sonra dakikası ${ARAC[2].dakika} KK.`); }
+      continue;
+    }
+    const birim = ARAC[a.v].dakika; if (!birim) continue;
+    const gereken = Math.floor((now - a.t0) / DK_MS);
+    while (a.dk < gereken) {
+      if (!eko.harca(p.hesap, birim, 'arac' + a.v + '_dk')) break;
+      a.dk++; a.uyari = 0; kkBildir(p.hesap, -birim);
+    }
+    if (a.dk < gereken) {
+      if (!a.uyari) { a.uyari = now + UYARI_MS; sendTo(p, { t: 'kk_uyari', v: a.v, sn: UYARI_MS / 1000 }); }
+      else if (now > a.uyari) { p.v = 0; p.dirty = true; aracBitir(p, `💸 Bakiyen bitti; ${ARAC[a.v].ad} ${a.v === 2 ? 'yavaşça yere iniyor' : 'durdu'}.`); }
+    }
+  }
+}, 1000);
 
 // ---------- Ortabahçe bölge hakimiyeti (yalnızca bellekte, kaydedilmez) ----------
 let zone = { o: null, c: {} };
@@ -156,8 +251,20 @@ const sameCounts = (a, b) => {
 };
 
 // ---------- Ağaç süsleri ----------
-let trees = [], duraklar = [], sahalar = [];
-try { const cd = JSON.parse(readFileSync(path.join(PUB, 'campus-data.json'), 'utf8')); trees = cd.bigTrees || []; duraklar = cd.duraklar || []; sahalar = topSahalari(cd); } catch { console.warn('campus-data.json okunamadı: süs ağacı yok'); }
+let trees = [], duraklar = [], sahalar = [], binalar = [];
+try {
+  const cd = JSON.parse(readFileSync(path.join(PUB, 'campus-data.json'), 'utf8')); trees = cd.bigTrees || []; duraklar = cd.duraklar || []; sahalar = topSahalari(cd);
+  // Keşif ödülü için adı olan binalar: merkez ve yarıçap (bina çevresine 12 m yaklaşınca keşfedilmiş sayılır)
+  const adli = new Map();
+  for (const b of cd.buildings || []) {
+    if (!b.n || !Array.isArray(b.p) || !b.p.length) continue;
+    const cx = b.p.reduce((s, q) => s + q[0], 0) / b.p.length, cz = b.p.reduce((s, q) => s + q[1], 0) / b.p.length;
+    const r = Math.max(...b.p.map((q) => Math.hypot(q[0] - cx, q[1] - cz)));
+    const o = adli.get(b.n); // aynı adlı parçalar tek bina sayılır
+    if (o) o.p.push({ cx, cz, r }); else adli.set(b.n, { ad: b.n, p: [{ cx, cz, r }] });
+  }
+  binalar = [...adli.values()];
+} catch { console.warn('campus-data.json okunamadı: süs ağacı yok'); }
 let ornaments = []; // {id, tr, k, c, x, y, z, by}  by: takanın oturum numarası (kaydedilmez)
 let nextOrn = 1;
 try {
@@ -207,12 +314,17 @@ setInterval(() => {
   for (const p of players.values()) {
     if (!p.otur) continue;
     const { tamam } = pomodoroDurum(now - p.otur.t0, POMO, MOLA);
-    if (tamam > p.otur.n) { p.pomo += tamam - p.otur.n; p.otur.n = tamam; broadcast({ t: 'pomo', id: p.id, n: p.pomo }); }
+    if (tamam > p.otur.n) {
+      const yeni = tamam - p.otur.n;
+      p.pomo += yeni; p.otur.n = tamam; broadcast({ t: 'pomo', id: p.id, n: p.pomo });
+      const m = eko.kazan(p.hesap, ODUL.pomodoro * yeni, 'pomodoro');
+      kkBildir(p.hesap, m, m ? `📚 Pomodoro tamam: +${m} KK` : '📚 Pomodoro tamam (bugünkü kazanç tavanına ulaştın)');
+    }
   }
 }, 2000);
 
 // ---------- Sahalardaki toplar (yalnızca bellekte) ----------
-const toplar = sahalar.map((s) => ({ s, b: yeniTop(s), skor: { A: 0, B: 0 }, sifirla: 0, son: 0, kirli: false, ani: false, sonKim: '' }));
+const toplar = sahalar.map((s) => ({ s, b: yeniTop(s), skor: { A: 0, B: 0 }, sifirla: 0, son: 0, kirli: false, ani: false, sonKim: '', sonKimId: 0, dokunan: new Map() /* hesap -> son dokunuş */ }));
 const r2 = (v) => Math.round(v * 100) / 100;
 const topWire = (t) => [t.s.id, r2(t.b.x), r2(t.b.z), r2(t.b.y), r2(t.b.vx), r2(t.b.vz), r2(t.b.vy)];
 let topTik = 0;
@@ -226,6 +338,13 @@ setInterval(() => {
         if (o && !t.sifirla) {
           const tk = o.gol || o.sayi; t.skor[tk]++; t.sifirla = now + (o.gol ? 2500 : 1200);
           broadcast({ t: 'gol', b: t.s.id, gol: Boolean(o.gol), takim: tk, skor: [t.skor.A, t.skor.B], kim: t.sonKim });
+          // KK: son 2 dk'da topa en az 4 farklı hesap dokunduysa (2'ye 2 maç) golü atana
+          const atan = players.get(t.sonKimId);
+          const hesaplarSahada = new Set([...t.dokunan].filter(([, z]) => now - z < 120_000).map(([k]) => k));
+          if (atan && hesaplarSahada.size >= MAC_OYUNCU) {
+            const m = eko.kazan(atan.hesap, o.gol ? ODUL.gol : ODUL.sayi, o.gol ? 'gol' : 'sayi');
+            if (m) kkBildir(atan.hesap, m, `${o.gol ? '⚽ Gol' : '🏀 Sayı'}: +${m} KK`);
+          }
         }
       }
     }
@@ -283,8 +402,26 @@ wss.on('connection', (ws, req) => {
             .then(bitir, (e) => bitir({ hata: e.message === 'mesgul' ? 'Sunucu şu an meşgul, birkaç saniye sonra tekrar dene.' : 'Bir hata oluştu.' }));
           return;
         }
+        // Davet kodu (isteğe bağlı): doğrulanmış bir hesabın arkadaş kodu olmalı
+        let davetKey = null;
+        if (m.t === 'kayit' && m.davet) {
+          davetKey = koddanHesap(cleanKod(m.davet));
+          if (!davetKey || !hesaplar.hesap(davetKey)?.onay) return bitir({ hata: 'Davet kodu geçersiz: yalnızca öğrenci maili doğrulanmış oyuncuların kodu davet olarak geçer. Kodu silip de kayıt olabilirsin.' });
+          const d = davetIp.get(ip);
+          if (d && d.n >= 3) return bitir({ hata: 'Bu bağlantıdan bugün çok fazla davetli hesap açıldı. Davet kodunu silip kayıt olabilirsin.' });
+        }
         (m.t === 'kayit' ? hesaplar.kayit(m.kad, m.sifre) : hesaplar.giris(m.kad, m.sifre))
-          .then(bitir, (e) => bitir({ hata: e.message === 'mesgul' ? 'Sunucu şu an meşgul, birkaç saniye sonra tekrar dene.' : 'Bir hata oluştu.' }));
+          .then((r) => {
+            if (m.t === 'kayit' && r.token) {
+              const key = kadKey(m.kad);
+              eko.e(key); kodHesap.clear(); // başlangıç parası; kod önbelleği yeni hesabı da görsün
+              if (davetKey) {
+                r.davetHali = eko.davetKayit(key, davetKey);
+                const d = davetIp.get(ip); if (d) d.n++; else davetIp.set(ip, { t0: Date.now(), n: 1 });
+              }
+            }
+            bitir(r);
+          }, (e) => bitir({ hata: e.message === 'mesgul' ? 'Sunucu şu an meşgul, birkaç saniye sonra tekrar dene.' : 'Bir hata oluştu.' }));
         return;
       }
       if (m.t !== 'hello') return;
@@ -297,23 +434,32 @@ wss.on('connection', (ws, req) => {
       let kod = hesaptanKod('hesap:' + oturum.key), kodGecici = false;
       if ([...players.values()].some((p) => p.kod === kod)) { kodGecici = true; kod = yeniKod(); } // aynı hesap 2. sekmede
       const kayitliArk = new Set(Array.isArray(m.ark) ? m.ark.map(cleanKod).filter((k) => k && k !== kod).slice(0, 80) : []);
-      me = { id: nextId++, hesap: oturum.key, onay: Boolean(oturum.h.onay), kod, kodGecici, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0, pomo: 0, otur: null, emote: -1, lastEmote: 0, lastTekme: 0, altin: m.altin === true, ark: new Set(), kayitliArk, istek: new Set(), lastArk: 0, lastDm: 0 };
-      send({ t: 'welcome', id: me.id, name: me.name, kod: me.kod, kodGecici, onay: me.onay, mail: oturum.h.onay ? maskeMail(oturum.h.mail) : null, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get(), pomoMs: POMO, molaMs: MOLA, top: toplar.map(topWire), skor: toplar.map((t) => [t.skor.A, t.skor.B]) });
+      me = { id: nextId++, hesap: oturum.key, onay: Boolean(oturum.h.onay), kod, kodGecici, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0, pomo: 0, otur: null, emote: -1, lastEmote: 0, lastTekme: 0, altin: m.altin === true, ark: new Set(), kayitliArk, istek: new Set(), lastArk: 0, lastDm: 0, arac: null, lastAracRed: 0, lastHarca: 0, aks: { ...eko.e(oturum.key).aks }, kesifT: 0 };
+      send({ t: 'welcome', id: me.id, name: me.name, kod: me.kod, kodGecici, onay: me.onay, mail: oturum.h.onay ? maskeMail(oturum.h.mail) : null, kk: eko.durum(me.hesap), davetKod: hesaptanKod('hesap:' + oturum.key), now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get(), pomoMs: POMO, molaMs: MOLA, top: toplar.map(topWire), skor: toplar.map((t) => [t.skor.A, t.skor.B]) });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
+      for (const p of players.values()) if (p !== me && eko.dmIzinli(me.hesap, p.hesap)) { sendTo(me, { t: 'dm_izin', id: p.id }); sendTo(p, { t: 'dm_izin', id: me.id }); }
+      const g = eko.girisOdulu(me.hesap);
+      if (g) kkBildir(me.hesap, g.kk, g.kk ? `☀️ Günlük giriş ödülü: +${g.kk} KK${g.seri > 1 ? ` (${g.seri} gündür üst üste!)` : ''}` : '');
       return;
     }
     if (m.t === 's') {
-      const prevV = me.v, px = me.x, pz = me.z;
+      const px = me.x, pz = me.z;
       me.x = clamp(num(m.x), BOX.minX, BOX.maxX); me.z = clamp(num(m.z), BOX.minZ, BOX.maxZ);
       me.r = clamp(num(m.r), -50, 50); me.m = clamp(num(m.m), 0, 40);
-      me.h = clamp(num(m.h), 0, 250); me.v = clamp(Math.trunc(num(m.v)), 0, 4); me.dirty = true;
-      if (prevV !== me.v && (prevV === 4 || me.v === 4)) kaptanPuani(me, prevV === 4 ? 'in' : 'bin', prevV === 4 ? px : me.x, prevV === 4 ? pz : me.z); // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu
+      me.h = clamp(num(m.h), 0, 250); me.dirty = true;
+      // Araç: yalnızca sunucunun onayladığı (ücreti ödenmiş) araçta görünürsün; yürümeye dönmek her zaman serbest
+      const istenen = clamp(Math.trunc(num(m.v)), 0, 4);
+      if (istenen === 0 && me.arac) aracBitir(me, '', px, pz);
+      me.v = me.arac ? me.arac.v : 0;
+      if (istenen !== me.v && Date.now() - me.lastAracRed > 3000) { me.lastAracRed = Date.now(); sendTo(me, { t: 'arac_bitti', v: istenen, sessiz: true }); }
+      // h: yerden yükseklik, v: 0 yürü 1 scooter 2 halı 3 ring şoförü 4 ring yolcusu (kaptan puanı aracBasla/aracBitir'de)
       if (me.otur && (me.v !== 0 || Math.hypot(me.x - KOLTUKLAR[me.otur.s].x, me.z - KOLTUKLAR[me.otur.s].z) > 2)) kalk(me); // yerinden kalktı
       if (me.emote >= 0 && (me.v !== 0 || me.m > 0.2)) me.emote = -1; // hareket edince emote biter
     } else if (m.t === 'emote') {
       const now = Date.now(), e = Number.isInteger(m.e) && m.e >= -1 && m.e < EMOTELER.length ? m.e : null;
       if (e === null || now - me.lastEmote < EMOTE_ARALIK - 100 || (e >= 0 && (me.v !== 0 || me.otur))) return;
+      if (e >= 0 && EMOTELER[e].kilit && !eko.e(me.hesap).env.includes(EMOTELER[e].kilit)) return send({ t: 'error', text: 'Bu emote dükkândan alınır 🛍️' });
       me.lastEmote = now; me.emote = e;
       broadcast({ t: 'emote', id: me.id, e });
     } else if (m.t === 'tekme') {
@@ -321,7 +467,64 @@ wss.on('connection', (ws, req) => {
       const t = toplar[m.b], now = Date.now();
       if (!t || me.v !== 0 || now - me.lastTekme < 100) return;
       if (Math.hypot(me.x - t.b.x, me.z - t.b.z) > SUT_YAKIN + 2.5 || t.b.y > 2) return; // oyuncunun bilinen konumu biraz geride olabilir
-      me.lastTekme = now; Object.assign(t.b, temizTekme(m)); t.sonKim = me.name; t.son = now; t.kirli = true;
+      me.lastTekme = now; Object.assign(t.b, temizTekme(m)); t.sonKim = me.name; t.sonKimId = me.id; t.son = now; t.kirli = true;
+      t.dokunan.set(me.hesap, now); if (t.dokunan.size > 40) for (const [k, z] of t.dokunan) if (now - z > 120_000) t.dokunan.delete(k);
+    } else if (m.t === 'arac') {
+      // Araca bin (ücret / ücretsiz süre / vardiya) ya da in (v: 0)
+      const v = Number.isInteger(m.v) && m.v >= 0 && m.v <= 4 ? m.v : null; if (v === null) return;
+      if (v === 0) { if (me.arac) { aracBitir(me); me.v = 0; me.dirty = true; } return send({ t: 'arac_tamam', v: 0 }); }
+      if (me.arac?.v === v) return send({ t: 'arac_tamam', v });
+      if (me.otur) kalk(me);
+      const onceki = me.arac; if (onceki) aracBitir(me);
+      const r = aracBasla(me, v, m.sofor);
+      if (typeof r === 'string') { me.v = 0; me.dirty = true; return send({ t: 'arac_red', v, text: r }); }
+      send({ t: 'arac_tamam', v, text: r.not });
+    } else if (m.t === 'harca') {
+      // Küçük harcamalar: yemekhane tepsisi, kedi/köpek maması
+      const now = Date.now(); if (now - me.lastHarca < 800) return;
+      me.lastHarca = now;
+      const ucret = m.sey === 'yemek' ? YEMEK_UCRET : m.sey === 'mama' ? MAMA_UCRET : 0; if (!ucret) return;
+      if (!eko.harca(me.hesap, ucret, m.sey)) return send({ t: 'harca_red', sey: m.sey, text: `Bakiyen yetmiyor (${ucret} KK gerekli).` });
+      kkBildir(me.hesap, -ucret);
+      send({ t: 'harca_tamam', sey: m.sey, i: Number.isInteger(m.i) ? m.i : -1 });
+    } else if (m.t === 'dukkan_al') {
+      const r = eko.satinAl(me.hesap, String(m.id ?? ''));
+      if (r.hata) return send({ t: 'error', text: r.hata });
+      kkBildir(me.hesap, -r.u.fiyat, `🛍️ ${r.u.simge} ${r.u.ad} senin! (-${r.u.fiyat} KK)`);
+      if (r.u.yuva !== 'emote') { me.aks = { ...eko.e(me.hesap).aks }; broadcast({ t: 'aks', id: me.id, aks: me.aks }); }
+    } else if (m.t === 'giy') {
+      me.aks = eko.giy(me.hesap, m.aks);
+      kkBildir(me.hesap);
+      broadcast({ t: 'aks', id: me.id, aks: me.aks });
+    } else if (m.t === 'dm_izin_iste') {
+      // Paralı DM: doğrulanmamış oyuncu (toplam kazancı DM_ESIK'i geçtiyse) arkadaşına istek gönderir; kabul edilince DM_UCRET kesilir
+      const hedef = Number.isInteger(m.to) ? players.get(m.to) : null, now = Date.now();
+      if (!hedef || hedef === me) return send({ t: 'error', text: 'Bu arkadaşın şu an çevrimdışı.' });
+      if (!arkadasMi(me, hedef)) return send({ t: 'error', text: 'DM izni için önce arkadaş olmalısınız.' });
+      if ((me.onay && hedef.onay) || eko.dmIzinli(me.hesap, hedef.hesap)) return send({ t: 'error', text: `${hedef.name} ile zaten DM'leşebilirsin.` });
+      if (!eko.dmAlabilir(me.hesap)) return send({ t: 'error', text: `DM izni için toplamda ${DM_ESIK} KK kazanmış olmalısın (ya da öğrenci mailini doğrula).` });
+      if (eko.bakiye(me.hesap) < DM_UCRET) return send({ t: 'error', text: `Bakiyen yetmiyor (${DM_UCRET} KK gerekli).` });
+      if (now - me.lastArk < 1200) return send({ t: 'error', text: 'Biraz bekle.' });
+      me.lastArk = now;
+      dmIstek.set(me.hesap + '>' + hedef.hesap, { t: now, from: me.id });
+      sendTo(hedef, { t: 'dm_izin_istek', from: me.id, name: me.name });
+      send({ t: 'sys', text: `✉️ ${hedef.name} adlı arkadaşına DM isteği gönderildi. Kabul ederse ${DM_UCRET} KK kesilir ve 7 gün DM'leşebilirsiniz; etmezse para kesilmez.` });
+    } else if (m.t === 'dm_izin_cevap') {
+      const gonderen = Number.isInteger(m.from) ? players.get(m.from) : null; if (!gonderen) return send({ t: 'error', text: 'İsteği gönderen oyuncu kampüsten ayrılmış.' });
+      const k = gonderen.hesap + '>' + me.hesap, ist = dmIstek.get(k);
+      if (!ist || Date.now() - ist.t > DM_BEKLEME_MS) { dmIstek.delete(k); return send({ t: 'error', text: 'Bu DM isteğinin süresi dolmuş.' }); }
+      dmIstek.delete(k);
+      if (m.kabul !== true) return sendTo(gonderen, { t: 'sys', text: `✉️ ${me.name} DM isteğini kabul etmedi; para kesilmedi.` });
+      if (!eko.harca(gonderen.hesap, DM_UCRET, 'dm_izin')) {
+        sendTo(gonderen, { t: 'sys', text: `✉️ ${me.name} DM isteğini kabul etti ama bakiyen yetmedi (${DM_UCRET} KK).` });
+        return send({ t: 'sys', text: `✉️ ${gonderen.name} adlı oyuncunun bakiyesi yetmedi; DM açılamadı.` });
+      }
+      eko.dmIzinVer(gonderen.hesap, me.hesap);
+      kkBildir(gonderen.hesap, -DM_UCRET, `✉️ ${me.name} DM isteğini kabul etti: 7 gün DM'leşebilirsiniz (-${DM_UCRET} KK).`);
+      for (const p of players.values()) {
+        if (p.hesap === me.hesap) sendTo(p, { t: 'dm_izin', id: gonderen.id, text: `✉️ ${gonderen.name} ile 7 gün DM'leşebilirsiniz.` });
+        if (p.hesap === gonderen.hesap) sendTo(p, { t: 'dm_izin', id: me.id });
+      }
     } else if (m.t === 'altin') {
       if (!me.altin) { me.altin = true; broadcast({ t: 'altin', id: me.id }); }
     } else if (m.t === 'chat') {
@@ -406,6 +609,11 @@ wss.on('connection', (ws, req) => {
       if (r.hata) return send({ t: 'mail_durum', hata: r.hata });
       for (const p of players.values()) if (p.hesap === me.hesap) { p.onay = true; sendTo(p, { t: 'mail_durum', onay: true, mail: r.mail }); }
       for (const p of players.values()) if (p.hesap === me.hesap) broadcast({ t: 'onay', id: p.id });
+      const od = eko.dogrulamaOdulu(me.hesap);
+      if (od) {
+        kkBildir(me.hesap, od.kk, `🎓 Öğrenci mailin doğrulandı: +${od.kk} KK${od.hali ? ` ve ${sureYaz(od.hali)} ücretsiz uçan halı` : ''}!`);
+        if (od.davet?.kk) kkBildir(od.davet.key, od.davet.kk, `🎁 Davet ettiğin ${me.name} öğrenci mailini doğruladı: +${od.davet.kk} KK`);
+      }
     } else if (m.t === 'dm') {
       const now = Date.now();
       if (now - me.lastDm < 600) return send({ t: 'error', text: 'Biraz yavaş yaz 🙂' });
@@ -413,8 +621,9 @@ wss.on('connection', (ws, req) => {
       const hedef = players.get(m.to);
       if (!hedef || hedef === me) return send({ t: 'error', text: 'Bu arkadaşın şu an çevrimdışı.' });
       if (!arkadasMi(me, hedef)) return send({ t: 'error', text: 'Özel mesaj göndermek için arkadaş olmalısınız.' });
-      if (!me.onay) return send({ t: 'error', text: '✉️ DM göndermek için öğrenci mailini doğrula (👥 Arkadaşlar panelinden).' });
-      if (!hedef.onay) return send({ t: 'error', text: `${hedef.name} henüz öğrenci mailini doğrulamadı; DM alamıyor.` });
+      const izin = eko.dmIzinli(me.hesap, hedef.hesap); // paralı DM izni (7 gün)
+      if (!izin && !me.onay) return send({ t: 'error', text: '✉️ DM göndermek için öğrenci mailini doğrula ya da DM izni al (👥 Arkadaşlar panelinden).' });
+      if (!izin && !hedef.onay) return send({ t: 'error', text: `${hedef.name} henüz öğrenci mailini doğrulamadı; DM izni alarak yazabilirsin.` });
       const text = cleanText(m.text, 240); if (!text) return;
       me.lastDm = now;
       sendTo(hedef, { t: 'dm', from: me.id, to: hedef.id, name: me.name, fak: me.fak, kod: me.kod, text, ts: now });
@@ -424,6 +633,7 @@ wss.on('connection', (ws, req) => {
   ws.on('close', () => {
     clearInterval(hb); clearInterval(refill);
     if (me?.otur) kalk(me);
+    if (me?.arac) aracBitir(me);
     if (me && players.delete(me.id)) {
       const prefix = `${me.id}:`;
       for (const p of players.values()) {
@@ -442,6 +652,19 @@ setInterval(() => {
   for (const pl of players.values()) if (pl.dirty) { p.push([pl.id, pl.x, pl.z, pl.r, pl.m, pl.h, pl.v]); pl.dirty = false; }
   if (p.length) broadcast({ t: 'snap', p });
 }, 100);
+
+// Keşif: adı olan bir binanın çevresine ilk kez gelen oyuncuya ödül (3 sn'de bir, havada/araçta da sayılır)
+setInterval(() => {
+  for (const p of players.values()) {
+    for (const b of binalar) {
+      if (!b.p.some((q) => Math.hypot(p.x - q.cx, p.z - q.cz) < q.r + 12)) continue;
+      if (eko.e(p.hesap).kesif.includes(b.ad)) continue;
+      const m = eko.kesif(p.hesap, b.ad);
+      kkBildir(p.hesap, m || 0, `🧭 Yeni yer keşfettin: ${b.ad}${m ? ` · +${m} KK` : ''}`);
+      break; // tik başına bir bina
+    }
+  }
+}, 3000);
 
 // 1,5 saniyede bir Ortabahçe bölge hakimiyetini hesapla
 setInterval(() => {

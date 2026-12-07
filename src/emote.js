@@ -2,7 +2,7 @@
 // Yürürken (v=0) kullanılır; hareket edince biter. Çok oyunculuda sunucu herkese yayar.
 import { EMOTELER, EMOTE_ARALIK } from './emote-ortak.js';
 
-export function createEmote({ player, avatar, meTag, others, myId, playing, solo, send, engel }) {
+export function createEmote({ player, avatar, meTag, others, myId, playing, solo, send, sahip = () => true, engel }) {
   const st = document.createElement('style');
   st.textContent = `.emote-bar{position:fixed;right:12px;bottom:234px;z-index:16;display:flex;flex-direction:column;gap:6px}
 .emote-bar button{background:rgba(15,28,61,.88);border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:6px 12px;font-size:13px;font-weight:600;color:#fff;text-align:left}
@@ -30,8 +30,9 @@ export function createEmote({ player, avatar, meTag, others, myId, playing, solo
     dugmeler.forEach((b, k) => { b.dataset.on = k === i ? '1' : ''; b.setAttribute('aria-pressed', String(k === i)); });
     if (i >= 0) balon(meTag, EMOTELER[i].balon, true);
   }
+  const acik = (i) => !EMOTELER[i].kilit || sahip(EMOTELER[i].kilit); // dükkân emote'ları alınınca açılır
   function yap(i) {
-    if (!playing() || player.v !== 0 || engel()) return;
+    if (!playing() || player.v !== 0 || engel() || !acik(i)) return;
     const now = performance.now(); if (now - son < EMOTE_ARALIK) return; son = now;
     const yeni = benim === i ? -1 : i; // aynı tuş: bitir
     ayarla(yeni);
@@ -47,6 +48,7 @@ export function createEmote({ player, avatar, meTag, others, myId, playing, solo
     // Hareket edince / araca binince emote biter
     update() {
       bar.hidden = !(playing() && player.v === 0 && !engel());
+      if (!bar.hidden) dugmeler.forEach((b, i) => { const h = !acik(i); if (b.hidden !== h) b.hidden = h; });
       if (benim >= 0 && (player.v !== 0 || player.speed > 0.2 || player.jy > 0 || engel())) {
         ayarla(-1);
         if (!solo && myId()) send({ t: 'emote', e: -1 });

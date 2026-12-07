@@ -14,6 +14,8 @@ import { createYildiz } from './yildiz.js';
 import { createSahne } from './sahne.js';
 import { createArkadas } from './arkadas.js';
 import { createGiris } from './giris.js';
+import { createCuzdan } from './cuzdan.js';
+import { ARAC, MAMA_UCRET, MAMA_TAKIP_MS, YEMEK_UCRET } from './ekonomi-ortak.js';
 import { createAKapisi } from './a-kapisi.js';
 import { createCevreDuvari } from './cevre-duvari.js';
 import { createKimyaMetalurji } from './kimya-metalurji.js';
@@ -144,20 +146,37 @@ function updateFlyButtons(v) {
   $('fly-down').hidden = v !== 2;
   $('fly-up').setAttribute('aria-label', v === 2 ? 'Yüksel' : 'Zıpla');
 }
-function setMode(v) {
-  if (!playing || v === player.v) return;
-  // Otobüse yer: gövde ve önündeki 6 m boş olmalı (hareket edebilsin)
+// Otobüse yer: gövde ve önündeki 6 m boş olmalı (hareket edebilsin). Dönüş: [x, z, rot] ya da null
+function otobusYeri() {
   const roomy = (x, z, r) => !blockedBus(x, z, r) && !blockedBus(x + Math.sin(r) * 6, z + Math.cos(r) * 6, r);
-  if (v === 3 && !roomy(player.x, player.z, player.rot)) {
-    // Otobüsü yakındaki ilk boş yere koy
-    let spot = null;
-    for (let rad = 3; rad <= 60 && !spot; rad += 3) for (let a = 0; a < 16 && !spot; a++) for (let q = 0; q < 4 && !spot; q++) {
-      const x = player.x + Math.cos((a / 16) * Math.PI * 2) * rad, z = player.z + Math.sin((a / 16) * Math.PI * 2) * rad, r = player.rot + (q * Math.PI) / 2;
-      if (roomy(x, z, r)) spot = [x, z, r];
-    }
-    if (!spot) { sysMsg('Yakında otobüse yer yok; daha açık bir yere git.'); return; }
-    [player.x, player.z, player.rot] = spot;
+  if (roomy(player.x, player.z, player.rot)) return [player.x, player.z, player.rot];
+  for (let rad = 3; rad <= 60; rad += 3) for (let a = 0; a < 16; a++) for (let q = 0; q < 4; q++) {
+    const x = player.x + Math.cos((a / 16) * Math.PI * 2) * rad, z = player.z + Math.sin((a / 16) * Math.PI * 2) * rad, r = player.rot + (q * Math.PI) / 2;
+    if (roomy(x, z, r)) return [x, z, r];
   }
+  return null;
+}
+// Araç değiştir. Sunuculu oyunda binmek Kampüs Kuruşu ister: önce sunucuya sorulur, onay gelince binilir; inmek her zaman serbest
+let aracBekle = 0, aracSofor = 0;
+function setMode(v, sofor = 0) {
+  if (!playing || v === player.v) return;
+  if (SOLO || !myId) return modUygula(v);
+  if (v === 0) { net.send({ t: 'arac', v: 0 }); return modUygula(0); }
+  if (v === 3 && !otobusYeri()) { sysMsg('Yakında otobüse yer yok; daha açık bir yere git.'); return; }
+  if (aracBekle) return;
+  aracBekle = v; aracSofor = sofor;
+  setTimeout(() => { if (aracBekle === v) aracBekle = 0; }, 5000);
+  net.send({ t: 'arac', v, ...(v === 4 ? { sofor } : {}) });
+}
+// Sunucu aracı bitirdi (para bitti ya da bağlantı yenilendi): halıdaysan yavaşça in, değilsen hemen yürü
+function aractanIn() {
+  if (player.v === 2) player.inis = true;
+  else if (player.v !== 0) modUygula(0);
+}
+function modUygula(v) {
+  if (!playing || v === player.v) return;
+  if (v === 3) { const spot = otobusYeri(); if (!spot) { sysMsg('Yakında otobüse yer yok; daha açık bir yere git.'); return; } [player.x, player.z, player.rot] = spot; }
+  player.inis = false;
   const was = player.v;
   if (was === 4) { // ringden in: kapı tarafına (sağa) in
     const rx = -Math.cos(player.rot), rz = Math.sin(player.rot);
@@ -170,6 +189,7 @@ function setMode(v) {
   for (const b of document.querySelectorAll('#modes button')) b.setAttribute('aria-pressed', String(+b.dataset.v === (v === 4 ? 0 : v)));
   updateFlyButtons(v);
   $('vc-icon').textContent = MODE_ICON[v];
+  cuzdan?.halida(v === 2);
   lastState = '';
 }
 const fly = { up: false, down: false };
@@ -203,12 +223,14 @@ addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     if (decor?.isOpen()) { e.preventDefault(); decor.close(); canvas.focus(); return; }
     if (arkadas?.isOpen()) { e.preventDefault(); arkadas.close(); return; }
+    if (cuzdan?.isOpen()) { e.preventDefault(); cuzdan.close(); return; }
     if (!$('places').hidden) { e.preventDefault(); togglePlaces(false); return; }
   }
   if (e.key === 'Enter') { e.preventDefault(); openChat(true); $('chat-input').focus(); return; }
   if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMap(); return; }
   if (e.key === 'g' || e.key === 'G') { e.preventDefault(); togglePlaces(); return; }
   if (e.key === 'f' || e.key === 'F') { e.preventDefault(); arkadas?.toggle(); return; }
+  if ((e.key === 'k' || e.key === 'K') && !SOLO) { e.preventDefault(); cuzdan?.toggle(); return; }
   if (e.key === ' ') { e.preventDefault(); if (player.v === 0 && player.jy === 0 && !kutuphane.oturuyor()) player.vy = 5.2; }
   if (/^Digit[1-4]$/.test(e.code)) { setMode(+e.code[5] - 1); return; }
   if (e.code === 'KeyE') { promptAct?.(); return; }
@@ -278,7 +300,7 @@ function updatePlayer(dt) {
   const mag = Math.min(1, Math.hypot(fw, rt));
   const run = keys.has('ShiftLeft') || keys.has('ShiftRight') || Math.hypot(joy.x, joy.y) > 0.95;
   const v = player.v;
-  let speed = 0, pitch = 0;
+  let speed = 0, pitch = 0, inisBitti = false;
   if (v === 4) {
     // Yolcu: başka bir oyuncunun sürdüğü ringde
     const o = others.get(player.bus);
@@ -319,11 +341,12 @@ function updatePlayer(dt) {
         if (!tryMove(fx * k, fz * k, (x, z) => world.isBlocked(x, z, 0.5))) player.vel = 0;
       } else {
         // Halı: Boşluk/▲ yüksel, C/▼ alçal; binaların üstünden geçer, çatının içine gömülmez
-        const up = (keys.has('Space') || fly.up ? 1 : 0) - (keys.has('KeyC') || keys.has('ControlLeft') || fly.down ? 1 : 0);
+        const up = player.inis ? -0.6 : (keys.has('Space') || fly.up ? 1 : 0) - (keys.has('KeyC') || keys.has('ControlLeft') || fly.down ? 1 : 0); // para bitince yavaşça iner
         const g0 = world.heightAt(player.x, player.z), floor0 = Math.max(g0, world.topAt(player.x, player.z)) + 0.6;
         player.fy = THREE.MathUtils.clamp(player.fy + up * 7 * dt, floor0, g0 + 220);
         if (!tryMove(fx * k, fz * k, (x, z) => world.topAt(x, z) > player.fy - 0.4)) player.vel *= 0.5;
         player.fy = Math.max(player.fy, Math.max(world.heightAt(player.x, player.z), world.topAt(player.x, player.z)) + 0.6);
+        if (player.inis && player.fy <= floor0 + 0.05) inisBitti = true;
       }
       speed = Math.abs(player.vel);
     }
@@ -358,6 +381,7 @@ function updatePlayer(dt) {
   me.group.rotation.y = player.rot; me.group.rotation.x = pitch;
   me.animate(dt, v === 0 && player.jy > 0 ? 0 : speed);
   meEnt.veh?.update(dt, speed);
+  if (inisBitti) { modUygula(0); sysMsg('🧞 Halı yere indi.'); }
 }
 
 function updateCamera(dt) {
@@ -444,6 +468,7 @@ function addOther(p) {
   const o = { id: p.id, kod: p.kod || '', onay: p.onay === true, a, veh: null, v: -1, name: p.name, fak, tag, bubble, bubbleUntil: 0, altin: p.altin === true, x: p.x ?? 0, z: p.z ?? 0, r: p.r ?? 0, tx: p.x ?? 0, tz: p.z ?? 0, tr: p.r ?? 0, m: 0, h: p.h ?? 0, th: p.h ?? 0 };
   others.set(p.id, o);
   setRide(o, VEH_OK(p.v));
+  if (p.aks) a.setAks(p.aks, FAKULTE_MAP[fak]?.renk);
   if (p.puan) ring.setPuan(o, p.puan);
 }
 const VEH_OK = (v) => (Number.isInteger(v) && v >= 0 && v <= 4 ? v : 0);
@@ -465,6 +490,7 @@ function updateOthers(dt) {
 let myId = null, myName = '', myFak = VARSAYILAN_FAKULTE;
 let decor = null; // ağaç süsleme (aşağıda kurulur)
 let arkadas = null; // arkadaşlar ve DM (aşağıda kurulur)
+let cuzdan = null; // Kampüs Kuruşu cüzdanı ve dükkân (aşağıda kurulur)
 // Statik barındırmada (GitHub Pages) sunucu yok: tek kişilik çalış. ?sunucu=wss://... ile bir sunucuya bağlanılabilir.
 const SERVER = new URLSearchParams(location.search).get('sunucu');
 const SOLO = !SERVER && (/\.github\.io$/.test(location.hostname) || location.protocol === 'file:' || new URLSearchParams(location.search).has('tek'));
@@ -472,7 +498,7 @@ const net = new Net({
   server: SERVER && /^wss?:\/\//.test(SERVER) ? SERVER : null,
   onStatus(s) {
     const pill = $('online'); pill.dataset.state = s;
-    if (s !== 'online') { $('online-count').textContent = s === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı'; for (const id of [...others.keys()]) removeOther(id); kutuphane?.reset(); arkadas?.onReset(); }
+    if (s !== 'online') { $('online-count').textContent = s === 'connecting' ? 'Bağlanıyor…' : 'Çevrimdışı'; for (const id of [...others.keys()]) removeOther(id); kutuphane?.reset(); arkadas?.onReset(); cuzdan?.reset(); }
   },
   onMessage(m) {
     if (m.t === 'welcome') {
@@ -483,7 +509,9 @@ const net = new Net({
       if (Array.isArray(m.orn)) decor?.setAll(m.orn);
       if (m.zone) world.setZone(m.zone);
       if ('wind' in m) ruzgar.setStorm(m.wind);
+      cuzdan.welcome(m); fiyatYaz(); aracBekle = 0; aractanIn(); // yeni bağlantıda sunucu araç oturumunu bilmez: in
       sysMsg('Kampüse bağlandın. Merhaba de! 👋');
+      if (giris.davetHali()) { sysMsg(`🎁 Davetle geldin: ${Math.round(giris.davetHali() / 60000)} dk ücretsiz uçan halı süren var (3 tuşu). Öğrenci mailini doğrularsan 5 dk'ya tamamlanır!`); }
     } else if (m.t === 'join') { addOther(m.p); arkadas?.onJoin(others.get(m.p.id)); updateCount(); sysMsg(`${m.p.name} kampüse geldi.`); }
     else if (m.t === 'leave') { const o = others.get(m.id); if (o) sysMsg(`${o.name} ayrıldı.`); removeOther(m.id); kutuphane.onLeave(m.id); arkadas?.onLeave(m.id); updateCount(); }
     else if (m.t === 'snap') {
@@ -515,6 +543,18 @@ const net = new Net({
     else if (m.t === 'mail_durum') arkadas?.onMailDurum(m);
     else if (m.t === 'onay') arkadas?.onOnay(m);
     else if (m.t === 'sys') sysMsg(m.text);
+    else if (m.t === 'kk') { cuzdan.onKk(m); fiyatYaz(); }
+    else if (m.t === 'aks') { const o = others.get(m.id); if (o) o.a.setAks(m.aks, FAKULTE_MAP[o.fak]?.renk); }
+    else if (m.t === 'arac_tamam') {
+      if (m.v && m.v === aracBekle) { aracBekle = 0; if (m.v === 4) player.bus = aracSofor; modUygula(m.v); }
+      if (m.text) sysMsg(m.text);
+    } else if (m.t === 'arac_red') { if (m.v === aracBekle) aracBekle = 0; sysMsg(`💸 ${m.text} Cüzdanına bak (K).`); }
+    else if (m.t === 'arac_bitti') { if (!aracBekle) aractanIn(); if (m.text) sysMsg(m.text); }
+    else if (m.t === 'kk_uyari') sysMsg(`💸 Bakiyen bitti! ${m.sn} sn içinde para kazanmazsan ${ARAC[m.v]?.ad || 'araç'} ${m.v === 2 ? 'yavaşça yere iner' : 'durur'}.`);
+    else if (m.t === 'harca_tamam') harcaTamam(m);
+    else if (m.t === 'harca_red') { mamaHedef = null; sysMsg(`💸 ${m.text}`); }
+    else if (m.t === 'dm_izin_istek') arkadas?.onDmIzinIstek(m);
+    else if (m.t === 'dm_izin') arkadas?.onDmIzin(m);
     else if (m.t === 'error') {
       sysMsg(m.text);
       if (m.oturum) { net.wanted = false; giris.temizle(); setTimeout(() => location.reload(), 2500); } // oturum geçersiz: giriş ekranına dön
@@ -609,12 +649,13 @@ if (new URLSearchParams(location.search).has('test')) window.__ruzgar = ruzgar; 
 // ---------- Kütüphane: yer kapma ve Pomodoro ----------
 const kutuphane = createKutuphane({ scene, world, player, avatar: me, meTag, others, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg });
 // ---------- Emote'lar, sahalarda top, Yıldız Parçaları, Ortabahçe sahnesi ----------
-const emote = createEmote({ player, avatar: me, meTag, others, myId: () => myId, playing: () => playing, solo: SOLO, send: (m) => net.send(m), engel: () => kutuphane.oturuyor() || Boolean(decor?.isOpen()) });
+const emote = createEmote({ player, avatar: me, meTag, others, myId: () => myId, playing: () => playing, solo: SOLO, send: (m) => net.send(m), sahip: (k) => SOLO || Boolean(cuzdan?.sahip(k)), engel: () => kutuphane.oturuyor() || Boolean(decor?.isOpen()) });
 const top = createTop({ scene, world, data, player, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg });
 function altinYap(ent) { ent.altin = true; const v = ent.v; ent.v = -1; setRide(ent, v); }
 const yildiz = createYildiz({ scene, world, player, sysMsg, altinAc: () => { altinYap(meEnt); if (!SOLO && myId) net.send({ t: 'altin' }); } });
 meEnt.altin = yildiz.altin();
-arkadas = createArkadas({ others, player, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg, teleport, onOpen: () => togglePlaces(false), onClose: () => canvas.focus(), $ });
+arkadas = createArkadas({ others, player, myId: () => myId, solo: SOLO, send: (m) => net.send(m), sysMsg, teleport, onOpen: () => { togglePlaces(false); cuzdan?.close(); }, onClose: () => canvas.focus(), $ });
+cuzdan = createCuzdan({ solo: SOLO, send: (m) => net.send(m), sysMsg, $, onAks: (aks) => me.setAks(aks, FAKULTE_MAP[myFak]?.renk), onOpen: () => { togglePlaces(false); arkadas?.close(); }, onClose: () => canvas.focus(), onTik: () => fiyatYaz() });
 net.ekstra = () => ({ altin: yildiz.altin(), ...arkadas.helloEkstra(), token: giris.token() });
 const sahne = createSahne({ scene, world, camera, sharedNow, playing: () => playing, sysMsg });
 createAKapisi({ scene, world, data });
@@ -651,7 +692,7 @@ function updatePrompt() {
         const d = Math.hypot(o.x + fx * u - player.x, o.z + fz * u - player.z);
         if (d < bd) { bd = d; best = id; }
       }
-      if (best !== null) { const o = others.get(best); text = `🚌 E: ${o.name} adlı oyuncunun ringine bin`; act = () => { player.bus = best; setMode(4); }; }
+      if (best !== null) { const o = others.get(best); text = `🚌 E: ${o.name} adlı oyuncunun ringine bin`; act = () => { if (SOLO || !myId) player.bus = best; setMode(4, best); }; }
     }
     // Süs ağacı: yanına gelince süsleme paneli
     if (!text && player.v <= 2 && decor) {
@@ -668,7 +709,7 @@ function updatePrompt() {
     if (!text && player.v === 0 && yemek.yakin(player.x, player.z)) {
       const og = yemek.acikOgun();
       if (yemek.aktif()) text = `🍲 Karnın tok · ${yemek.kalan()} sn daha hızlısın`;
-      else if (og) { text = `🍲 E: ${og.ad.toLowerCase()} yemeğini al`; act = () => { yemek.al(); sysMsg('🍲 Afiyet olsun! 90 saniye boyunca daha hızlı yürüyorsun.'); }; }
+      else if (og) { text = `🍲 E: ${og.ad.toLowerCase()} yemeğini al${SOLO ? '' : ` (${YEMEK_UCRET} KK)`}`; act = () => { if (SOLO || !myId) yemekYe(); else net.send({ t: 'harca', sey: 'yemek' }); }; }
       else text = '🍽 Yemekhane kapalı · öğle 11:30, akşam 17:00 (kampüs saati)';
     }
     // Sahadaki top: E ile şut / potaya at
@@ -677,8 +718,10 @@ function updatePrompt() {
     if (!text && player.v === 0) {
       const h = kediler.yakin(player.x, player.z);
       if (h) {
-        text = kediler.takipte(h) ? `${kediler.simge(h)} ${h.ad} peşinde · E: bir daha sev` : `${kediler.simge(h)} E: ${kediler.ismi(h)} sev`;
-        act = () => { const ilk = !kediler.takipte(h); kediler.sev(h); if (ilk) sysMsg(`${kediler.simge(h)} ${h.ad} ${h.tur === 'kopek' ? 'kuyruğunu salladı' : 'mırladı'} ve 1 dakika seni takip edecek.`); };
+        const mamaVar = !SOLO && myId && kediler.takipte(h); // peşindeyken mama ver: 5 dk takip
+        text = mamaVar ? `${kediler.simge(h)} ${h.ad} peşinde · E: mama ver (${MAMA_UCRET} KK, 5 dk peşinden gelir)` : kediler.takipte(h) ? `${kediler.simge(h)} ${h.ad} peşinde · E: bir daha sev` : `${kediler.simge(h)} E: ${kediler.ismi(h)} sev`;
+        act = mamaVar ? () => { mamaHedef = h; net.send({ t: 'harca', sey: 'mama' }); }
+          : () => { const ilk = !kediler.takipte(h); kediler.sev(h); if (ilk) sysMsg(`${kediler.simge(h)} ${h.ad} ${h.tur === 'kopek' ? 'kuyruğunu salladı' : 'mırladı'} ve 1 dakika seni takip edecek.`); };
       }
     }
     // Kütüphane bankları: otur / kalk
@@ -689,6 +732,24 @@ function updatePrompt() {
   $('prompt').disabled = !act;
 }
 $('prompt').addEventListener('click', () => { promptAct?.(); canvas.focus(); });
+// Paralı küçük işler: sunucu ücreti kesince yapılır
+let mamaHedef = null;
+function yemekYe() { yemek.al(); sysMsg('🍲 Afiyet olsun! 90 saniye boyunca daha hızlı yürüyorsun.'); }
+function harcaTamam(m) {
+  if (m.sey === 'yemek') yemekYe();
+  else if (m.sey === 'mama' && mamaHedef) { const h = mamaHedef; mamaHedef = null; kediler.sev(h, MAMA_TAKIP_MS); sysMsg(`${kediler.simge(h)} ${h.ad} mamasını yedi; 5 dakika boyunca peşinden gelecek.`); }
+}
+// Araç düğmelerinde fiyat (halı: ücretsiz süre varsa onu gösterir)
+function fiyatYaz() {
+  if (SOLO) return;
+  for (const b of document.querySelectorAll('#modes button')) {
+    const v = +b.dataset.v, a = ARAC[v]; if (!a) continue;
+    let f = b.querySelector('.fiyat'); if (!f) { f = document.createElement('span'); f.className = 'fiyat'; b.appendChild(f); }
+    const bedava = v === 2 && cuzdan?.haliMs() > 0;
+    const sn = Math.ceil(cuzdan?.haliMs() / 1000);
+    f.textContent = bedava ? `ücretsiz ${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}` : `${a.acilis} KK${a.dakika ? ` +${a.dakika}/dk` : ''}`;
+  }
+}
 for (const b of document.querySelectorAll('#modes button')) b.addEventListener('click', () => { setMode(+b.dataset.v); canvas.focus(); });
 for (const [id, k] of [['fly-up', 'up'], ['fly-down', 'down']]) {
   const el = $(id);
@@ -792,7 +853,7 @@ for (const p of world.places) {
   b.textContent = p.name; b.onclick = () => { teleport(p.x, p.z, p.yaw ?? null); togglePlaces(false); };
   li.appendChild(b); placesList.appendChild(li);
 }
-function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; if (!el.hidden) arkadas?.close(); else canvas.focus(); }
+function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; if (!el.hidden) { arkadas?.close(); cuzdan?.close(); } else canvas.focus(); }
 $('places-btn').addEventListener('click', () => togglePlaces());
 $('places-close').addEventListener('click', () => togglePlaces(false));
 

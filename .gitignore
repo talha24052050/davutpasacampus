@@ -4,3 +4,4 @@ public/bundle.js
 .env
 .DS_Store
 kayit/
+public/bundle.js.map

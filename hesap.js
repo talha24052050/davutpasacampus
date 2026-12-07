@@ -14,7 +14,7 @@ const KILIT_DENEME = 5, KILIT_MS = 5 * 60000;
 const MAIL_KOD_MS = 15 * 60000, MAIL_ARALIK_MS = 60000, MAIL_GUNLUK = 8, MAIL_DENEME = 5;
 const OTURUM_MAX = 10;
 
-const kadKey = (k) => k.toLocaleLowerCase('tr').replace(/ı/g, 'i'); // ALI, Ali, alı, ali aynı hesap sayılır (benzer adla taklit olmasın)
+export const kadKey = (k) => k.toLocaleLowerCase('tr').replace(/ı/g, 'i'); // ALI, Ali, alı, ali aynı hesap sayılır (benzer adla taklit olmasın)
 const ozet = (s) => createHash('sha256').update(s).digest('hex');
 const scryptAsync = (pw, salt) => new Promise((ok, no) => scrypt(pw, salt, 64, SCRYPT, (e, k) => (e ? no(e) : ok(k))));
 export const maskeMail = (m) => (m ? m.replace(/^(.)(.*)(@.*)$/, (_, a, b, c) => a + '*'.repeat(Math.min(b.length, 6)) + c) : null);
@@ -158,7 +158,7 @@ export function createHesaplar(dosya) {
     return bilgi(h, yeniOturum(h));
   }
 
-  return { kayit, giris, oturumBul, cikis, mailKodu, mailOnayla, sifreKodu, sifreSifirla, hesap: (key) => veri.k[key] };
+  return { kayit, giris, oturumBul, cikis, mailKodu, mailOnayla, sifreKodu, sifreSifirla, hesap: (key) => veri.k[key], hepsi: () => Object.entries(veri.k), kaydet };
 }
 
 // ---------- Mail gönderimi ----------

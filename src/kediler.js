@@ -138,7 +138,7 @@ export function createKediler({ scene, world, sharedNow }) {
     },
     list,
     yakin(x, z) { let best = null, bd = 2.6; for (const h of list) { const d = Math.hypot(h.x - x, h.z - z); if (d < bd) { bd = d; best = h; } } return best; },
-    sev(h) { kalpCikar(h); h.takip = performance.now() + TAKIP_MS; h.don = false; },
+    sev(h, ms = TAKIP_MS) { kalpCikar(h); h.takip = Math.max(h.takip, performance.now() + ms); h.don = false; },
     // Türkçe belirtme hâli: Tekir'i, Pamuk'u, Paşa'yı, Çomar'ı
     ismi(h) { const v = (h.ad.toLocaleLowerCase('tr').match(/[aeıioöuü]/g) || ['a']).pop(), e = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[v] || 'ı'; return `${h.ad}'${/[aeıioöuü]$/i.test(h.ad) ? 'y' : ''}${e}`; },
     simge: (h) => (h.tur === 'kopek' ? '🐶' : '🐱'),

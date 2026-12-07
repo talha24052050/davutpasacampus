@@ -19,12 +19,16 @@ function hesapIstegi(url, msg) {
 export function createGiris({ $, solo, wsUrl, store }) {
   let token = null, kad = null;
   try { token = localStorage.getItem(TOKEN_KEY); kad = localStorage.getItem(KAD_KEY); } catch { /* kapalı */ }
-  let mod = 'giris';
+  // ?davet=KOD ile gelen: kayıt sekmesi açık, kod dolu
+  const davetUrl = (new URLSearchParams(location.search).get('davet') || '').trim().toUpperCase();
+  let mod = davetUrl && !token ? 'kayit' : 'giris', davetHali = 0;
   const blok = $('hesap'), formAlan = $('hesap-form'), acikAlan = $('hesap-acik'), hataEl = $('name-error');
   const kadInp = $('kad'), sifreInp = $('sifre'), sifre2Alan = $('sifre2-alan'), sifre2Inp = $('sifre2');
   const modBtn = [...document.querySelectorAll('#hesap .htab')];
   const sifirlaAlan = $('sifirla-alan'), sifirlaKod = $('sifirla-kod'), sifirlaGonder = $('sifirla-gonder'), sifirlaBilgi = $('sifirla-bilgi'), unuttumBtn = $('sifre-unuttum');
   const sifreEtiket = document.querySelector('label[for="sifre"]');
+  const davetAlan = $('davet-alan'), davetInp = $('davet');
+  if (/^[A-Z2-9]{6}$/.test(davetUrl)) davetInp.value = davetUrl;
 
   function yaz() {
     blok.hidden = solo;
@@ -33,6 +37,7 @@ export function createGiris({ $, solo, wsUrl, store }) {
     formAlan.hidden = girisli; acikAlan.hidden = !girisli;
     $('hesap-ad').textContent = kad || '';
     sifre2Alan.hidden = mod === 'giris';
+    davetAlan.hidden = mod !== 'kayit';
     sifirlaAlan.hidden = sifirlaBilgi.hidden = mod !== 'sifirla';
     sifreEtiket.textContent = mod === 'sifirla' ? 'Yeni şifre' : 'Şifre';
     unuttumBtn.textContent = mod === 'sifirla' ? '← Girişe dön' : 'Şifremi unuttum';
@@ -73,10 +78,12 @@ export function createGiris({ $, solo, wsUrl, store }) {
     const kod = sifirlaKod.value.replace(/\D/g, '');
     if (mod === 'sifirla' && kod.length !== 6) { hataEl.textContent = 'Önce "Kod gönder" ile mailine gelen 6 haneli kodu gir.'; sifirlaKod.focus(); return null; }
     hataEl.textContent = mod === 'kayit' ? 'Hesap açılıyor…' : mod === 'sifirla' ? 'Şifre değiştiriliyor…' : 'Giriş yapılıyor…';
-    const r = await hesapIstegi(wsUrl(), mod === 'sifirla' ? { t: 'sifre_yeni', kad: k, kod, sifre: s } : { t: mod, kad: k, sifre: s });
+    const davet = davetInp.value.trim().toUpperCase();
+    if (mod === 'kayit' && davet && !/^[A-Z2-9]{6}$/.test(davet)) { hataEl.textContent = 'Davet kodu 6 karakter olmalı (ya da boş bırak).'; davetInp.focus(); return null; }
+    const r = await hesapIstegi(wsUrl(), mod === 'sifirla' ? { t: 'sifre_yeni', kad: k, kod, sifre: s } : { t: mod, kad: k, sifre: s, ...(mod === 'kayit' && davet ? { davet } : {}) });
     if (r.hata || !r.token) { hataEl.textContent = r.hata || 'Giriş yapılamadı.'; return null; }
     hataEl.textContent = '';
-    token = r.token; kad = r.kad;
+    token = r.token; kad = r.kad; davetHali = r.davetHali || 0;
     try { localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(KAD_KEY, kad); } catch { /* kapalı */ }
     sifreInp.value = ''; sifre2Inp.value = ''; sifirlaKod.value = '';
     if (mod === 'sifirla') { mod = 'giris'; }
@@ -84,5 +91,5 @@ export function createGiris({ $, solo, wsUrl, store }) {
     return kad;
   }
 
-  return { hazirla, token: () => token, kad: () => kad, temizle };
+  return { hazirla, token: () => token, kad: () => kad, temizle, davetHali: () => davetHali };
 }
