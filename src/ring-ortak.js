@@ -3,7 +3,7 @@
 export const DURAK_YAKIN = 20; // otobüs durağa bu kadar yakınsa "durakta" sayılır (m)
 export const DUR_HIZ = 1.5; // bu hızın altında otobüs "durmuş" sayılır (m/sn)
 export const YOLCU_YAKIN = 8; // yolcu ile otobüs arası en fazla (m)
-export const TEPKILER = ['İnecek var! 🙋', 'Kaptan orta kapı! 🚪'];
+export const TEPKILER = ['İnecek var! 🙋', 'Kaptan orta kapı! 🚪', 'Dıt dıt! 📯']; // 2: şoförün kornası
 export const TEPKI_ARALIK = 2500; // ms
 
 export function yakinDurak(duraklar, x, z) {

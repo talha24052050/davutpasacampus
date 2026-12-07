@@ -128,4 +128,6 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Figürlerde gövde+baş+saç+gözler köşe renkli tek parça (10 → 6 parça). Yürürken baş da gövdeyle birlikte 4 cm yaylanıyor (eskiden yalnız gövde).
 - Ölçüm (aynı nokta, Ortabahçe'den yerden bakış): kare başına üçgen ~927 bin → ~501 bin, çizim çağrısı 416 → 398. Karolama çağrı sayısını biraz artırıyor, üçgeni azaltıyor; telefonda hangisinin baskın olduğu denenmedi.
 - Ortabahçe sahnesi: hareketsiz kutular köşe renkli tek parça (22 → 12 parça; yanıp sönen 6 lamba ve titreşen 4 hoparlör zarı ayrı). Kedi/köpek: gövde+sırt bir, baş+burun+göz+kulak bir parça (~15 → 7). Baş artık burnu, gözü ve kulağıyla birlikte dönüyor (eskiden yalnız baş küpü dönüyordu). Kedi gözleri artık ışıktan etkileniyor (eskiden her zaman parlak), gölgede biraz koyulaşabilir.
-- Bu adımdan sonra Ortabahçe ölçümü: çizim çağrısı 398 → 337. Araçlar (scooter, halı, ring) birleştirilmedi.
+- Bu adımdan sonra Ortabahçe ölçümü: çizim çağrısı 398 → 337.
+- Araçlar: düz renkli parçalar köşe renkli birleştirildi (src/birlestir.js renkliBirlestir). Scooter 7 → 2-3, halı püskülleri 12 → 1, ring otobüsünde iç mekân + çatı + ayna + lamba + tekerlekler birkaç ağa indi (dokulu gövde ve LED tabelalar ayrı). Ölçüm sayısı alınmadı, yalnız görüntü kontrol edildi (scooter, halı, otobüs).
+- Ring kornası (H) baştan beri çalışmıyordu: yazısı listede yoktu, düğmede "undefined" görünüyor ve diğer oyunculara balon gitmiyordu. Düzeltildi ("Dıt dıt! 📯"); çok oyunculu ortamda başka bir oyuncunun duyduğu denenmedi.

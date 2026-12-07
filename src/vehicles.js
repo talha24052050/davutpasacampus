@@ -1,6 +1,7 @@
 // Araç modelleri: scooter, uçan halı, ring otobüsü. Hepsi +z yönüne bakar, tabanı y=0'dadır.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { renkliBirlestir } from './birlestir.js';
 
 const mats = new Map();
 const M = (c, extra) => { const k = c + JSON.stringify(extra || {}); if (!mats.has(k)) mats.set(k, new THREE.MeshLambertMaterial({ color: c, ...extra })); return mats.get(k); };
@@ -17,6 +18,7 @@ export function makeScooter(altin = false) {
   box(g, 0.12, 0.05, 0.08, '#fff7c2', 0, 1.0, 0.58, { emissive: '#665d22' }); // far
   wheel(g, 0.11, 0.06, '#151515', 0, 0.11, 0.46);
   wheel(g, 0.11, 0.06, '#151515', 0, 0.11, -0.44);
+  renkliBirlestir(g); // 7 parça → 2-3 (ışıyan far ve altın gövde ayrı)
   return { group: g, update() {} };
 }
 
@@ -50,6 +52,7 @@ export function makeCarpet(altin = false) {
   m.position.y = 0.05; m.castShadow = true; g.add(m);
   // Püsküller
   for (const z of [-1.15, 1.15]) for (let i = 0; i < 6; i++) box(g, 0.04, 0.02, 0.14, '#e0b04a', -0.62 + i * 0.25, 0.05, z + Math.sign(z) * 0.07);
+  renkliBirlestir(g); // 12 püskül → 1 (dalgalanan halı dokulu olduğu için ayrı kalır)
   let t = 0;
   return {
     group: g,
@@ -290,5 +293,6 @@ export function makeBus() {
     wheel(g, 0.3, 0.32, '#8d9196', s * (W / 2 - 0.19), wr, z);
     wheel(g, 0.12, 0.34, '#55595e', s * (W / 2 - 0.19), wr, z);
   }
+  renkliBirlestir(g); // iç mekân, çatı, ayna, lamba ve tekerlekler: ~45 parça → birkaç ağ
   return { group: g, update() {} };
 }
