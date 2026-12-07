@@ -159,3 +159,8 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - **Yıldız Teknik Store (`663853431`):** Ocak 2025 Yandex Maps fotoğraflarına göre (2 kat, açık gri beton panel cephe, koyu gri yatay fuga şeritleri, iki katlı cam vitrin) güncellendi.
 - **Academic Lounge (`663491892` + önündeki `662567621` veranda örtüsü):** Ocak 2025 Yandex Maps fotoğraflarına göre (koyu antrasit çelik/cam pavyon, açık gri beton yan duvar, kırmızı tenteli/saçaklı ön veranda) güncellendi.
 - **2024+ fotoğrafı bulunmadığı için dokunulmayanlar:** Topraksız Tarım Serası (`900899685`), Tarihi Hamam (`624676667`), Merkez Kütüphanesi (`1389339349`), Eskafe (`1035200147`).
+
+## Arkadaş PR'ı (#1) incelemesi (7 Aralık)
+- Denendi: derleme, sayfa hatasız açılıyor, gzip/ETag çalışıyor, bozuk mesaj testi (sunucu ayakta kaldı), arkadaşlık isteği → kabul → DM akışı, arkadaş olmayana DM engeli, DM'deki HTML düz metin gösteriliyor, A Kapısı görüntüsü düzgün.
+- **Bilinen sınır (hesap sistemi olmadığı için):** arkadaş kodu herkese açık (`pub()` içinde `kod`) ve kodu istemci kendisi bildiriyor. Bir oyuncu çıkınca başka biri onun kodunu alıp onun arkadaşlarına "o kişiymiş gibi" DM atabiliyor (test edildi). Çözüm: kodu yalnızca arkadaşlara göstermek ve kodun yanında tarayıcıda saklanan gizli bir anahtar (sır) istemek.
+- Telefonda ve çok oyunculu gerçek kullanımda denenmedi.
