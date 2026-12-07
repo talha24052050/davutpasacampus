@@ -26,7 +26,7 @@ renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('viewport').appendChild(renderer.domElement);
 const scene = new THREE.Scene();
-scene.fog = new THREE.Fog(0x9ccbf0, 250, 1300);
+scene.fog = new THREE.Fog(0x9ccbf0, 1100, 3200); // kampüs içinde pus olmasın; yalnızca ufuk çizgisini yumuşatır
 const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 6000);
 const hemi = new THREE.HemisphereLight(0xdfefff, 0x8a8170, 1.6);
 const sun = new THREE.DirectionalLight(0xfff3dd, 2.4);
