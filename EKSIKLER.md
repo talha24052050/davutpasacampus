@@ -174,6 +174,13 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Arkadaş kodu artık hesaptan türetiliyor; önceki tarayıcı-anahtarı (`ytu.sir`) kaldırıldı. Eski kodlar bir kez daha değişir.
 - **Mail gönderimi gerçek bir SMTP hesabı ister** (`SMTP_URL`, `MAIL_FROM`; README'de). Ayarlanmadan kod yalnızca sunucu konsoluna yazılır; yani şu an gerçek öğrenciler kodu alamaz. YTÜ mail sunucusunun dış maillerin spam'e düşürüp düşürmediği denenmedi.
 - Güvenlik önlemleri: scrypt (N=16384), aynı anda en fazla 4 özet hesabı, hesap başına 5 yanlış şifrede 5 dk kilit, IP başına 10 dakikada 20 giriş/kayıt (tünel arkasında `cf-connecting-ip`), mail kodu 15 dk geçerli / 5 deneme / dakikada 1 / günde 8, bir mail tek hesapta doğrulanabilir. ALI/Ali/alı/ali aynı kullanıcı adı sayılır.
-- Eksik: şifre sıfırlama yok (unutan yeni hesap açmalı), hesap silme yok, şifre değiştirme yok; oturum anahtarı süresiz (çıkış yapınca geçersiz olur, hesap başına son 10 oturum tutulur).
+- Eksik: hesap silme yok, oyun içinden şifre değiştirme yok (şifre sıfırlamayla değiştirilebilir); oturum anahtarı süresiz (çıkış yapınca geçersiz olur, hesap başına son 10 oturum tutulur).
 - `kayit/hesaplar.json` düz JSON dosyası; çok sayıda kullanıcıda (binler) bir veritabanına geçmek gerekir. Yedeklenmeli.
 - Uçtan uca test (21 kontrol) ve tarayıcıda kayıt → mail kodu → onay rozeti denendi. Telefonda ve gerçek SMTP ile denenmedi.
+
+## Şifre sıfırlama (7 Aralık)
+- Giriş ekranında "Şifremi unuttum": kullanıcı adı → "Kod gönder" → hesabın **doğrulanmış öğrenci mailine** 6 haneli kod → yeni şifre. Sıfırlanınca o hesabın bütün eski oturumları kapanır, kilit açılır ve oyuna doğrudan girilir.
+- **Maili doğrulanmamış hesapların şifresi sıfırlanamaz** (başka kanıt yok). Ekranda bu yazıyor; bu kişiler yeni hesap açmalı.
+- Hesap var mı yok mu belli olmasın diye "Kod gönder" her durumda aynı cevabı veriyor.
+- Sınırlar: kod 15 dk geçerli, 5 yanlış denemede geçersiz, tek kullanımlık, dakikada 1 / günde 5 kod; IP başına giriş sınırı burada da geçerli.
+- Test: 12 sunucu kontrolü ve tarayıcıda uçtan uca sıfırlama denendi. Gerçek SMTP ile denenmedi (kod şu an sunucu konsoluna yazılıyor).

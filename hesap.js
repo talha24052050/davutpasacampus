@@ -23,6 +23,8 @@ export function createHesaplar(dosya) {
   let veri = { k: {} }; // kadKey -> { kad, salt, hash, mail, onay, olus, oturum: [özet], kilit, hata }
   try { veri = JSON.parse(readFileSync(dosya, 'utf8')); if (!veri.k) veri = { k: {} }; console.log(`${Object.keys(veri.k).length} hesap yüklendi.`); } catch { /* henüz yok */ }
   const mailBekleyen = new Map(); // kadKey -> { mail, kodOzet, son, deneme }
+  const sifreBekleyen = new Map(); // kadKey -> { kodOzet, son, deneme }  (şifre sıfırlama)
+  const sifreGonderim = new Map(); // kadKey -> { son, gun, sayi }
   const mailGonderim = new Map(); // kadKey -> { son, gun, sayi }
 
   let saveT = null;
@@ -123,20 +125,67 @@ export function createHesaplar(dosya) {
     return { onay: true, mail: maskeMail(h.mail) };
   }
 
-  return { kayit, giris, oturumBul, cikis, mailKodu, mailOnayla, hesap: (key) => veri.k[key] };
+  // Şifre sıfırlama: kod yalnızca hesabın doğrulanmış öğrenci mailine gider. Hesabın var olup olmadığı
+  // cevaptan anlaşılmasın diye çağıran her durumda aynı mesajı gösterir ({ mail, kod } yalnızca gönderilecekse döner).
+  function sifreKodu(kad) {
+    if (typeof kad !== 'string' || kad.length > 20) return {};
+    const key = kadKey(kad), h = veri.k[key];
+    if (!h || !h.onay || !h.mail) return {};
+    const now = Date.now(), g = sifreGonderim.get(key) || { son: 0, gun: 0, sayi: 0 };
+    if (now - g.son < MAIL_ARALIK_MS) return {};
+    if (now - g.gun > 86400000) { g.gun = now; g.sayi = 0; }
+    if (g.sayi >= 5) return {};
+    g.son = now; g.sayi++; sifreGonderim.set(key, g);
+    const kod = String(randomInt(0, 1000000)).padStart(6, '0');
+    sifreBekleyen.set(key, { kodOzet: ozet('sifre:' + key + ':' + kod), son: now + MAIL_KOD_MS, deneme: 0 });
+    return { mail: h.mail, kod };
+  }
+  async function sifreSifirla(kad, kodHam, sifre) {
+    if (typeof kad !== 'string' || kad.length > 20) return { hata: 'Kod geçersiz ya da süresi dolmuş; yeniden kod iste.' };
+    const key = kadKey(kad), h = veri.k[key], b = sifreBekleyen.get(key);
+    if (!h || !b || Date.now() > b.son) { sifreBekleyen.delete(key); return { hata: 'Kod geçersiz ya da süresi dolmuş; yeniden kod iste.' }; }
+    if (typeof sifre !== 'string' || sifre.length < 8 || sifre.length > 72) return { hata: 'Yeni şifre 8–72 karakter olmalı.' };
+    const kod = String(kodHam ?? '').replace(/\D/g, '');
+    if (ozet('sifre:' + key + ':' + kod) !== b.kodOzet) {
+      if (++b.deneme >= MAIL_DENEME) { sifreBekleyen.delete(key); return { hata: 'Çok fazla yanlış kod; yeniden kod iste.' }; }
+      return { hata: `Kod yanlış (${MAIL_DENEME - b.deneme} hakkın kaldı).` };
+    }
+    sifreBekleyen.delete(key);
+    const salt = randomBytes(16);
+    const hash = await sinirli(() => scryptAsync(sifre, salt));
+    h.salt = salt.toString('base64'); h.hash = hash.toString('base64');
+    h.oturum = []; h.hata = 0; h.kilit = 0; // eski oturumların hepsi kapanır
+    return bilgi(h, yeniOturum(h));
+  }
+
+  return { kayit, giris, oturumBul, cikis, mailKodu, mailOnayla, sifreKodu, sifreSifirla, hesap: (key) => veri.k[key] };
 }
 
 // ---------- Mail gönderimi ----------
 let tasiyici = null;
-export async function mailGonder(alici, kod) {
+export async function mailGonder(alici, kod, tur = 'dogrula') {
   if (!process.env.SMTP_URL) {
-    console.log(`[mail-gelistirme] SMTP_URL ayarlı değil; ${alici} için doğrulama kodu: ${kod}`);
+    console.log(`[mail-gelistirme] SMTP_URL ayarlı değil; ${alici} için ${tur === 'sifre' ? 'şifre sıfırlama' : 'doğrulama'} kodu: ${kod}`);
     return true;
   }
   const { default: nodemailer } = await import('nodemailer');
   tasiyici ||= nodemailer.createTransport(process.env.SMTP_URL);
+  const from = process.env.MAIL_FROM || 'YTÜ Kampüs <no-reply@localhost>';
+  if (tur === 'sifre') {
+    return tasiyici.sendMail({
+      from, to: alici,
+      subject: `YTÜ Kampüs şifre sıfırlama kodun: ${kod}`,
+      text: `Merhaba,
+
+YTÜ Davutpaşa Kampüsü oyunundaki hesabının şifresini sıfırlamak için kodun: ${kod}
+
+Kod 15 dakika geçerlidir. Bu isteği sen yapmadıysan bu maili yok say; şifren değişmez.
+
+(Bu, YTÜ'nün resmî uygulaması olmayan bağımsız bir projedir.)`,
+    });
+  }
   await tasiyici.sendMail({
-    from: process.env.MAIL_FROM || 'YTÜ Kampüs <no-reply@localhost>',
+    from,
     to: alici,
     subject: `YTÜ Kampüs doğrulama kodun: ${kod}`,
     text: `Merhaba,\n\nYTÜ Davutpaşa Kampüsü oyununda öğrenci mailini doğrulamak için kodun: ${kod}\n\nKod 15 dakika geçerlidir. Bu isteği sen yapmadıysan bu maili yok sayabilirsin.\n\n(Bu, YTÜ'nün resmî uygulaması olmayan bağımsız bir projedir.)`,

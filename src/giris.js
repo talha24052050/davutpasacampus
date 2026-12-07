@@ -23,6 +23,8 @@ export function createGiris({ $, solo, wsUrl, store }) {
   const blok = $('hesap'), formAlan = $('hesap-form'), acikAlan = $('hesap-acik'), hataEl = $('name-error');
   const kadInp = $('kad'), sifreInp = $('sifre'), sifre2Alan = $('sifre2-alan'), sifre2Inp = $('sifre2');
   const modBtn = [...document.querySelectorAll('#hesap .htab')];
+  const sifirlaAlan = $('sifirla-alan'), sifirlaKod = $('sifirla-kod'), sifirlaGonder = $('sifirla-gonder'), sifirlaBilgi = $('sifirla-bilgi'), unuttumBtn = $('sifre-unuttum');
+  const sifreEtiket = document.querySelector('label[for="sifre"]');
 
   function yaz() {
     blok.hidden = solo;
@@ -30,11 +32,24 @@ export function createGiris({ $, solo, wsUrl, store }) {
     const girisli = Boolean(token && kad);
     formAlan.hidden = girisli; acikAlan.hidden = !girisli;
     $('hesap-ad').textContent = kad || '';
-    sifre2Alan.hidden = mod !== 'kayit';
-    sifreInp.autocomplete = mod === 'kayit' ? 'new-password' : 'current-password';
+    sifre2Alan.hidden = mod === 'giris';
+    sifirlaAlan.hidden = sifirlaBilgi.hidden = mod !== 'sifirla';
+    sifreEtiket.textContent = mod === 'sifirla' ? 'Yeni şifre' : 'Şifre';
+    unuttumBtn.textContent = mod === 'sifirla' ? '← Girişe dön' : 'Şifremi unuttum';
+    sifreInp.autocomplete = mod === 'giris' ? 'current-password' : 'new-password';
     for (const b of modBtn) b.setAttribute('aria-pressed', String(b.dataset.mod === mod));
   }
   for (const b of modBtn) b.addEventListener('click', () => { mod = b.dataset.mod; hataEl.textContent = ''; yaz(); (kadInp.value ? sifreInp : kadInp).focus(); });
+  unuttumBtn.addEventListener('click', () => { mod = mod === 'sifirla' ? 'giris' : 'sifirla'; hataEl.textContent = ''; yaz(); kadInp.focus(); });
+  sifirlaGonder.addEventListener('click', async () => {
+    const k = kadInp.value.trim();
+    if (!KAD_RE.test(k)) { hataEl.textContent = 'Önce kullanıcı adını yaz.'; kadInp.focus(); return; }
+    sifirlaGonder.disabled = true; hataEl.textContent = 'Gönderiliyor…';
+    const r = await hesapIstegi(wsUrl(), { t: 'sifre_kod', kad: k });
+    hataEl.textContent = r.hata || 'Bu hesapta doğrulanmış öğrenci maili varsa kod gönderildi (15 dk geçerli; spam klasörüne de bak).';
+    setTimeout(() => { sifirlaGonder.disabled = false; }, 60000);
+    sifirlaKod.focus();
+  });
   $('hesap-cikis').addEventListener('click', () => {
     if (token) hesapIstegi(wsUrl(), { t: 'cikis', token });
     temizle(); yaz(); kadInp.focus();
@@ -54,14 +69,17 @@ export function createGiris({ $, solo, wsUrl, store }) {
     const k = kadInp.value.trim(), s = sifreInp.value;
     if (!KAD_RE.test(k)) { hataEl.textContent = 'Kullanıcı adı 3–20 karakter olmalı; harf, rakam, _ ve . kullanılabilir.'; kadInp.focus(); return null; }
     if (s.length < 8) { hataEl.textContent = 'Şifre en az 8 karakter olmalı.'; sifreInp.focus(); return null; }
-    if (mod === 'kayit' && s !== sifre2Inp.value) { hataEl.textContent = 'Şifreler aynı değil.'; sifre2Inp.focus(); return null; }
-    hataEl.textContent = mod === 'kayit' ? 'Hesap açılıyor…' : 'Giriş yapılıyor…';
-    const r = await hesapIstegi(wsUrl(), { t: mod, kad: k, sifre: s });
+    if (mod !== 'giris' && s !== sifre2Inp.value) { hataEl.textContent = 'Şifreler aynı değil.'; sifre2Inp.focus(); return null; }
+    const kod = sifirlaKod.value.replace(/\D/g, '');
+    if (mod === 'sifirla' && kod.length !== 6) { hataEl.textContent = 'Önce "Kod gönder" ile mailine gelen 6 haneli kodu gir.'; sifirlaKod.focus(); return null; }
+    hataEl.textContent = mod === 'kayit' ? 'Hesap açılıyor…' : mod === 'sifirla' ? 'Şifre değiştiriliyor…' : 'Giriş yapılıyor…';
+    const r = await hesapIstegi(wsUrl(), mod === 'sifirla' ? { t: 'sifre_yeni', kad: k, kod, sifre: s } : { t: mod, kad: k, sifre: s });
     if (r.hata || !r.token) { hataEl.textContent = r.hata || 'Giriş yapılamadı.'; return null; }
     hataEl.textContent = '';
     token = r.token; kad = r.kad;
     try { localStorage.setItem(TOKEN_KEY, token); localStorage.setItem(KAD_KEY, kad); } catch { /* kapalı */ }
-    sifreInp.value = ''; sifre2Inp.value = '';
+    sifreInp.value = ''; sifre2Inp.value = ''; sifirlaKod.value = '';
+    if (mod === 'sifirla') { mod = 'giris'; }
     yaz();
     return kad;
   }

@@ -13,6 +13,7 @@ npm start         # http://localhost:8080
 ### Hesaplar ve öğrenci maili
 Sunuculu oyunda giriş zorunludur (kullanıcı adı + şifre). Hesaplar `kayit/hesaplar.json` dosyasında durur
 (şifreler scrypt özeti olarak; git'e girmez). DM yalnızca @std.yildiz.edu.tr maili doğrulanmış oyuncular arasında çalışır.
+Şifresini unutan, doğrulanmış öğrenci mailine gelen kodla şifresini sıfırlayabilir.
 Doğrulama maili için ortam değişkenleri:
 ```
 SMTP_URL=smtps://kullanici:uygulama-sifresi@smtp.gmail.com:465

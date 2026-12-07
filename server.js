@@ -268,11 +268,21 @@ wss.on('connection', (ws, req) => {
     if (!m || typeof m !== 'object') return;
     if (!me) {
       // Giriş / kayıt / çıkış: bağlantı başına tek işlem, cevaptan sonra bağlantı kapanır
-      if (m.t === 'kayit' || m.t === 'giris' || m.t === 'cikis') {
+      if (m.t === 'kayit' || m.t === 'giris' || m.t === 'cikis' || m.t === 'sifre_kod' || m.t === 'sifre_yeni') {
         if (authIs) return; authIs = true;
         const bitir = (o) => { send({ t: 'hesap', ...o }); ws.close(); };
         if (m.t === 'cikis') { hesaplar.cikis(m.token); return bitir({ cikis: true }); }
         if (!ipIzin(ip)) return bitir({ hata: 'Çok fazla deneme yaptın; biraz sonra tekrar dene.' });
+        if (m.t === 'sifre_kod') {
+          const r = hesaplar.sifreKodu(m.kad);
+          if (r.kod) mailGonder(r.mail, r.kod, 'sifre').catch((e) => console.warn('Şifre maili gönderilemedi:', e.message));
+          return bitir({ sifreKod: true }); // hesap var mı yok mu belli olmasın: her zaman aynı cevap
+        }
+        if (m.t === 'sifre_yeni') {
+          hesaplar.sifreSifirla(m.kad, m.kod, m.sifre)
+            .then(bitir, (e) => bitir({ hata: e.message === 'mesgul' ? 'Sunucu şu an meşgul, birkaç saniye sonra tekrar dene.' : 'Bir hata oluştu.' }));
+          return;
+        }
         (m.t === 'kayit' ? hesaplar.kayit(m.kad, m.sifre) : hesaplar.giris(m.kad, m.sifre))
           .then(bitir, (e) => bitir({ hata: e.message === 'mesgul' ? 'Sunucu şu an meşgul, birkaç saniye sonra tekrar dene.' : 'Bir hata oluştu.' }));
         return;

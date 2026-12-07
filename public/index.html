@@ -98,8 +98,11 @@
         <div class="fields">
           <div class="field"><label for="kad">Kullanıcı adı</label><input id="kad" maxlength="20" autocomplete="username" spellcheck="false" autocapitalize="off"></div>
           <div class="field"><label for="sifre">Şifre</label><input id="sifre" type="password" maxlength="72" autocomplete="current-password"></div>
+          <div class="field" id="sifirla-alan" hidden><label for="sifirla-kod">Mailine gelen kod</label><div class="row"><input id="sifirla-kod" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="6 haneli kod"><button id="sifirla-gonder" type="button" class="ghost">Kod gönder</button></div></div>
           <div class="field" id="sifre2-alan" hidden><label for="sifre2">Şifre (tekrar)</label><input id="sifre2" type="password" maxlength="72" autocomplete="new-password"></div>
         </div>
+        <p id="sifirla-bilgi" class="hesap-not" hidden>Kod, hesabında doğrulanmış öğrenci mailine gönderilir. Maili doğrulanmamış hesapların şifresi sıfırlanamaz.</p>
+        <button id="sifre-unuttum" type="button" class="linkbtn">Şifremi unuttum</button>
       </div>
       <div id="hesap-acik" class="hesap-acik" hidden>👤 <strong id="hesap-ad"></strong> olarak giriş yaptın <button id="hesap-cikis" type="button" class="ghost">Çıkış yap</button></div>
     </div>
