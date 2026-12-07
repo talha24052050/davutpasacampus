@@ -1068,7 +1068,7 @@ const menu = createMenu({
   $, solo: SOLO, places: world.places, duraklar: data.duraklar || [], spawn: data.spawn, teleport,
   harita: menuHarita,
   ayarUygula(a) {
-    gorselSaat = Number.isNaN(fixedHour) ? ({ sabah: 8.2, ogle: 13, aksam: 18.6, gece: 22.5 }[a.saat] ?? null) : null; // ?saat= her zaman önce gelir skyTimer = 0;
+    gorselSaat = Number.isNaN(fixedHour) ? ({ sabah: 8.2, ogle: 13, aksam: 18.6, gece: 22.5 }[a.saat] ?? null) : null; skyTimer = 0; // ?saat= her zaman önce gelir
     fpsSinir = [30, 60].includes(a.fps) ? a.fps : 0;
     if (a.grafik !== grafik) {
       grafik = a.grafik;
