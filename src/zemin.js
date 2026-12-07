@@ -1,7 +1,6 @@
 // Net zemin çizgileri: genel zemin dokusu metre başına ~2 piksel olduğu için ince çizgiler orada bulanıklaşıyor.
 // Burada sahalar kendi yüksek çözünürlüklü dokularıyla, yol/otopark çizgileri ise araziye yapışık ince şeritlerle çizilir.
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { orientedRect, icinde } from './top-ortak.js';
 
 const BEYAZ = 'rgba(255,255,255,0.96)';
@@ -114,26 +113,43 @@ function sahaDokusu(a, r, sport, maxTex) {
 }
 
 // ---------- Araziye yapışık şeritler ----------
-function serit(out, pts, gen, heightAt, yuk = 0.06) {
-  // pts: [[x,z],...] boyunca, gen genişliğinde; arazi her 2 m'de örneklenir
-  const pos = [];
+// Katman: ortak köşeli (indeksli) tek geometri; { pos: [], idx: [] }
+const katman = () => ({ pos: [], idx: [] });
+function serit(out, pts, gen, heightAt, yuk = 0.19, adim = 2) {
+  // pts: [[x,z],...] boyunca, gen genişliğinde; arazi her `adim` m'de örneklenir
   const ornek = [];
   for (let i = 0; i < pts.length - 1; i++) {
-    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / 2));
+    const [ax, az] = pts[i], [bx, bz] = pts[i + 1], d = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(d / adim));
     for (let k = i ? 1 : 0; k <= n; k++) ornek.push([ax + ((bx - ax) * k) / n, az + ((bz - az) * k) / n]);
   }
   if (ornek.length < 2) return;
-  const sol = [], sag = [];
+  // Enine de böl (geniş yolda arazi şeridin ortasından çıkmasın)
+  const C = Math.max(1, Math.ceil(gen / 3)), taban = out.pos.length / 3, P = [];
   for (let i = 0; i < ornek.length; i++) {
     const [px, pz] = ornek[Math.max(0, i - 1)], [nx, nz] = ornek[Math.min(ornek.length - 1, i + 1)];
     let dx = nx - px, dz = nz - pz; const d = Math.hypot(dx, dz) || 1; dx /= d; dz /= d;
-    const [x, z] = ornek[i], ox = -dz * gen / 2, oz = dx * gen / 2;
-    sol.push([x + ox, heightAt(x + ox, z + oz) + yuk, z + oz]); sag.push([x - ox, heightAt(x - ox, z - oz) + yuk, z - oz]);
+    const [x, z] = ornek[i];
+    for (let j = 0; j <= C; j++) { const f = (j / C - 0.5) * gen, X = x - dz * f, Z = z + dx * f, Y = heightAt(X, Z) + yuk; out.pos.push(X, Y, Z); P.push([X, Z]); }
   }
   // Üçgenler yukarı baksın (ışık doğru düşsün)
-  const ucgen = (a, b, c) => { const ny = (b[2] - a[2]) * (c[0] - a[0]) - (b[0] - a[0]) * (c[2] - a[2]); if (ny >= 0) pos.push(...a, ...b, ...c); else pos.push(...a, ...c, ...b); };
-  for (let i = 0; i < ornek.length - 1; i++) { ucgen(sol[i], sag[i], sol[i + 1]); ucgen(sol[i + 1], sag[i], sag[i + 1]); }
-  out.push(pos);
+  const ucgen = (a, b, c) => { const ny = (P[b][1] - P[a][1]) * (P[c][0] - P[a][0]) - (P[b][0] - P[a][0]) * (P[c][1] - P[a][1]); if (ny >= 0) out.idx.push(taban + a, taban + b, taban + c); else out.idx.push(taban + a, taban + c, taban + b); };
+  for (let i = 0; i < ornek.length - 1; i++) for (let j = 0; j < C; j++) { const a = i * (C + 1) + j, b = a + 1, c = a + C + 1, e = c + 1; ucgen(a, b, c); ucgen(c, b, e); }
+}
+// Yol uçlarını yuvarlatan disk (kavşaklarda boşluk kalmasın)
+function disk(out, x, z, r, heightAt, yuk) {
+  const N = 12, t = out.pos.length / 3;
+  out.pos.push(x, heightAt(x, z) + yuk, z);
+  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; out.pos.push(px, heightAt(px, pz) + yuk, pz); }
+  for (let i = 0; i < N; i++) out.idx.push(t, t + 1 + ((i + 1) % N), t + 1 + i); // yukarı bakan sıra
+}
+function birlesik(k, renk, ofset) {
+  const ge = new THREE.BufferGeometry();
+  ge.setAttribute('position', new THREE.Float32BufferAttribute(k.pos, 3));
+  const n = new Float32Array(k.pos.length); for (let i = 1; i < n.length; i += 3) n[i] = 1; // hepsi yukarı
+  ge.setAttribute('normal', new THREE.BufferAttribute(n, 3));
+  ge.setIndex(k.idx); ge.computeBoundingSphere();
+  const mesh = new THREE.Mesh(ge, new THREE.MeshLambertMaterial({ color: renk, polygonOffset: true, polygonOffsetFactor: ofset, polygonOffsetUnits: ofset }));
+  mesh.receiveShadow = true; return mesh;
 }
 // Polylinedan kesikli parçalar
 function kesikli(pts, dolu, bos) {
@@ -173,8 +189,26 @@ export function zeminCizgileri(data, heightAt, renderer) {
     m.position.set(r.x, y + 0.03, r.z); m.rotation.y = -r.a; m.receiveShadow = true;
     g.add(m);
   }
+  // Asfalt ve bordür: zemin dokusunda kenarları bulanık kalıyordu; araziye yapışık keskin şeritler
+  // (doku altta kalır; şerit ondan biraz geniş çizilir ki bulanık hale görünmesin)
+  const bordur = katman(), asfalt = katman(), yaya = katman();
+  for (const r of data.roads) {
+    if (r.p.length < 2) continue;
+    const arac = r.w >= 5 && r.k !== 'pedestrian';
+    if (arac) {
+      for (const sd of [-1, 1]) serit(bordur, kaydir(r.p, sd * (r.w / 2 + 0.5)), 1.4, heightAt, 0.12, 2.5); // yalnız kenar bantları
+      serit(asfalt, r.p, r.w, heightAt, 0.15, 2.5);
+      for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) { disk(bordur, x, z, r.w / 2 + 1.1, heightAt, 0.12); disk(asfalt, x, z, r.w / 2, heightAt, 0.15); }
+    } else if (r.k !== 'steps') {
+      serit(yaya, r.p, r.w + 0.4, heightAt, 0.1, 2.5);
+      for (const [x, z] of [r.p[0], r.p[r.p.length - 1]]) disk(yaya, x, z, r.w / 2 + 0.2, heightAt, 0.1);
+    }
+  }
+  if (yaya.idx.length) g.add(birlesik(yaya, 0xe2d8c3, -1));
+  if (bordur.idx.length) g.add(birlesik(bordur, 0xd9d4c8, -1.5));
+  if (asfalt.idx.length) g.add(birlesik(asfalt, 0x575b62, -2));
   // Yol şeritleri ve otopark çizgileri: tek birleşik geometri
-  const parcalar = [];
+  const parcalar = katman();
   const veh = data.roads.filter((r) => r.w >= 7 && r.k !== 'pedestrian' && r.p.length > 1);
   for (const r of veh) {
     for (const k of kesikli(r.p, 3, 5)) serit(parcalar, k, 0.18, heightAt);
@@ -186,16 +220,9 @@ export function zeminCizgileri(data, heightAt, renderer) {
     for (let u = -r.L / 2 + 1.3; u < r.L / 2; u += 2.6) for (const sv of [-1, 1]) {
       const p0 = at(u, sv * r.W / 2 * 0.98), p1 = at(u, sv * (r.W / 2 - 5));
       if (r.W < 11 && sv > 0) continue; // dar otoparkta tek sıra
-      if (icinde(...p0, a.p) && icinde(...p1, a.p)) serit(parcalar, [p0, p1], 0.12, heightAt, 0.05);
+      if (icinde(...p0, a.p) && icinde(...p1, a.p)) serit(parcalar, [p0, p1], 0.12, heightAt, 0.1);
     }
   }
-  if (parcalar.length) {
-    const geoms = parcalar.map((p) => { const ge = new THREE.BufferGeometry(); ge.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); return ge; });
-    const ge = mergeGeometries(geoms); ge.computeVertexNormals();
-    // Şeritler: aşağıdan yukarı normal (üçgen sırası karışık olabilir)
-    const n = ge.attributes.normal; for (let i = 0; i < n.count; i++) n.setXYZ(i, 0, 1, 0);
-    const mesh = new THREE.Mesh(ge, new THREE.MeshLambertMaterial({ color: 0xf4f4ef, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }));
-    mesh.receiveShadow = true; g.add(mesh);
-  }
+  if (parcalar.idx.length) g.add(birlesik(parcalar, 0xf4f4ef, -3));
   return g;
 }

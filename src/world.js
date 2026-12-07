@@ -120,10 +120,9 @@ function groundTexture(data, meta, renderer) {
   }
   // Yollar: önce kenar (bordür), sonra asfalt, sonra yaya yolları ve şerit çizgileri
   g.lineCap = 'round'; g.lineJoin = 'round';
-  const veh = data.roads.filter((r) => r.w >= 5 && r.k !== 'pedestrian'), foot = data.roads.filter((r) => r.w < 5 || r.k === 'pedestrian');
-  for (const r of veh) { path(r.p, false); g.strokeStyle = '#d9d4c8'; g.lineWidth = r.w + 1.6; g.stroke(); }
-  for (const r of veh) { path(r.p, false); g.strokeStyle = '#575b62'; g.lineWidth = r.w; g.stroke(); }
-  for (const r of foot) {
+  const foot = data.roads.filter((r) => r.w < 5 || r.k === 'pedestrian');
+  // Araç ve yaya yolları zemin.js'de keskin şerit olarak çiziliyor; burada yalnız merdivenler kalır
+  for (const r of foot.filter((f) => f.k === 'steps')) {
     path(r.p, false);
     g.strokeStyle = r.k === 'steps' ? '#b9ae99' : r.k === 'pedestrian' ? '#d7ccb6' : '#e2d8c3'; g.lineWidth = r.w; g.stroke();
     if (r.k === 'steps') { g.setLineDash([0.15, 0.3]); g.strokeStyle = 'rgba(80,70,60,0.6)'; g.lineWidth = r.w * 0.9; g.stroke(); g.setLineDash([]); }
