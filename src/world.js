@@ -288,7 +288,7 @@ function windowMaterial(uniforms) {
         float u = dot(vWPos.xz, tg);
         float ly = vWPos.y - vBase;
         // vFac: kat yüksekliği, pencere aralığı, cephe tipi, duvar yüksekliği
-        // tip 0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz
+        // tip 0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz, 5 dikey şerit, 6 dükkânlı apartman
         float fh = vFac.x, bay = vFac.y, st = vFac.z, wh = vFac.w;
         float fy = fract(ly / fh), fu = fract(u / bay);
         float win = 0.0;
@@ -297,13 +297,28 @@ function windowMaterial(uniforms) {
         else if (st < 2.5) win = step(0.15, ly) * step(ly, wh - 0.4) * (1.0 - step(0.94, fu)) * (1.0 - step(0.95, fy) * 0.8);
         else if (st < 3.5) win = step(wh - 2.3, ly) * step(ly, wh - 0.7) * (1.0 - step(0.9, fu));
         else if (st > 4.5 && st < 5.5) win = step(0.9, ly) * step(ly, wh - 0.9) * step(0.40, fu) * step(fu, 0.60) * (1.0 - step(0.93, fy) * 0.6);
+        // tip 6: zemin katta dükkân vitrini + renkli tente, üst katlarda delikli pencere
+        float dukkan = 0.0, tente = 0.0; vec3 tenteC = vec3(0.0);
+        if (st > 5.5 && st < 6.5) {
+          if (ly < fh) {
+            float su = fract(u / (bay * 2.0)), sc = floor(u / (bay * 2.0));
+            dukkan = step(0.35, ly) * step(ly, fh * 0.72) * step(0.07, su) * step(su, 0.93);
+            tente = step(fh * 0.75, ly) * step(ly, fh * 0.9) * step(0.04, su) * step(su, 0.96);
+            float tr = fract(sin(sc * 91.7 + vBase * 7.3) * 4375.85);
+            tenteC = tr < 0.3 ? vec3(0.72, 0.17, 0.14) : tr < 0.55 ? vec3(0.15, 0.42, 0.30) : tr < 0.8 ? vec3(0.88, 0.62, 0.16) : vec3(0.18, 0.32, 0.58);
+          } else win = step(0.32, fy) * step(fy, 0.78) * step(0.2, fu) * step(fu, 0.8);
+        }
+        dukkan *= wall; tente *= wall;
         win *= wall;
         vec2 cell = vec2(floor(u / bay), floor(ly / fh));
         float rnd = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
         vec3 glass = (st > 1.5 && st < 2.5) ? vec3(0.24, 0.35, 0.45) : st > 4.5 ? vec3(0.42, 0.47, 0.52) : vec3(0.20, 0.27, 0.35);
         diffuseColor.rgb = mix(diffuseColor.rgb, glass, win * 0.85);
-        diffuseColor.rgb *= mix(1.0, 0.82, wall * step(ly, 0.6));
-        totalEmissiveRadiance += win * step(0.42, rnd) * uNight * vec3(1.0, 0.76, 0.42) * 0.9;`);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.38, 0.44), dukkan * 0.9);
+        diffuseColor.rgb = mix(diffuseColor.rgb, tenteC, tente);
+        diffuseColor.rgb *= mix(1.0, 0.82, wall * step(ly, 0.6) * (1.0 - dukkan));
+        totalEmissiveRadiance += win * step(0.42, rnd) * uNight * vec3(1.0, 0.76, 0.42) * 0.9;
+        totalEmissiveRadiance += dukkan * step(0.2, rnd) * uNight * vec3(1.0, 0.88, 0.66) * 1.1;`);
   };
   return m;
 }
@@ -401,7 +416,9 @@ export async function buildWorld(scene, data, renderer) {
     // Cephe: uzun yüzler fs, kısa (uç) yüzler es tipinde ve ec renginde
     const rr = (b.ec || b.es !== undefined || b.col || b.sk || b.can || b.mk || b.pir || b.kubbe) ? orientedRect(b.p) : null;
     const ua = rr ? [Math.cos(rr.a), Math.sin(rr.a)] : null, endC = b.ec ? C(b.ec) : wall;
-    const fh = b.fh || 3.3, bay = b.bay || 2.8, fs = b.fs ?? 0, es = b.es ?? fs;
+    // Şehirde 3+ katlı apartmanların yaklaşık yarısının zemin katında dükkân (tip 6)
+    const dukkanli = !b.c && b.h >= 9 && b.fs === undefined && ((Math.imul(typeof b.id === 'number' ? b.id : i, 2654435761) >>> 0) % 100) < 50;
+    const fh = b.fh || 3.3, bay = b.bay || 2.8, fs = b.fs ?? (dukkanli ? 6 : 0), es = b.es ?? fs;
     const nrm = g.attributes.normal, cnt = nrm.count, cols = new Float32Array(cnt * 3), base = new Float32Array(cnt).fill(b.b), fac = new Float32Array(cnt * 4);
     for (let v = 0; v < cnt; v++) {
       const ny = nrm.getY(v), isEnd = ua && Math.abs(ny) < 0.5 && Math.abs(nrm.getX(v) * ua[0] + nrm.getZ(v) * ua[1]) > 0.7;

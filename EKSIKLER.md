@@ -223,3 +223,4 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - Yurt bloklarının uç duvar renkleri (kiremit, mavi, hardal, yeşil) ayırt edilsin diye seçildi; gerçek renkler değil.
 - Şehir apartmanlarına (düz çatı, ≥9 m) merdiven çıkışı ve güneş enerjili su ısıtıcısı eklendi; düz şehir çatıları kiremit yerine gri. Ölçüm (tarayıcı paneli, aynı açı): 26,3 FPS → 26,3 FPS, üçgen 930 bin → 958 bin. Zayıf telefonda ölçülmedi.
 - Ayrıntısı elle verilmemiş kampüs binaları artık varsayılan korkuluk/kaide bandı/çatı makinesi alıyor (src/world.js `varsayilan`); elle ayar verilince devre dışı kalır.
+- Şehirde 3+ katlı apartmanların ~yarısı zemin katta dükkân vitrini + renkli tente alıyor (cephe tipi 6, yalnızca gölgelendirici; ek geometri yok). Hangi binada dükkân olduğu gerçeğe göre değil, kimliğe göre rastgele; yokuşta zemin katın bir kısmı toprağa gömülü görünebilir.
