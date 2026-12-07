@@ -1,6 +1,7 @@
 // Bloklu karakter: gövde, baş, saç, kollar, bacaklar; yürürken kol/bacak sallanır.
 // Duruşlar: 'stand' (yürü), 'ride' (scooter üstünde, gidona tutunur), 'sit' (halıda bağdaş), 'hide' (araç içinde)
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 
 export const LOOK_OPTIONS = {
   shirt: ['#1d3466', '#f2b632', '#c0392b', '#2e8b57', '#ffffff', '#6c3fa0', '#e67e22', '#2c2c2c'],
@@ -20,6 +21,20 @@ const geo = {
   hair: new THREE.BoxGeometry(0.46, 0.14, 0.46),
   eye: new THREE.BoxGeometry(0.06, 0.06, 0.02),
 };
+// Üst gövde şablonu: gövde 0, baş 1, saç 2, gözler 3-4 (parça numarası köşe başına saklanır; renk bundan boyanır)
+const UST_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+let ustSablon = null;
+function ustGovde() {
+  if (!ustSablon) {
+    const yer = [[geo.body, 0, 1.18, 0], [geo.head, 0, 1.76, 0], [geo.hair, 0, 1.99, -0.01], [geo.eye, -0.1, 1.78, 0.215], [geo.eye, 0.1, 1.78, 0.215]];
+    const gs = yer.map(([g, x, y, z]) => { const c = g.clone().translate(x, y, z); c.deleteAttribute('uv'); return c.toNonIndexed(); });
+    const parca = []; gs.forEach((g, i) => { for (let k = 0; k < g.attributes.position.count; k++) parca.push(i); });
+    ustSablon = mergeGeometries(gs); ustSablon.userData.parca = parca;
+  }
+  const g = ustSablon.clone(); g.userData.parca = ustSablon.userData.parca;
+  g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3), 3));
+  return g;
+}
 const matCache = new Map();
 const mat = (c) => { if (!matCache.has(c)) matCache.set(c, new THREE.MeshLambertMaterial({ color: c })); return matCache.get(c); };
 
@@ -38,11 +53,15 @@ export function makeAvatar(look) {
   const rig = new THREE.Group(); g.add(rig);
   const part = (geom, color, x, y, z) => { const m = new THREE.Mesh(geom, mat(color)); m.position.set(x, y, z); m.castShadow = true; rig.add(m); return m; };
   const legL = part(geo.leg, look.pants, -0.15, 0.82, 0), legR = part(geo.leg, look.pants, 0.15, 0.82, 0);
-  const body = part(geo.body, look.shirt, 0, 1.18, 0);
   const armL = part(geo.arm, look.shirt, -0.4, 1.5, 0), armR = part(geo.arm, look.shirt, 0.4, 1.5, 0);
-  const head = part(geo.head, look.skin, 0, 1.76, 0);
-  const hair = part(geo.hair, look.hair, 0, 1.99, -0.01);
-  part(geo.eye, '#222', -0.1, 1.78, 0.215); part(geo.eye, '#222', 0.1, 1.78, 0.215);
+  // Gövde + baş + saç + gözler birbirine göre hareket etmez: köşe renkli tek parça (5 çizim yerine 1)
+  const ustGeo = ustGovde(), body = new THREE.Mesh(ustGeo, UST_MAT); body.castShadow = true; rig.add(body);
+  const boya = (l) => {
+    const c = ustGeo.attributes.color, renk = [l.shirt, l.skin, l.hair, '#222', '#222'].map((h) => new THREE.Color(h));
+    for (let i = 0; i < c.count; i++) { const r = renk[ustGeo.userData.parca[i]]; c.setXYZ(i, r.r, r.g, r.b); }
+    c.needsUpdate = true;
+  };
+  boya(look);
   // Çay emote'u için ince belli bardak (sağ elde)
   const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.038, 0.12, 8), new THREE.MeshLambertMaterial({ color: 0xb4441e, transparent: true, opacity: 0.88 }));
   cup.position.set(0, -0.7, 0.06); cup.visible = false; armR.add(cup);
@@ -59,11 +78,11 @@ export function makeAvatar(look) {
     to(rig.rotation, 'x', rx, k); to(rig.rotation, 'y', ry, k); to(rig.rotation, 'z', rz, k); to(rig.position, 'y', y, k);
     to(legL.rotation, 'x', lL, k); to(legR.rotation, 'x', lR, k); to(legL.rotation, 'z', -sp, k); to(legR.rotation, 'z', sp, k);
     to(armL.rotation, 'x', aL, k); to(armR.rotation, 'x', aR, k); to(armL.rotation, 'z', zL, k); to(armR.rotation, 'z', zR, k);
-    body.position.y = 1.18;
+    body.position.y = 0;
   }
   return {
     group: g,
-    setLook(l) { legL.material = legR.material = mat(l.pants); body.material = armL.material = armR.material = mat(l.shirt); head.material = mat(l.skin); hair.material = mat(l.hair); },
+    setLook(l) { legL.material = legR.material = mat(l.pants); armL.material = armR.material = mat(l.shirt); boya(l); },
     // off: araç içindeki yer [x, z] (koltuk); yoksa merkez
     // off[2]: ek yükseklik (otobüste ayakta duran / tavanda oturan yolcu)
     setPose(p, off = null) { pose = p; if (p !== 'stand') { emote = null; cup.visible = false; } yOff = off?.[2] || 0; rig.visible = p !== 'hide'; rig.position.x = off ? off[0] : 0; rig.position.z = off ? off[1] - 0.04 : 0; if (off) rig.position.y = (POSES[p]?.y ?? 0) + yOff; },
@@ -81,7 +100,7 @@ export function makeAvatar(look) {
       legL.rotation.z += (-P.spread - legL.rotation.z) * k; legR.rotation.z += (P.spread - legR.rotation.z) * k;
       armL.rotation.x += (P.arm - a - armL.rotation.x) * k; armR.rotation.x += (P.arm + a - armR.rotation.x) * k;
       rig.position.y += (P.y + yOff - rig.position.y) * k;
-      body.position.y = 1.18 + (walking ? Math.abs(Math.sin(phase)) * 0.04 : 0);
+      body.position.y = walking ? Math.abs(Math.sin(phase)) * 0.04 : 0; // gövde (başla birlikte) hafif yaylanır
       rig.rotation.x += -rig.rotation.x * k; rig.rotation.y += -rig.rotation.y * k; rig.rotation.z += -rig.rotation.z * k;
       armL.rotation.z += -armL.rotation.z * k; armR.rotation.z += -armR.rotation.z * k;
     },

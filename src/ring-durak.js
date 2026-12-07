@@ -1,6 +1,7 @@
 // Ring kültürü: durak tabelaları, Usta Kaptan puanı, 08:30 kalabalığı (ayakta / kapıdan sarkan / tavandaki yolcular)
 // ve yolcu tepkileri ("İnecek var!", "Kaptan orta kapı!"; şoförün kornası).
 import * as THREE from 'three';
+import { statikBirlestir } from './birlestir.js';
 import { BUS_SEATS, BUS_FLOOR } from './vehicles.js';
 import { DUR_HIZ, YOLCU_YAKIN, TEPKILER, TEPKI_ARALIK, yakinDurak, kaptanRutbe } from './ring-ortak.js';
 
@@ -32,7 +33,7 @@ function tabela(d, heightAt) {
   for (const x of [-1.5, 1.5]) kutu(0.08, 2.5, 0.08, metal, x, 1.25, -0.95);
   kutu(3.0, 2.0, 0.04, cam, 0, 1.25, -1.0);
   kutu(2.4, 0.08, 0.45, new THREE.MeshLambertMaterial({ color: 0x8a5a33 }), 0, 0.5, -0.7);
-  return g;
+  return statikBirlestir(g); // hareketsiz: aynı malzemeli parçalar tek ağ
 }
 
 export function createRing({ scene, world, data, others, meEnt, meTag, player, myId, playing, solo, send, sysMsg, $ }) {

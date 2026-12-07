@@ -1,6 +1,7 @@
 // Kütüphane "Yer Kapma & Pomodoro": banklar, oturma, 25+5 dk sayaç ve "4.00 Ortalama" tacı.
 // Çok oyunculuda yerleri ve tamamlanan Pomodoro'ları sunucu tutar; tek kişilikte tarayıcı.
 import * as THREE from 'three';
+import { statikBirlestir } from './birlestir.js';
 import { KUTUPHANELER, KOLTUKLAR, OTUR_YAKIN, POMO_MS, MOLA_MS, pomodoroDurum, sure } from './kutuphane-ortak.js';
 
 const OTURMA = ['seat', [0, 0, -0.53]]; // bank oturağı 0,45 m (otobüs koltuğu 0,98 m)
@@ -24,7 +25,7 @@ function alan(k, heightAt) {
     kutu(0.05, 0.4, 0.05, metal, mx + 1.7, 0.97, 1.2);
     const lamba = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.16, 12), new THREE.MeshBasicMaterial({ color: 0xffe9a8 })); lamba.position.set(mx + 1.7, 1.2, 1.15); g.add(lamba);
   }
-  return g;
+  return statikBirlestir(g); // hareketsiz: aynı malzemeli parçalar tek ağ
 }
 
 export function createKutuphane({ scene, world, player, avatar, meTag, others, myId, solo, send, sysMsg }) {

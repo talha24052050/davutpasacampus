@@ -1,6 +1,7 @@
 // Sahalarda fiziksel top: futbol sahalarında kale + top, basketbol sahalarında pota + top.
 // Çok oyunculuda topu sunucu yönetir (herkes aynı topu görür); istemci arada aynı fizikle tahmin eder.
 import * as THREE from 'three';
+import { statikBirlestir } from './birlestir.js';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { topSahalari, yerel, dunya, topAdim, basketSutu, yeniTop, hareketli, TOP_R, TEKME_YAKIN, SUT_YAKIN, POTA_Y, TAKIM } from './top-ortak.js';
 
@@ -67,7 +68,7 @@ function sahaDonati(s, world, metal) {
     const sirt = new THREE.Mesh(new THREE.BoxGeometry(3, 0.5, 0.06), mavi); sirt.position.set(bx, 0.75, z - 0.22); g.add(sirt);
     for (const lx of [-1.3, 1.3]) { const a = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.45, 0.4), metal); a.position.set(bx + lx, 0.22, z); g.add(a); }
   }
-  return g;
+  return statikBirlestir(g); // hareketsiz: aynı malzemeli parçalar tek ağ
 }
 
 export function createTop({ scene, world, data, player, myId, solo, send, sysMsg }) {
@@ -94,7 +95,7 @@ export function createTop({ scene, world, data, player, myId, solo, send, sysMsg
         d(beyaz, 1.8, 1.05, 0.06, 0, POTA_Y + 0.35, -0.38);
         const halka = new THREE.Mesh(new THREE.TorusGeometry(0.26, 0.02, 6, 20), new THREE.MeshLambertMaterial({ color: 0xe0501b })); halka.rotation.x = Math.PI / 2; halka.position.set(0, POTA_Y, 0); g.add(halka);
       }
-      scene.add(g);
+      scene.add(statikBirlestir(g));
     }
     const mesh = new THREE.Mesh(new THREE.SphereGeometry(TOP_R[s.tur], 16, 12), new THREE.MeshLambertMaterial({ map: topDokusu(futbol) }));
     mesh.castShadow = true; const olcek = futbol ? 2 : 1.5; mesh.scale.setScalar(olcek); // oyunda görünsün diye gerçek boyuttan büyük

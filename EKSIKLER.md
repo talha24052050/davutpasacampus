@@ -120,4 +120,11 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 - 300 m'den uzak küçük nesne grupları (figür, kedi, durak, araç vb.) çizilmiyor; 160 m'den uzak NPC'ler gizli ve animasyonsuz. Yıldız Parçaları hariç.
 - Telefonda gölge haritası 1024 ve sert gölge (PCF). Uyarlanır çözünürlük: 2 sn ortalaması ~38 fps altındaysa piksel oranı 0,25 düşer (telefonda en az 0,75, bilgisayarda 1), uzun süre rahatsa geri çıkar.
 - Denenmedi: gerçek telefonda kare hızı; uyarlanır çözünürlüğün gidip gelme (salınım) davranışı; 300 m sınırında nesnelerin birden belirmesi göze batıyor mu.
-- Kalan büyük kalemler: 549 gölge düşüren nesne, 255 ayrı malzeme (binalar malzemeye göre birleştirilirse çağrı sayısı daha da düşer).
+- Kalan büyük kalemler: ~525 gölge düşüren nesne, ~244 ayrı malzeme (çoğu sahne, kedi, araç ve figür parçaları).
+
+## Bina ve nesne birleştirme (7 Aralık)
+- Binalar zaten malzemeye göre tek ağdı; asıl sorun tek parça olmalarıydı (bütün şehir her karede ekranda ve gölgede çiziliyordu). Bina gövdesi, çatı, ayrıntı, duvar/çit ve ağaçlar 256 m'lik karolara bölündü.
+- Hareketsiz gruplar (ring durakları, kütüphane çalışma alanları, saha donatısı, kaleler/potalar) malzemeye göre birleştirildi (src/birlestir.js).
+- Figürlerde gövde+baş+saç+gözler köşe renkli tek parça (10 → 6 parça). Yürürken baş da gövdeyle birlikte 4 cm yaylanıyor (eskiden yalnız gövde).
+- Ölçüm (aynı nokta, Ortabahçe'den yerden bakış): kare başına üçgen ~927 bin → ~501 bin, çizim çağrısı 416 → 398. Karolama çağrı sayısını biraz artırıyor, üçgeni azaltıyor; telefonda hangisinin baskın olduğu denenmedi.
+- Ortabahçe sahnesi her parçaya ayrı malzeme verdiği için birleştirilmedi; kediler ve araçlar hareketli olduğu için dokunulmadı.

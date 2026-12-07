@@ -226,6 +226,22 @@ function buildingDetails(b, r, wall, out) {
     }
   }
 }
+// Geometrileri merkezlerine göre KARO m'lik karolara ayırıp her karoyu tek ağda birleştirir (malzeme ortak)
+const KARO = 256;
+function parcali(root, list, mat, alir) {
+  const kova = new Map(), c = new THREE.Vector3();
+  for (const g of list) {
+    if (!g.boundingBox) g.computeBoundingBox();
+    g.boundingBox.getCenter(c);
+    const k = Math.floor(c.x / KARO) + ',' + Math.floor(c.z / KARO);
+    if (!kova.has(k)) kova.set(k, []); kova.get(k).push(g);
+  }
+  for (const gs of kova.values()) {
+    const m = new THREE.Mesh(mergeGeometries(gs), mat);
+    m.castShadow = true; m.receiveShadow = alir;
+    root.add(m);
+  }
+}
 function windowMaterial(uniforms) {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (sh) => {
@@ -321,19 +337,11 @@ export async function buildWorld(scene, data, renderer) {
     const xs = b.p.map((p) => p[0]), zs = b.p.map((p) => p[1]);
     colliders.push({ p: b.p, ho: b.ho, top: b.b + b.h + (b.rs ? (b.rh || 2.5) : 0), x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
   });
-  const bmesh = new THREE.Mesh(mergeGeometries(geoms), windowMaterial(uniforms));
-  bmesh.castShadow = bmesh.receiveShadow = true;
-  root.add(bmesh);
-  if (roofGeoms.length) {
-    const rm = new THREE.Mesh(mergeGeometries(roofGeoms.map((g) => { g.deleteAttribute('uv'); return g; })), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }));
-    rm.castShadow = rm.receiveShadow = true;
-    root.add(rm);
-  }
-  if (detailGeoms.length) {
-    const dm = new THREE.Mesh(mergeGeometries(detailGeoms), new THREE.MeshLambertMaterial({ vertexColors: true }));
-    dm.castShadow = dm.receiveShadow = true;
-    root.add(dm);
-  }
+  // Birleştirilmiş ağlar 256 m'lik karolara bölünür: görünmeyen karo ne ekranda ne gölge haritasında çizilir
+  // (tek parça hâlinde bütün şehir her karede iki kez çiziliyordu)
+  parcali(root, geoms, windowMaterial(uniforms), true);
+  if (roofGeoms.length) parcali(root, roofGeoms.map((g) => { g.deleteAttribute('uv'); return g; }), new THREE.MeshLambertMaterial({ vertexColors: true, flatShading: true }), true);
+  if (detailGeoms.length) parcali(root, detailGeoms, new THREE.MeshLambertMaterial({ vertexColors: true }), true);
 
   // Duvarlar ve çitler
   const wallGeo = [];
@@ -348,7 +356,7 @@ export async function buildWorld(scene, data, renderer) {
     g.setAttribute('color', new THREE.BufferAttribute(cols, 3)); g.deleteAttribute('uv');
     wallGeo.push(g);
   }
-  if (wallGeo.length) { const wm = new THREE.Mesh(mergeGeometries(wallGeo), new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.95 })); wm.castShadow = true; root.add(wm); }
+  if (wallGeo.length) parcali(root, wallGeo, new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true, opacity: 0.95 }), false);
 
   // Süslenebilir büyük çamlar: gövde + 5 kat koni; yapraklar süs takmak için ışın hedefi
   const bigTrees = (data.bigTrees || []).map((t) => {
@@ -390,18 +398,25 @@ export async function buildWorld(scene, data, renderer) {
 
   // Ağaçlar (Ortabahçe meydanının önü açık kalsın)
   const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9 && Math.hypot(x - SAHNE.x, z - SAHNE.z) > 13); // bayrak ve sahne çevresi açık
-  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.26, 2.4, 6).translate(0, 1.2, 0), new THREE.MeshLambertMaterial({ color: 0x6b4b33 }), trees.length);
-  const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.9, 0).translate(0, 3.6, 0), new THREE.MeshLambertMaterial({ flatShading: true }), trees.length);
+  // Karo başına ayrı örnekli ağ: uzaktaki/arkadaki karoların ağaçları çizilmez
+  const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 2.4, 6).translate(0, 1.2, 0), crownGeo = new THREE.IcosahedronGeometry(1.9, 0).translate(0, 3.6, 0);
+  const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4b33 }), crownMat = new THREE.MeshLambertMaterial({ flatShading: true });
   const tm = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), col = new THREE.Color(), up = new THREE.Vector3(0, 1, 0);
   const greens = ['#5f8f3e', '#6f9e48', '#4f7f3a', '#7aa652', '#587f35'].map(C);
-  trees.forEach(([x, z], i) => {
-    const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, r = h - Math.floor(h), sc = 0.75 + r * 0.7;
-    q.setFromAxisAngle(up, r * 6.28);
-    tm.compose(p.set(x, heightAt(x, z) - 0.2, z), q, s.set(sc, sc * (0.9 + r * 0.4), sc));
-    trunks.setMatrixAt(i, tm); crowns.setMatrixAt(i, tm); crowns.setColorAt(i, col.copy(greens[Math.floor(r * 5)]));
-  });
-  trunks.castShadow = crowns.castShadow = true; crowns.receiveShadow = true;
-  root.add(trunks, crowns);
+  const agacKova = new Map();
+  for (const t of trees) { const k = Math.floor(t[0] / KARO) + ',' + Math.floor(t[1] / KARO); if (!agacKova.has(k)) agacKova.set(k, []); agacKova.get(k).push(t); }
+  for (const liste of agacKova.values()) {
+    const trunks = new THREE.InstancedMesh(trunkGeo, trunkMat, liste.length), crowns = new THREE.InstancedMesh(crownGeo, crownMat, liste.length);
+    liste.forEach(([x, z], i) => {
+      const h = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453, r = h - Math.floor(h), sc = 0.75 + r * 0.7;
+      q.setFromAxisAngle(up, r * 6.28);
+      tm.compose(p.set(x, heightAt(x, z) - 0.2, z), q, s.set(sc, sc * (0.9 + r * 0.4), sc));
+      trunks.setMatrixAt(i, tm); crowns.setMatrixAt(i, tm); crowns.setColorAt(i, col.copy(greens[Math.floor(r * 5)]));
+    });
+    trunks.computeBoundingSphere(); crowns.computeBoundingSphere(); // örneklerin hepsini kapsasın (kırpma doğru çalışsın)
+    trunks.castShadow = crowns.castShadow = true; crowns.receiveShadow = true;
+    root.add(trunks, crowns);
+  }
 
   // Etiketler ve gezi listesi
   const labels = data.buildings.filter((b) => b.c && b.n).map((b) => { const [x, z] = centroid(b.p); return { name: b.n, x, z, y: b.b + b.h + (b.rh || 0) + 2.5 }; });
