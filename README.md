@@ -1,47 +1,197 @@
-# yıldız. — YTÜ Davutpaşa Kampüsü (3B, çok oyunculu)
+<div align="center">
 
-Tarayıcıda çalışan, OpenStreetMap verisinden üretilmiş 3B YTÜ Davutpaşa kampüsü.
-Bağımsız bir projedir; Yıldız Teknik Üniversitesi'nin resmî uygulaması değildir.
+# ★ yıldız. — YTÜ Davutpaşa Kampüsü
 
-## Çalıştırma
-```
+**Yıldız Teknik Üniversitesi Davutpaşa Kampüsü'nü tarayıcıda 3B gez, arkadaşlarınla aynı anda dolaş.**
+Uçan halıyla Ortabahçe'nin üstünden geç, ringi sen sür, kütüphanede Pomodoro yap, Ortabahçe'yi fakülten için ele geçir.
+
+[**▶ Hemen oyna (tek kişilik)**](https://talha24052050.github.io/davutpasacampus/) · [Kurulum](#kurulum) · [Kontroller](#kontroller) · [Özellikler](#özellikler)
+
+![Ortabahçe ve Davutpaşa Kışlası](docs/ekran/ortabahce.png)
+
+</div>
+
+> Bağımsız bir öğrenci projesidir; Yıldız Teknik Üniversitesi, İETT veya İBB ile resmî bir bağlantısı yoktur.
+> Binalar OpenStreetMap verisinden üretilmiş stilize modellerdir.
+
+---
+
+## Ekran görüntüleri
+
+| | |
+|:---:|:---:|
+| ![A Kapısı](docs/ekran/a-kapisi.png) | ![Kimya-Metalurji Fakültesi](docs/ekran/kimya.png) |
+| **A Kapısı:** güvenlik kulübesi, turnikeler ve ring durağı | **Kimya-Metalurji Fakültesi** ve çevresi, uçan halıdan |
+| ![Ring otobüsü](docs/ekran/ring.png) | ![Ring durağı](docs/ekran/ring-duragi.png) |
+| **41AT ringini sür:** durakta yolcu indir-bindir, kaptan puanı topla | **Ring durakları:** bekleme yeri, tabela, bank |
+| ![Gece Ortabahçe sahnesi](docs/ekran/gece.png) | ![Futbol sahası](docs/ekran/futbol.png) |
+| **Gece:** Bahar Şenliği sahnesi ve Davutpaşa FM | **Sahalar:** herkesin aynı anda oynadığı ortak top |
+| ![Kütüphane](docs/ekran/kutuphane.png) | ![Giriş ekranı](docs/ekran/giris.png) |
+| **Kütüphane:** bankta otur, 25 dk Pomodoro, "4.00 Ortalama" tacı | **Giriş:** hesabını aç, fakülteni ve karakterini seç |
+
+---
+
+## Özellikler
+
+### 🗺️ Kampüs
+- **Gerçek arazi:** yükseklik verisinden üretilmiş yokuşlar, teraslara oturan binalar, yollar, kaldırımlar, merdivenler, otoparklar.
+- **Tanıdık yerler:** Davutpaşa Kışlası, Tarihi Hamam, Mescit, Otağ-ı Hümayun, Kongre ve Kültür Merkezi, fakülteler, yurtlar, kafeler, A Kapısı ve çevre duvarı. Önemli binalar drone modelleri ve 2024–2026 fotoğraflarına bakılarak elle düzeltildi.
+- **Gün ve gece:** bir kampüs günü 24 dakika sürer; herkes aynı saati görür, gece pencerelerin ışığı yanar.
+- **Davutpaşa Fırtınası:** arada bir çıkan rüzgâr seni savurur, scooter'ı yavaşlatır, halıyı sürükler.
+- **Kampüs kedileri ve köpekleri:** Tekir, Pamuk, Paşa, Karabaş ve diğerleri; `E` ile sev, bir süre peşine takılsınlar.
+- **Radar, harita ve gezi menüsü:** bir binaya tek tıkla ışınlan.
+
+### 🚌 Ulaşım
+- **Yürü, scooter, uçan halı:** halıyla kampüsün üstünde uç.
+- **41AT ring otobüsü:** oyuncular sürer, diğerleri durakta biner. Durakta inen/binen her yolcu şoföre **kaptan puanı** kazandırır.
+- **08:30 kalabalığı:** koltuklar dolunca ayakta, kapıdan sarkan, hatta tavanda yolculuk 😱. Yolcular "İnecek var!", "Kaptan orta kapı!" der, şoför korna çalar.
+
+### 🎓 Öğrenci hayatı
+- **Fakülteni seç, Ortabahçe'yi al:** Ortabahçe'de en kalabalık fakülte bayrağı kapar, skor tabelası değişir.
+- **Kütüphanede Pomodoro:** bankta otur, 25 dk odak + 5 dk mola. Kesintisiz bitirene 👑 "4.00 Ortalama" tacı.
+- **Yemekhane panosu:** SKS'nin günlük menüsü canlı. Yemek saatinde yiyene kısa süreli hız takviyesi.
+- **Emote'lar:** çimlere yayıl, çay iç, halay çek, "vizeden çıktım".
+- **Sahalarda top:** futbol ve basketbol sahalarında herkesin ortak oynadığı fizikli top ve skor.
+- **Ağaç süsleme:** Ortabahçe'deki iki çama süs tak; süsler kalıcıdır, herkes görür.
+- **Bahar Şenliği sahnesi ve Davutpaşa FM:** tarayıcıda anlık üretilen telifsiz lo-fi müzik.
+- **10 Yıldız Parçası:** çatılara ve göğe saklanmış. Hepsini bulana parlayan ✨ altın halı.
+
+### 👥 Çok oyunculu
+- **Hesap:** kullanıcı adı ve şifreyle giriş; görünen adın kullanıcı adındır.
+- **Sohbet:** herkese açık sohbet ve kafa üstünde konuşma balonu.
+- **Arkadaşlar:** oyunda ya da 6 haneli arkadaş koduyla ekle, arkadaşının yanına ışınlan.
+- **Özel mesaj (DM):** yalnızca **@std.yildiz.edu.tr** öğrenci maili doğrulanmış oyuncular arasında çalışır. Doğrulananların yanında ✔ Öğrenci rozeti görünür.
+- **Şifremi unuttum:** doğrulanmış öğrenci mailine gelen kodla şifre sıfırlanır.
+
+### 📱 Her yerde
+- Masaüstü ve telefonda çalışır: dokunmatik joystick, yükseklik düğmeleri, cihaza göre ayarlanan çizim kalitesi.
+- Sunucusuz tek kişilik sürüm GitHub Pages'te yayında.
+
+---
+
+## Kontroller
+
+| Tuş | İş |
+|---|---|
+| `W A S D` / ok tuşları | Hareket |
+| `Shift` | Hızlan |
+| `Boşluk` / `C` | Zıpla, halıda yüksel / alçal |
+| `1` `2` `3` `4` | Yürü · scooter · uçan halı · ring sür |
+| `E` | Etkileşim: ringe bin/in, ağaç süsle, bankta otur, hayvan sev |
+| `Z` `X` `C` `V` | Emote'lar (ringde yolcu tepkileri) · `H` korna |
+| `Enter` | Sohbet |
+| `F` | Arkadaşlar ve DM |
+| `G` | Gezi menüsü |
+| `M` | Harita |
+| `N` | Davutpaşa FM aç/kapat |
+| Fare sürükle / tekerlek | Etrafa bak / yakınlaş |
+
+Telefonda sol alttaki joystick ile yürünür, ekran sürüklenerek bakılır, iki parmakla yakınlaşılır.
+
+---
+
+## Kurulum
+
+Gerekenler: **Node.js 18+**
+
+```bash
+git clone https://github.com/talha24052050/davutpasacampus.git
+cd davutpasacampus
 npm install
-npm run build     # src/ -> public/bundle.js
+npm run build     # src/ → public/bundle.js
 npm start         # http://localhost:8080
 ```
 
-### Hesaplar ve öğrenci maili
-Sunuculu oyunda giriş zorunludur (kullanıcı adı + şifre). Hesaplar `kayit/hesaplar.json` dosyasında durur
-(şifreler scrypt özeti olarak; git'e girmez). DM yalnızca @std.yildiz.edu.tr maili doğrulanmış oyuncular arasında çalışır.
-Şifresini unutan, doğrulanmış öğrenci mailine gelen kodla şifresini sıfırlayabilir.
-Doğrulama maili için ortam değişkenleri:
-```
-SMTP_URL=smtps://kullanici:uygulama-sifresi@smtp.gmail.com:465
-MAIL_FROM="YTÜ Kampüs <adres@ornek.com>"
-```
-`SMTP_URL` verilmezse kod mail yerine sunucu konsoluna yazılır (yalnızca geliştirme için).
-Sunucuyu taşırken `kayit/` klasörünü (hesaplar, `kod-anahtari`, süsler) birlikte taşı.
+Geliştirirken `npm run dev` kullanılabilir (kaynak haritalı derleme + sunucu).
 
-## Yapı
+### Adres seçenekleri
+| Adres | Ne yapar |
+|---|---|
+| `?tek=1` | Sunucusuz tek kişilik mod |
+| `?sunucu=wss://adres/ws` | Başka bir oyun sunucusuna bağlan (ör. GitHub Pages'ten) |
+| `?saat=14` | Kampüs saatini sabitle (test için) |
+| `?firtina` | Tek kişilik modda fırtınayı hemen başlat |
+
+### Sunucu ortam değişkenleri
+| Değişken | Açıklama |
+|---|---|
+| `PORT` | Dinlenecek port (varsayılan `8080`) |
+| `SMTP_URL` | Doğrulama/şifre maili için SMTP adresi, ör. `smtps://kullanici:uygulama-sifresi@smtp.gmail.com:465`. **Verilmezse kodlar mail yerine sunucu konsoluna yazılır** (yalnızca geliştirme için). |
+| `MAIL_FROM` | Gönderen adresi, ör. `YTÜ Kampüs <adres@ornek.com>` |
+| `KOD_ANAHTARI` | Arkadaş kodlarını türeten gizli anahtar. Verilmezse `kayit/kod-anahtari` dosyasında üretilir. |
+| `ALLOWED_ORIGINS` | Başka sitelerden WebSocket bağlantısına izin (virgülle ayrılmış) |
+| `RUZGAR_TEST`, `RUZGAR_SURE_MS`, `RUZGAR_ARALIK_MS` | Fırtına testi |
+| `POMO_DK`, `MOLA_DK` | Pomodoro sürelerini kısaltma (test) |
+
+Windows PowerShell örneği:
+```powershell
+$env:SMTP_URL="smtps://adres%40gmail.com:uygulama-sifresi@smtp.gmail.com:465"; $env:MAIL_FROM="YTÜ Kampüs <adres@gmail.com>"; npm start
+```
+
+### Kalıcı veriler
+Sunucu yalnızca `kayit/` klasörüne yazar (git'e girmez). Sunucuyu taşırken bu klasörü de taşı ve yedekle:
+- `hesaplar.json`: hesaplar
+- `kod-anahtari`: arkadaş kodlarının anahtarı; değişirse herkesin kodu değişir
+- `susler.json`: ağaç süsleri
+
+---
+
+## Yayına alma
+
+- **Sunuculu (çok oyunculu):** herhangi bir Node.js sunucusunda (VPS, Render, Fly.io, Railway…) `npm run build && npm start`. Önüne HTTPS veren bir vekil koyarsan (Cloudflare, Caddy, nginx) WebSocket otomatik `wss://` olur. Cloudflare tüneli arkasında gerçek IP `cf-connecting-ip` başlığından okunur.
+- **GitHub Pages (tek kişilik):** `main` dalına her push'ta `.github/workflows/pages.yml` oyunu derler ve `public/` klasörünü yayınlar: https://talha24052050.github.io/davutpasacampus/
+
+---
+
+## Gizlilik
+
+- **Sunucuda saklananlar:**
+  - kullanıcı adı;
+  - şifrenin geri çevrilemez özeti (scrypt), şifrenin kendisi değil;
+  - oturum anahtarlarının özeti;
+  - doğruladıysan öğrenci mail adresin. Mail adresi başka oyunculara gösterilmez, yalnızca doğrulama ve şifre sıfırlama kodu için kullanılır.
+- **Yalnızca tarayıcında saklananlar:** fakülten, karakterin ve arkadaş listen.
+- **Kaydedilmeyenler:** konum, sohbet ve DM'ler yalnızca o an bağlı kişilere anlık iletilir.
+- **Ağaç süsleri:** yalnızca türü, rengi ve yeri saklanır; kimin taktığı saklanmaz.
+
+---
+
+## Proje yapısı
+
 | Dosya | Görev |
 |---|---|
-| `scripts/fetch-dem.mjs` | Tilezen/Mapzen yükseklik karolarını indirir (`data/dem/`) |
-| `scripts/build-data.mjs` | OSM + yükseklik → arazi ızgarası (`public/terrain.bin`), saha/bina terasları, yol yarma/dolgu, `public/campus-data.json`, kontrol görseli `data/terrain-preview.png` |
-| `src/world.js` | Arazi, üzerine çizilen zemin dokusu (çim, yol, otopark, saha çizgileri), teraslara oturan binalar, duvarlar, ağaçlar, çarpışma |
-| `src/avatar.js` | Bloklu karakter, yürüme animasyonu, duruşlar (scooter, halıda oturma) |
-| `src/vehicles.js` | Scooter, uçan halı ve ring otobüsü modelleri |
+| `server.js` | Statik dosyalar (gzip, ETag) ve `/ws` çok oyunculu sunucu |
+| `hesap.js` | Hesaplar, oturumlar, öğrenci maili doğrulama, şifre sıfırlama, mail gönderimi |
+| `src/main.js` | Oyun döngüsü, kamera, kontroller, gün/gece, NPC'ler, sohbet, harita, ağ mesajları |
+| `src/world.js` | Arazi, zemin dokusu, binalar, ağaçlar, çarpışma |
+| `src/zemin.js` | Araziye oturan net yol, kaldırım, merdiven ve saha çizgileri |
+| `src/birlestir.js` | Hareketsiz nesneleri birleştirip çizim çağrısını azaltır |
+| `src/avatar.js`, `src/vehicles.js` | Bloklu karakter; scooter, uçan halı, ring otobüsü |
+| `src/a-kapisi.js`, `src/cevre-duvari.js` | A Kapısı ve kampüs çevre duvarı |
+| `src/ortabahce.js` | Ortabahçe bayrağı, skor tabelası, bölge hakimiyeti |
+| `src/ring-durak.js` | Ring durakları, kaptan puanı, 08:30 kalabalığı |
+| `src/kutuphane.js` | Kütüphane bankları ve Pomodoro |
+| `src/yemekhane.js` | Canlı yemek listesi panosu |
+| `src/top.js` | Sahalardaki ortak top |
+| `src/sahne.js` | Bahar Şenliği sahnesi ve Davutpaşa FM |
+| `src/kediler.js` | Kampüs kedileri ve köpekleri |
+| `src/ruzgar.js` | Davutpaşa Fırtınası |
+| `src/decor.js` | Ağaç süsleme |
+| `src/emote.js` | Emote'lar |
+| `src/yildiz.js` | 10 Yıldız Parçası ve altın halı |
+| `src/arkadas.js` | Arkadaşlar, DM, öğrenci maili doğrulama paneli |
+| `src/giris.js` | Giriş, kayıt ve şifre sıfırlama ekranı |
 | `src/net.js` | WebSocket istemcisi (yeniden bağlanma) |
-| `src/main.js` | Kamera, kontroller, gün/gece, NPC'ler, sohbet, harita, gezi menüsü |
-| `server.js` | Statik dosyalar + `/ws` çok oyunculu sunucu |
-| `hesap.js` | Hesaplar (scrypt), oturum anahtarları, öğrenci maili doğrulama ve gönderimi |
-| `src/giris.js` | Giriş / kayıt ekranı |
+| `src/*-ortak.js` | İstemci ve sunucunun ortak kuralları |
+| `scripts/` | Harita/yükseklik verisi üretimi, yemek listesi çekme |
+| `data/overrides.json` | Bina yükseklik, çatı, renk ve cephe düzeltmeleri (OSM id'ye göre) |
+| `EKSIKLER.md` | Tahmin edilen ve doğrulanmamış her şeyin listesi |
 
-## Ulaşım
-`1` yürü · `2` scooter · `3` uçan halı (Boşluk yüksel, C alçal) · `4` ring otobüsünü sür.
-Ringi oyuncular istedikleri gibi sürer; başka bir oyuncu, duran bir ringin yanında `E` ile biner, ring durunca `E` ile iner.
+---
 
 ## Harita verisini yenilemek
-Overpass sorgusu (`data/osm-raw.json` olarak kaydet), sonra `node scripts/fetch-dem.mjs && npm run data`:
+
+Aşağıdaki Overpass sorgusunun sonucunu `data/osm-raw.json` olarak kaydet. Ardından `node scripts/fetch-dem.mjs && npm run data` çalıştır.
 ```
 [out:json][timeout:150];
 (way(666081501);
@@ -56,28 +206,24 @@ Overpass sorgusu (`data/osm-raw.json` olarak kaydet), sonra `node scripts/fetch-
 out body geom;
 ```
 
-## Kaynaklı düzeltmeler
-`data/overrides.json` OSM id'ye göre bina yüksekliği, çatı tipi (`h` kırma, `v` tonoz) ve renkleri düzeltir; her kaydın `kaynak` alanı vardır.
-- Kimya-Metalurji Fakültesi: avlular, tonozlu metal çatı, kışla çatı hizasının altında yükseklik — S+ Architecture proje sayfası
-- Davutpaşa Kışlası ve Mescidi: taş yapı, kırma çatı — Vikipedi, OSM etiketleri
-- Elektrik-Elektronik, Fen-Edebiyat (A, B, D, E blokları) ve Kimya-Metalurji: yükseklik, çatı tipi ve renkleri — Havadan Harita'nın Sketchfab'deki drone modeli, yalnızca görsel referans (model projede yok)
+### Kaynaklı bina düzeltmeleri
+`data/overrides.json` bina yüksekliğini, çatı tipini (`h` kırma, `v` tonoz) ve renkleri OSM id'ye göre düzeltir. Her kaydın bir `kaynak` alanı vardır.
+- **Kimya-Metalurji Fakültesi:** avlular ve tonozlu metal çatı. Kaynak: S+ Architecture proje sayfası.
+- **Davutpaşa Kışlası ve Mescidi:** taş yapı ve kırma çatı. Kaynak: Vikipedi ve OSM etiketleri.
+- **Elektrik-Elektronik, Fen-Edebiyat ve diğer bloklar:** Havadan Harita'nın Sketchfab drone modelleri yalnızca görsel referans olarak kullanıldı; modeller projede yok.
 
-Bina kat planları YTÜ Yapı İşleri Daire Başkanlığı'ndadır ve kamuya açık değildir.
+Bina kat planları kamuya açık değildir. Tahmin edilen her şey [EKSIKLER.md](EKSIKLER.md)'de yazılıdır.
 
-## GitHub Pages (tek kişilik)
-`main` dalına her push'ta `.github/workflows/pages.yml` oyunu derler ve `public/` klasörünü yayınlar:
-https://talha24052050.github.io/davutpasacampus/
-Pages'te sunucu olmadığı için oyun tek kişilik açılır (sohbet yalnızca kendi ekranında görünür).
-Bir sunucu çalışıyorsa `?sunucu=wss://adres/ws` ile ona bağlanılabilir. Yerelde tek kişilik denemek için `?tek=1`.
+---
 
-## Yayına alma
-Herhangi bir Node.js sunucusunda (VPS, Render, Fly.io, Railway…) `npm run build && npm start`.
-Önüne HTTPS veren bir vekil (Cloudflare, Caddy, nginx) koyarsan WebSocket otomatik `wss://` olur.
+## Katkı
+
+Hata bildirimi ve pull request'ler açık. Bir değişiklikten önce [EKSIKLER.md](EKSIKLER.md)'ye bakmak, nelerin tahmin olduğunu ve neyin denenmediğini gösterir.
 
 ## Lisanslar
-- Kod: MIT
-- Harita verisi: © OpenStreetMap katkıcıları, ODbL 1.0 — https://www.openstreetmap.org/copyright
-- Yükseklik: Tilezen/Mapzen Terrain Tiles (AWS Open Data), SRTM — USGS
-- Three.js: MIT
 
-Test için saati sabitlemek: `http://localhost:8080/?saat=14`
+- **Kod:** MIT
+- **Harita verisi:** © [OpenStreetMap katkıcıları](https://www.openstreetmap.org/copyright), ODbL 1.0
+- **Yükseklik verisi:** Tilezen/Mapzen Terrain Tiles (AWS Open Data), SRTM (USGS)
+- **Three.js:** MIT
+- **Müzik:** tarayıcıda anlık üretilir; telif içermez
