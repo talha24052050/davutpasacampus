@@ -162,5 +162,8 @@ Kaynak: Havadan Harita'nın Sketchfab modelleri (indirilemez, yalnızca görsel 
 
 ## Arkadaş PR'ı (#1) incelemesi (7 Aralık)
 - Denendi: derleme, sayfa hatasız açılıyor, gzip/ETag çalışıyor, bozuk mesaj testi (sunucu ayakta kaldı), arkadaşlık isteği → kabul → DM akışı, arkadaş olmayana DM engeli, DM'deki HTML düz metin gösteriliyor, A Kapısı görüntüsü düzgün.
-- **Bilinen sınır (hesap sistemi olmadığı için):** arkadaş kodu herkese açık (`pub()` içinde `kod`) ve kodu istemci kendisi bildiriyor. Bir oyuncu çıkınca başka biri onun kodunu alıp onun arkadaşlarına "o kişiymiş gibi" DM atabiliyor (test edildi). Çözüm: kodu yalnızca arkadaşlara göstermek ve kodun yanında tarayıcıda saklanan gizli bir anahtar (sır) istemek.
+- **Kapatıldı:** önceden kodu istemci kendisi bildiriyordu; biri çıkınca başkası onun kodunu alıp arkadaşlarına onun adına DM atabiliyordu. Artık kod, tarayıcıda saklanan gizli anahtardan (`ytu.sir`) sunucu anahtarıyla (HMAC, `kayit/kod-anahtari`) türetiliyor; taklit testi engellendi, gerçek sahibi aynı kodu alıyor.
+- Geçiş: güncellemeden sonra herkesin kodu bir kez değişir; eski koddan kayıtlı arkadaşlar çevrimdışı görünür, yeniden eklenmeleri gerekir.
+- Sunucuyu taşırken `kayit/kod-anahtari` dosyası da taşınmalı (ya da `KOD_ANAHTARI` ortam değişkeni verilmeli), yoksa tüm kodlar değişir.
+- Tarayıcı verisi silinirse gizli anahtar da gider, kod değişir (hesap sistemi gelince çözülebilir).
 - Telefonda ve çok oyunculu gerçek kullanımda denenmedi.

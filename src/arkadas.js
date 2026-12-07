@@ -4,6 +4,7 @@
 import { FAKULTE_MAP, fakulteTemizle } from './fakulte-ortak.js';
 
 const KOD_KEY = 'ytu.kod';
+const SIR_KEY = 'ytu.sir'; // arkadaş kodunun türetildiği gizli anahtar: kimseyle paylaşılmaz, yalnızca sunucuya gönderilir
 const ARK_KEY = 'ytu.arkadaslar';
 const ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const cleanKod = (s) => (typeof s === 'string' && /^[A-Z2-9]{6}$/.test(s.trim().toUpperCase()) ? s.trim().toUpperCase() : null);
@@ -25,6 +26,13 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
     try { localStorage.setItem(KOD_KEY, myKod); } catch { /* kapalı */ }
   }
   let kodGecici = false;
+  let sir = null;
+  try { sir = localStorage.getItem(SIR_KEY); } catch { /* kapalı */ }
+  if (!/^[A-Za-z0-9_-]{32,64}$/.test(sir || '')) {
+    const b = crypto.getRandomValues(new Uint8Array(24));
+    sir = btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    try { localStorage.setItem(SIR_KEY, sir); } catch { /* kapalı */ }
+  }
 
   // Kayıtlı arkadaşlar: kod -> { kod, name, fak }
   const kayitli = new Map();
@@ -439,12 +447,13 @@ export function createArkadas({ others, player, myId, solo, send, sysMsg, telepo
 
   return {
     myKod: () => myKod,
-    helloEkstra: () => ({ kod: myKod, ark: [...kayitli.keys()] }),
+    helloEkstra: () => ({ sir, ark: [...kayitli.keys()] }),
     isFriend,
     isOpen: () => !panel.hidden,
     toggle: ac,
     close: () => ac(false),
     welcome(m) {
+      if (typeof m.sir === 'string' && /^[A-Za-z0-9_-]{32,64}$/.test(m.sir)) { sir = m.sir; try { localStorage.setItem(SIR_KEY, sir); } catch { /* kapalı */ } }
       if (m.kod) {
         myKod = m.kod;
         kodGecici = Boolean(m.kodGecici);

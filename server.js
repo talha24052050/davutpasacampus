@@ -3,7 +3,8 @@
 // Çalıştır: npm run build && npm start   (PORT ortam değişkeni, varsayılan 8080)
 import http from 'node:http';
 import { readFile, writeFile, mkdir, rename, stat } from 'node:fs/promises';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { createHmac, randomBytes } from 'node:crypto';
 import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
 import path from 'node:path';
@@ -102,6 +103,24 @@ const validColor = (c) => typeof c === 'string' && /^#[0-9a-f]{3,6}$/i.test(c);
 const cleanLook = (l) => (l && ['shirt', 'pants', 'skin', 'hair'].every((k) => validColor(l[k])) ? { shirt: l.shirt, pants: l.pants, skin: l.skin, hair: l.hair } : null);
 const KOD_ALFABE = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const cleanKod = (s) => (typeof s === 'string' && /^[A-Z2-9]{6}$/.test(s.trim().toUpperCase()) ? s.trim().toUpperCase() : null);
+// Arkadaş kodu, tarayıcıda saklanan gizli anahtardan (sir) sunucu anahtarıyla HMAC ile türetilir:
+// kodu bilmek o kişi gibi bağlanmaya yetmez, sir'i bilmeyen biri başkasının kodunu alamaz.
+// Sunucu anahtarı kayit/kod-anahtari dosyasında (veya KOD_ANAHTARI ortam değişkeninde) durur; değişirse herkesin kodu değişir.
+const KOD_ANAHTAR_DOSYA = path.join(ROOT, 'kayit', 'kod-anahtari');
+let kodAnahtari = process.env.KOD_ANAHTARI || '';
+if (!kodAnahtari) try { kodAnahtari = readFileSync(KOD_ANAHTAR_DOSYA, 'utf8').trim(); } catch { /* ilk çalıştırma */ }
+if (!kodAnahtari) {
+  kodAnahtari = randomBytes(32).toString('hex');
+  try { mkdirSync(path.dirname(KOD_ANAHTAR_DOSYA), { recursive: true }); writeFileSync(KOD_ANAHTAR_DOSYA, kodAnahtari, { mode: 0o600 }); }
+  catch (e) { console.warn('Kod anahtarı kaydedilemedi, sunucu yeniden başlayınca arkadaş kodları değişir:', e.message); }
+}
+const cleanSir = (s) => (typeof s === 'string' && /^[A-Za-z0-9_-]{32,64}$/.test(s) ? s : null);
+function sirdenKod(sir) {
+  const h = createHmac('sha256', kodAnahtari).update(sir).digest();
+  let k = '';
+  for (let i = 0; i < 6; i++) k += KOD_ALFABE[h[i] & 31];
+  return k;
+}
 function yeniKod() {
   for (let d = 0; d < 20; d++) {
     let k = '';
@@ -243,14 +262,14 @@ wss.on('connection', (ws) => {
       const name = cleanText(m.name, 20);
       if (name.length < 2) { send({ t: 'error', text: 'Geçersiz takma ad.' }); return ws.close(); }
       const fak = fakulteTemizle(m.fak, 'misafir');
-      let kod = cleanKod(m.kod), kodGecici = false;
-      if (!kod || [...players.values()].some((p) => p.kod === kod)) {
-        if (kod) kodGecici = true; // aynı tarayıcıda 2. sekme açılırsa kod çakışmasın
-        kod = yeniKod();
-      }
+      // İstemcinin bildirdiği kod dikkate alınmaz; kod yalnızca sir'den türetilir. Sir yoksa (eski sürüm) sunucu üretip gönderir.
+      let sir = cleanSir(m.sir), yeniSir = null, kodGecici = false;
+      if (!sir) sir = yeniSir = randomBytes(24).toString('base64url');
+      let kod = sirdenKod(sir);
+      if ([...players.values()].some((p) => p.kod === kod)) { kodGecici = true; kod = yeniKod(); } // aynı tarayıcıda 2. sekme
       const kayitliArk = new Set(Array.isArray(m.ark) ? m.ark.map(cleanKod).filter((k) => k && k !== kod).slice(0, 80) : []);
       me = { id: nextId++, kod, kodGecici, ws, name, fak, look: cleanLook(m.look) || { shirt: '#1d3466', pants: '#2b3a55', skin: '#e0b48f', hair: '#1e1a17' }, x: 0, z: 0, r: 0, m: 0, h: 0, v: 0, dirty: true, lastChat: 0, lastOrn: 0, puan: 0, odul: new Map(), lastTepki: 0, pomo: 0, otur: null, emote: -1, lastEmote: 0, lastTekme: 0, altin: m.altin === true, ark: new Set(), kayitliArk, istek: new Set(), lastArk: 0, lastDm: 0 };
-      send({ t: 'welcome', id: me.id, kod: me.kod, kodGecici, now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get(), pomoMs: POMO, molaMs: MOLA, top: toplar.map(topWire), skor: toplar.map((t) => [t.skor.A, t.skor.B]) });
+      send({ t: 'welcome', id: me.id, kod: me.kod, kodGecici, ...(yeniSir ? { sir: yeniSir } : {}), now: Date.now(), players: [...players.values()].map(pub), orn: ornaments.map(ornWire), zone, wind: firtina.get(), pomoMs: POMO, molaMs: MOLA, top: toplar.map(topWire), skor: toplar.map((t) => [t.skor.A, t.skor.B]) });
       players.set(me.id, me);
       broadcast({ t: 'join', p: pub(me) }, me);
       return;
