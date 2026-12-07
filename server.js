@@ -317,6 +317,8 @@ setInterval(() => {
     if (tamam > p.otur.n) {
       const yeni = tamam - p.otur.n;
       p.pomo += yeni; p.otur.n = tamam; broadcast({ t: 'pomo', id: p.id, n: p.pomo });
+      // Aynı hesabın iki sekmesi aynı anda çalışıyorsa yalnızca ilk oturan kazanır
+      if ([...players.values()].some((q) => q !== p && q.hesap === p.hesap && q.otur && q.otur.t0 < p.otur.t0)) continue;
       const m = eko.kazan(p.hesap, ODUL.pomodoro * yeni, 'pomodoro');
       kkBildir(p.hesap, m, m ? `📚 Pomodoro tamam: +${m} KK` : '📚 Pomodoro tamam (bugünkü kazanç tavanına ulaştın)');
     }
@@ -493,6 +495,8 @@ wss.on('connection', (ws, req) => {
       kkBildir(me.hesap, -r.u.fiyat, `🛍️ ${r.u.simge} ${r.u.ad} senin! (-${r.u.fiyat} KK)`);
       if (r.u.yuva !== 'emote') { me.aks = { ...eko.e(me.hesap).aks }; broadcast({ t: 'aks', id: me.id, aks: me.aks }); }
     } else if (m.t === 'giy') {
+      const now = Date.now(); if (now - me.lastHarca < 500) return;
+      me.lastHarca = now;
       me.aks = eko.giy(me.hesap, m.aks);
       kkBildir(me.hesap);
       broadcast({ t: 'aks', id: me.id, aks: me.aks });

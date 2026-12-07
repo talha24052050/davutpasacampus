@@ -42,7 +42,7 @@ Uçan halıyla Ortabahçe'nin üstünden geç, ringi sen sür, kütüphanede Pom
 - **Radar, harita ve gezi menüsü:** bir binaya tek tıkla ışınlan.
 
 ### 🚌 Ulaşım
-- **Yürü, scooter, uçan halı:** halıyla kampüsün üstünde uç.
+- **Yürü, BinBin, uçan halı:** halıyla kampüsün üstünde uç.
 - **41AT ring otobüsü:** oyuncular sürer, diğerleri durakta biner. Durakta inen/binen her yolcu şoföre **kaptan puanı** kazandırır.
 - **08:30 kalabalığı:** koltuklar dolunca ayakta, kapıdan sarkan, hatta tavanda yolculuk 😱. Yolcular "İnecek var!", "Kaptan orta kapı!" der, şoför korna çalar.
 
@@ -55,6 +55,14 @@ Uçan halıyla Ortabahçe'nin üstünden geç, ringi sen sür, kütüphanede Pom
 - **Ağaç süsleme:** Ortabahçe'deki iki çama süs tak; süsler kalıcıdır, herkes görür.
 - **Bahar Şenliği sahnesi ve Davutpaşa FM:** tarayıcıda anlık üretilen telifsiz lo-fi müzik.
 - **10 Yıldız Parçası:** çatılara ve göğe saklanmış. Hepsini bulana parlayan ✨ altın halı.
+
+### 💰 Kampüs Kuruşu (KK)
+- **Para kazan:** Pomodoro bitir (+10), 2'ye 2 maçta gol at (+2), yeni bina keşfet (+2), her gün gir (+5, seri yaptıkça 15'e kadar), ring şoförü ol (yolcu başına +3).
+- **Harca:** BinBin (2 KK + dakikası 1), uçan halı (25 KK + dakikası 6), ring bileti (5 KK), yemekhane tepsisi, kedi/köpek maması ve dükkân: kep, şapka, bere, gözlük, fakülte atkısı, yeni emote'lar.
+- **Öğrenci maili doğrulayana** +100 KK ve 5 dakika ücretsiz uçan halı. Doğrulanmamış hesaplar ödüllerin yarısını alır (günde en fazla 50 KK).
+- **Davet:** doğrulanmış oyuncunun arkadaş kodu davet kodudur. Davetle gelen 2 dk ücretsiz halı kazanır; maili doğrulayınca davet edene +25 KK.
+- **Paralı DM:** mailini doğrulamamış ama 200 KK kazanmış oyuncu, arkadaşı kabul ederse 30 KK'ya 7 gün DM'leşebilir.
+- Bakiye yalnızca sunucuda tutulur; para bitince araç durur, halı yavaşça yere iner.
 
 ### 👥 Çok oyunculu
 - **Hesap:** kullanıcı adı ve şifreyle giriş; görünen adın kullanıcı adındır.
@@ -76,9 +84,10 @@ Uçan halıyla Ortabahçe'nin üstünden geç, ringi sen sür, kütüphanede Pom
 | `W A S D` / ok tuşları | Hareket |
 | `Shift` | Hızlan |
 | `Boşluk` / `C` | Zıpla, halıda yüksel / alçal |
-| `1` `2` `3` `4` | Yürü · scooter · uçan halı · ring sür |
+| `1` `2` `3` `4` | Yürü · BinBin · uçan halı · ring sür |
 | `E` | Etkileşim: ringe bin/in, ağaç süsle, bankta otur, hayvan sev |
-| `Z` `X` `C` `V` | Emote'lar (ringde yolcu tepkileri) · `H` korna |
+| `Z` `X` `C` `V` | Emote'lar (ringde yolcu tepkileri) · `H` korna · dükkândan: `B` dans, `T` asker selamı |
+| `K` | Cüzdan ve dükkân |
 | `Enter` | Sohbet |
 | `F` | Arkadaşlar ve DM |
 | `G` | Gezi menüsü |
@@ -122,6 +131,8 @@ Geliştirirken `npm run dev` kullanılabilir (kaynak haritalı derleme + sunucu)
 | `ALLOWED_ORIGINS` | Başka sitelerden WebSocket bağlantısına izin (virgülle ayrılmış) |
 | `RUZGAR_TEST`, `RUZGAR_SURE_MS`, `RUZGAR_ARALIK_MS` | Fırtına testi |
 | `POMO_DK`, `MOLA_DK` | Pomodoro sürelerini kısaltma (test) |
+| `KAYIT_DIR` | Kalıcı verilerin klasörü (varsayılan `kayit/`; testler için ayrı klasör) |
+| `ARAC_DK_MS` | Araç ücretindeki "dakika"nın uzunluğu, ms (test) |
 
 Windows PowerShell örneği:
 ```powershell
@@ -130,7 +141,8 @@ $env:SMTP_URL="smtps://adres%40gmail.com:uygulama-sifresi@smtp.gmail.com:465"; $
 
 ### Kalıcı veriler
 Sunucu yalnızca `kayit/` klasörüne yazar (git'e girmez). Sunucuyu taşırken bu klasörü de taşı ve yedekle:
-- `hesaplar.json`: hesaplar
+- `hesaplar.json`: hesaplar ve KK bakiyeleri (aldığın ürünler, keşfettiğin binalar)
+- `kk-defter.jsonl`: her para hareketinin kaydı (kim, ne kadar, neden)
 - `kod-anahtari`: arkadaş kodlarının anahtarı; değişirse herkesin kodu değişir
 - `susler.json`: ağaç süsleri
 
@@ -149,7 +161,8 @@ Sunucu yalnızca `kayit/` klasörüne yazar (git'e girmez). Sunucuyu taşırken 
   - kullanıcı adı;
   - şifrenin geri çevrilemez özeti (scrypt), şifrenin kendisi değil;
   - oturum anahtarlarının özeti;
-  - doğruladıysan öğrenci mail adresin. Mail adresi başka oyunculara gösterilmez, yalnızca doğrulama ve şifre sıfırlama kodu için kullanılır.
+  - doğruladıysan öğrenci mail adresin. Mail adresi başka oyunculara gösterilmez, yalnızca doğrulama ve şifre sıfırlama kodu için kullanılır;
+  - Kampüs Kuruşu bakiyen, aldığın ürünler, keşfettiğin binalar ve para hareketlerinin kaydı.
 - **Yalnızca tarayıcında saklananlar:** fakülten, karakterin ve arkadaş listen.
 - **Kaydedilmeyenler:** konum, sohbet ve DM'ler yalnızca o an bağlı kişilere anlık iletilir.
 - **Ağaç süsleri:** yalnızca türü, rengi ve yeri saklanır; kimin taktığı saklanmaz.
@@ -162,6 +175,9 @@ Sunucu yalnızca `kayit/` klasörüne yazar (git'e girmez). Sunucuyu taşırken 
 |---|---|
 | `server.js` | Statik dosyalar (gzip, ETag) ve `/ws` çok oyunculu sunucu |
 | `hesap.js` | Hesaplar, oturumlar, öğrenci maili doğrulama, şifre sıfırlama, mail gönderimi |
+| `ekonomi.js` | Kampüs Kuruşu: bakiye, günlük tavan, defter, davet, ücretsiz halı, DM izni, dükkân |
+| `src/ekonomi-ortak.js` | Bütün fiyatlar ve ödüller (tek yerden ayarlanır) |
+| `src/cuzdan.js` | Cüzdan paneli, dükkân, davet linki |
 | `src/main.js` | Oyun döngüsü, kamera, kontroller, gün/gece, NPC'ler, sohbet, harita, ağ mesajları |
 | `src/world.js` | Arazi, zemin dokusu, binalar, ağaçlar, çarpışma |
 | `src/zemin.js` | Araziye oturan net yol, kaldırım, merdiven ve saha çizgileri |
