@@ -22,19 +22,63 @@ export function makeScooter(altin = false) {
   return { group: g, update() {} };
 }
 
-// Halı deseni: kırmızı zemin, altın bordür, ortada madalyon
+// Gerçekçi Anadolu / Osmanlı halı deseni (512×768): dokuma kumaş dokusu, çok katlı yıldızlı bordür, köşebent ve şemse madalyon
 function carpetTexture(altin) {
-  const c = document.createElement('canvas'); c.width = 128; c.height = 192;
+  const W = 512, H = 768;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
   const g = c.getContext('2d');
-  g.fillStyle = altin ? '#d9a521' : '#8e1f24'; g.fillRect(0, 0, 128, 192);
-  g.strokeStyle = '#e0b04a'; g.lineWidth = 8; g.strokeRect(6, 6, 116, 180);
-  g.strokeStyle = '#1d3466'; g.lineWidth = 4; g.strokeRect(16, 16, 96, 160);
-  g.fillStyle = '#e0b04a';
-  for (let y = 24; y < 170; y += 12) { g.fillRect(10, y, 4, 4); g.fillRect(114, y, 4, 4); }
-  g.beginPath(); g.moveTo(64, 50); g.lineTo(98, 96); g.lineTo(64, 142); g.lineTo(30, 96); g.closePath(); g.fill();
-  g.fillStyle = '#1d3466'; g.beginPath(); g.moveTo(64, 70); g.lineTo(84, 96); g.lineTo(64, 122); g.lineTo(44, 96); g.closePath(); g.fill();
-  g.fillStyle = '#f2e6c8'; g.beginPath(); g.arc(64, 96, 7, 0, Math.PI * 2); g.fill();
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  const bg = altin ? '#c8941c' : '#7c161e', dark = '#14264f', gold = '#e0ae42', ivory = '#f4e7c8', turq = '#2a7b7c';
+
+  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  // İnce dokuma iplik dokusu
+  g.fillStyle = 'rgba(0,0,0,0.08)';
+  for (let y = 0; y < H; y += 3) g.fillRect(0, y, W, 1);
+  g.fillStyle = 'rgba(255,255,255,0.04)';
+  for (let x = 0; x < W; x += 4) g.fillRect(x, 0, 1, H);
+
+  // Dış ve iç bordür şeritleri
+  g.strokeStyle = dark; g.lineWidth = 22; g.strokeRect(18, 18, W - 36, H - 36);
+  g.strokeStyle = ivory; g.lineWidth = 5; g.strokeRect(32, 32, W - 64, H - 64);
+  g.strokeStyle = gold; g.lineWidth = 34; g.strokeRect(56, 56, W - 112, H - 112);
+  g.strokeStyle = dark; g.lineWidth = 10; g.strokeRect(76, 76, W - 152, H - 152);
+  g.strokeStyle = ivory; g.lineWidth = 4; g.strokeRect(86, 86, W - 172, H - 172);
+
+  // Altın bordür içinde tekrarlayan 8 köşeli geometrik motifler
+  const star = (x, y, r, col) => {
+    g.save(); g.translate(x, y); g.fillStyle = col;
+    for (let k = 0; k < 2; k++) { g.rotate(Math.PI / 4); g.fillRect(-r, -r, r * 2, r * 2); }
+    g.fillStyle = turq; g.beginPath(); g.arc(0, 0, r * 0.45, 0, Math.PI * 2); g.fill();
+    g.restore();
+  };
+  for (let y = 56; y <= H - 56; y += 44) { star(56, y, 10, dark); star(W - 56, y, 10, dark); }
+  for (let x = 100; x <= W - 100; x += 44) { star(x, 56, 10, dark); star(x, H - 56, 10, dark); }
+
+  // Köşebentler
+  g.fillStyle = dark;
+  for (const [cx, cy, sx, sy] of [[94, 94, 1, 1], [W - 94, 94, -1, 1], [94, H - 94, 1, -1], [W - 94, H - 94, -1, -1]]) {
+    g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + sx * 92, cy); g.quadraticCurveTo(cx + sx * 42, cy + sy * 42, cx, cy + sy * 92); g.closePath(); g.fill();
+    g.strokeStyle = gold; g.lineWidth = 3; g.stroke();
+  }
+
+  // Orta şemse madalyon + üst/alt salbek uçları
+  const mx = W / 2, my = H / 2;
+  const diamond = (rx, ry, col, stroke) => {
+    g.beginPath(); g.moveTo(mx, my - ry); g.lineTo(mx + rx, my); g.lineTo(mx, my + ry); g.lineTo(mx - rx, my); g.closePath();
+    g.fillStyle = col; g.fill();
+    if (stroke) { g.strokeStyle = stroke; g.lineWidth = 4; g.stroke(); }
+  };
+  for (const dir of [-1, 1]) {
+    const fy = my + dir * 218;
+    g.beginPath(); g.moveTo(mx, fy - dir * 38); g.lineTo(mx + 26, fy); g.lineTo(mx, fy + dir * 32); g.lineTo(mx - 26, fy); g.closePath();
+    g.fillStyle = dark; g.fill(); g.strokeStyle = gold; g.lineWidth = 3; g.stroke();
+  }
+  diamond(122, 184, gold, ivory);
+  diamond(96, 146, dark, gold);
+  diamond(64, 98, turq, ivory);
+  diamond(36, 56, bg, gold);
+  g.fillStyle = ivory; g.beginPath(); g.arc(mx, my, 12, 0, Math.PI * 2); g.fill();
+
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
 const carpetTex = {}, carpetMat = {};
 let haleMat = null;
@@ -43,31 +87,84 @@ let haleMat = null;
 export function makeCarpet(altin = false) {
   const g = new THREE.Group();
   carpetTex[altin] ||= carpetTexture(altin);
-  carpetMat[altin] ||= new THREE.MeshLambertMaterial({ map: carpetTex[altin], side: THREE.DoubleSide, ...(altin ? { emissive: 0x6a4a00, emissiveMap: carpetTex[altin] } : {}) });
-  const geo = new THREE.PlaneGeometry(1.5, 2.3, 6, 12).rotateX(-Math.PI / 2);
+  carpetMat[altin] ||= new THREE.MeshLambertMaterial({ map: carpetTex[altin], ...(altin ? { emissive: 0x6a4a00, emissiveMap: carpetTex[altin] } : {}) });
+  const sideMat = M(altin ? '#b8860b' : '#5e1418');
+  const mats6 = [sideMat, sideMat, carpetMat[altin], carpetMat[altin], sideMat, sideMat];
+
+  // Kalın 3B dokuma kumaş ağı (oturulan merkez bölgesi düz kalır, kenarlar rüzgârda dalgalanır)
+  const geo = new THREE.BoxGeometry(1.70, 0.042, 2.50, 16, 1, 24);
   const base = geo.attributes.position.array.slice();
-  const m = new THREE.Mesh(geo, carpetMat[altin]);
+  const m = new THREE.Mesh(geo, mats6);
+  m.position.y = 0.055; m.castShadow = true; m.receiveShadow = true; g.add(m);
+
+  // Orta minder (oturma yüzeyi halının üstünde konforlu katman)
+  const minder = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.46, 0.065, 16), M(altin ? '#b88212' : '#6b1219'));
+  minder.position.set(0, 0.095, -0.04); minder.castShadow = true; g.add(minder);
+  const serit = new THREE.Mesh(new THREE.CylinderGeometry(0.445, 0.445, 0.018, 16), M('#e0ae42'));
+  serit.position.set(0, 0.088, -0.04); g.add(serit);
+
   if (altin) { // ışık eklemek tüm gölgelendiricileri yeniden derletir; onun yerine parlayan hale
     haleMat ||= new THREE.MeshBasicMaterial({ color: 0xffd24a, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false });
-    const hale = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 3.4).rotateX(-Math.PI / 2), haleMat);
-    hale.position.y = 0.02; g.add(hale);
+    const hale = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 3.6).rotateX(-Math.PI / 2), haleMat);
+    hale.position.y = 0.015; g.add(hale);
   }
-  m.position.y = 0.05; m.castShadow = true; g.add(m);
-  // Püsküller
-  for (const z of [-1.15, 1.15]) for (let i = 0; i < 6; i++) box(g, 0.04, 0.02, 0.14, '#e0b04a', -0.62 + i * 0.25, 0.05, z + Math.sign(z) * 0.07);
-  renkliBirlestir(g, true); // 12 püskül → 1 (dalgalanan halı dokulu olduğu için ayrı kalır)
+
+  // Ön & arka kenar saçak püskülleri (14 + 14) + 4 köşede sarkan ipek püskül
+  const fringeGeo = new THREE.BoxGeometry(0.032, 0.014, 0.16);
+  const fringeMat = M('#ebd69b');
+  const fringes = [];
+  for (const sgnZ of [-1, 1]) {
+    for (let i = 0; i < 14; i++) {
+      const fx = -0.74 + (1.48 * i) / 13;
+      const fm = new THREE.Mesh(fringeGeo, fringeMat);
+      fm.position.set(fx, 0.055, sgnZ * 1.32); fm.castShadow = true; g.add(fm);
+      fringes.push({ m: fm, x: fx, zEdge: sgnZ * 1.25, sgnZ });
+    }
+  }
+  const tasselGeo = new THREE.CylinderGeometry(0.025, 0.048, 0.16, 8).translate(0, -0.08, 0);
+  const tasselMat = M(altin ? '#ffd24a' : '#e0ae42');
+  const corners = [];
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+    const cm = new THREE.Mesh(tasselGeo, tasselMat);
+    const cx = sx * 0.84, cz = sz * 1.24;
+    cm.position.set(cx, 0.055, cz); cm.castShadow = true; g.add(cm);
+    corners.push({ m: cm, x: cx, z: cz, sx, sz });
+  }
+
+  const waveY = (x, z, t, spd) => {
+    const seatMask = Math.min(1, Math.max(0, (Math.hypot(x * 1.1, z * 0.7) - 0.42) / 0.55));
+    const amp = (0.032 + Math.min(0.035, spd * 0.0018)) * seatMask;
+    const ripple = Math.sin(t * 2.6 - z * 2.5 + x * 0.9) * amp;
+    const noseLift = z > 0.55 ? (z - 0.55) * (0.035 + Math.min(0.05, spd * 0.0022)) : 0;
+    const sideCurl = Math.max(0, Math.abs(x) - 0.52) * 0.08;
+    return ripple + noseLift + sideCurl;
+  };
+
   let t = 0;
   return {
     group: g,
-    // Halı rüzgârda dalgalanır; hızlandıkça dalga sıklaşır
+    // Halı rüzgârda dalgalanır; oturulan orta kısım bacaklara çarpmaz, hızlandıkça dalga ve püskül hareketi artar
     update(dt, speed = 0) {
-      t += dt * (2 + speed * 0.25);
+      t += dt * (1.8 + speed * 0.22);
       const p = geo.attributes.position;
       for (let i = 0; i < p.count; i++) {
-        const x = base[i * 3], z = base[i * 3 + 2];
-        p.array[i * 3 + 1] = Math.sin(t * 2.2 + z * 2.4) * 0.05 * (0.4 + (1.15 - z) * 0.4) + Math.abs(x) * 0.06;
+        const x = base[i * 3], y0 = base[i * 3 + 1], z = base[i * 3 + 2];
+        p.array[i * 3 + 1] = y0 + waveY(x, z, t, speed);
       }
       p.needsUpdate = true;
+      geo.computeVertexNormals();
+      for (const f of fringes) {
+        const wy = waveY(f.x, f.zEdge, t, speed);
+        f.m.position.y = 0.055 + wy;
+        f.m.rotation.x = Math.sin(t * 3.1 + f.x * 2.5) * (0.12 + Math.min(0.25, speed * 0.015));
+      }
+      const trail = Math.min(0.85, speed * 0.045);
+      for (const c of corners) {
+        const wy = waveY(c.x, c.z, t, speed);
+        c.m.position.y = 0.055 + wy;
+        c.m.rotation.x = -trail + Math.sin(t * 2.8 + c.sx) * 0.14;
+        c.m.rotation.z = c.sx * (0.12 + Math.cos(t * 2.4 + c.sz) * 0.08);
+      }
     },
   };
 }
