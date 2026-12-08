@@ -55,7 +55,7 @@ async function loadTerrain(meta) {
   return { H, heightAt };
 }
 
-function terrainMesh(meta, H, texture) {
+function terrainMesh(meta, H, texture, hamCut = null, libCut = null) {
   const { x0, z0, step, nx, nz } = meta;
   const pos = new Float32Array(nx * nz * 3), uv = new Float32Array(nx * nz * 2);
   const W = (nx - 1) * step, D = (nz - 1) * step;
@@ -78,10 +78,29 @@ function terrainMesh(meta, H, texture) {
   const m = new THREE.MeshLambertMaterial({ map: texture });
   // Dik şevler: toprak, çok dik yerler: istinat duvarı (beton)
   m.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying float vUp;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvUp = normalize(objectNormal).y;');
-    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vUp;')
-      .replace('#include <map_fragment>', `#include <map_fragment>
+    if (hamCut) {
+      sh.uniforms.uHamC = { value: new THREE.Vector2(hamCut.cx, hamCut.cz) };
+      sh.uniforms.uHamA = { value: new THREE.Vector2(hamCut.ca, hamCut.sa) };
+    }
+    if (libCut) {
+      sh.uniforms.uLibC = { value: new THREE.Vector2(libCut.cx, libCut.cz) };
+      sh.uniforms.uLibA = { value: new THREE.Vector2(libCut.ca, libCut.sa) };
+    }
+    const cut = hamCut || libCut;
+    sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying float vUp;${cut ? '\nvarying vec3 vWPos;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>\nvUp = normalize(objectNormal).y;${cut ? '\nvWPos = position;' : ''}`);
+    sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying float vUp;${cut ? '\nvarying vec3 vWPos;' : ''}${hamCut ? '\nuniform vec2 uHamC;\nuniform vec2 uHamA;' : ''}${libCut ? '\nuniform vec2 uLibC;\nuniform vec2 uLibA;' : ''}`)
+      .replace('#include <map_fragment>', `${hamCut ? `vec2 hd = vWPos.xz - uHamC;
+        float hu = hd.x * uHamA.x + hd.y * uHamA.y;
+        float hv = -hd.x * uHamA.y + hd.y * uHamA.x;
+        float hvWall = -26.3 - 0.079 * (hu + 47.5);
+        float hvCut = (hu > 8.3 && hu < 21.7) ? min(hvWall, -31.24) : hvWall;
+        if (hu > -47.4 && hu < 24.4 && hv > hvCut && hv < -8.8) discard;
+        ` : ''}${libCut ? `vec2 ld = vWPos.xz - uLibC;
+        float lu = ld.x * uLibA.x + ld.y * uLibA.y;
+        float lv = -ld.x * uLibA.y + ld.y * uLibA.x;
+        if (lu > -27.4 && lu < -10.1 && lv > -21.0 && lv < 11.0) discard;
+        ` : ''}#include <map_fragment>
         float earth = 1.0 - smoothstep(0.80, 0.90, vUp);
         float wall = 1.0 - smoothstep(0.55, 0.66, vUp);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.50, 0.42, 0.31), earth * 0.75);
@@ -326,11 +345,32 @@ function windowMaterial(uniforms) {
 export async function buildWorld(scene, data, renderer) {
   const uniforms = { uNight: { value: 0 } };
   const meta = data.terrain;
-  const { H, heightAt } = await loadTerrain(meta);
+  const { H, heightAt: rawHeightAt } = await loadTerrain(meta);
+  const walkSurfaces = [];
+  const addWalkSurface = (fn) => walkSurfaces.push(fn);
+  const heightAt = (x, z) => {
+    let h = rawHeightAt(x, z);
+    for (const fn of walkSurfaces) { const y = fn(x, z, h); if (y !== null && y !== undefined) h = y; }
+    return h;
+  };
+  const cutFrame = (id) => {
+    const b = data.buildings.find((x) => x.id === id);
+    if (!b) return null;
+    let bestA = 0, bestL = 0;
+    for (let i = 0; i < b.p.length; i++) {
+      const p0 = b.p[i], p1 = b.p[(i + 1) % b.p.length], l = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]);
+      if (l > bestL) { bestL = l; bestA = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]); }
+    }
+    const cx = b.p.reduce((s, p) => s + p[0], 0) / b.p.length;
+    const cz = b.p.reduce((s, p) => s + p[1], 0) / b.p.length;
+    return { cx, cz, ca: Math.cos(bestA), sa: Math.sin(bestA) };
+  };
+  const hamCut = cutFrame(624676667);
+  const libCut = cutFrame(1389339349);
   const root = new THREE.Group();
   scene.add(root);
 
-  const ground = terrainMesh(meta, H, groundTexture(data, meta, renderer));
+  const ground = terrainMesh(meta, H, groundTexture(data, meta, renderer), hamCut, libCut);
   root.add(ground);
   root.add(zeminCizgileri(data, heightAt, renderer)); // net saha, yol ve otopark çizgileri
   // Izgaranın dışını sis içinde kaybolan etekle doldur (içeride hiç düzlem yok: çukur bölgeleri asla örtmez)
@@ -394,6 +434,7 @@ export async function buildWorld(scene, data, renderer) {
       colliders.push({ p: b.p, ho: b.ho, top: b.b + 12.6, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
       return;
     }
+    if (b.id === 1389339349 || b.id === 524505348) return; // Merkez Kütüphanesi (kutuphane-hamam.js) & Yıldız Store (yildiz-store.js) özel modellenir
     let g;
     try { g = new THREE.ExtrudeGeometry(shapeOf(b.p, b.ho), { depth: b.h + 2, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2); } catch { return; }
     g.translate(0, b.b - 2, 0);
@@ -533,7 +574,20 @@ export async function buildWorld(scene, data, renderer) {
     const u = dx * c + dz * sn, v = -dx * sn + dz * c;
     return u > -56 && u < 50 && v > -22 && v < 24;
   };
-  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && !nearParking(x, z) && !inTerminal(x, z) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9 && Math.hypot(x - SAHNE.x, z - SAHNE.z) > 13); // bayrak ve sahne çevresi açık
+  const inHamam = (x, z) => {
+    if (!hamCut) return false;
+    const dx = x - hamCut.cx, dz = z - hamCut.cz;
+    const u = dx * hamCut.ca + dz * hamCut.sa, v = -dx * hamCut.sa + dz * hamCut.ca;
+    const vw = -26.3 - 0.079 * (u + 47.5);
+    return u > -49.5 && u < 27.0 && v > vw - 2.5 && v < -7.5;
+  };
+  const inLib = (x, z) => {
+    if (!libCut) return false;
+    const dx = x - libCut.cx, dz = z - libCut.cz;
+    const u = dx * libCut.ca + dz * libCut.sa, v = -dx * libCut.sa + dz * libCut.ca;
+    return u > -47.0 && u < 29.5 && v > -39.5 && v < 31.0;
+  };
+  const trees = data.trees.filter(([x, z]) => !isBlocked(x, z, 1) && !nearParking(x, z) && !inTerminal(x, z) && !inHamam(x, z) && !inLib(x, z) && Math.hypot(x - ORTABAHCE_MERKEZ.x, z - ORTABAHCE_MERKEZ.z) > 9 && Math.hypot(x - SAHNE.x, z - SAHNE.z) > 13); // bayrak ve sahne çevresi açık
   // Karo başına ayrı örnekli ağ: uzaktaki/arkadaki karoların ağaçları çizilmez
   const trunkGeo = new THREE.CylinderGeometry(0.18, 0.26, 2.4, 6).translate(0, 1.2, 0), crownGeo = new THREE.IcosahedronGeometry(1.9, 0).translate(0, 3.6, 0);
   const trunkMat = new THREE.MeshLambertMaterial({ color: 0x6b4b33 }), crownMat = new THREE.MeshLambertMaterial({ flatShading: true });
@@ -578,5 +632,5 @@ export async function buildWorld(scene, data, renderer) {
     .map((r) => { let L = 0; const seg = []; for (let i = 0; i < r.p.length - 1; i++) { const l = Math.hypot(r.p[i + 1][0] - r.p[i][0], r.p[i + 1][1] - r.p[i][1]); seg.push(l); L += l; } return { p: r.p, seg, L }; })
     .filter((w) => w.L > 40);
 
-  return { uniforms, winMat, isBlocked, topAt, heightAt, addBoxCollider, labels, places, walkways, bigTrees, setZone: ortabahce.setZone, update: ortabahce.update };
+  return { uniforms, winMat, isBlocked, topAt, heightAt, addWalkSurface, addBoxCollider, labels, places, walkways, bigTrees, setZone: ortabahce.setZone, update: ortabahce.update };
 }

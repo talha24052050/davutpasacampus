@@ -2008,42 +2008,11 @@
       "not": "10 katlı yurt bloğu: delikli pencereli açık cephe, renkli uç duvarlarında dikey pencere şeridi, koyu zemin kat bandı, kat silmeleri, çatıda makine odaları."
     },
     "1389339349": {
-      "wc": "#e7e3da",
-      "rc": "#b8bec4",
-      "fs": 2,
-      "es": 0,
-      "ec": "#cdbfa6",
-      "fh": 3.6,
-      "par": 1.1,
-      "parc": "#cdbfa6",
-      "sb": [
-        {
-          "y": 0.2,
-          "h": 0.9,
-          "c": "#9c958a"
-        }
-      ],
-      "can": {
-        "side": 1,
-        "d": 4,
-        "y": 4,
-        "w": 0.35,
-        "c": "#e9e6df"
-      },
-      "sk": {
-        "n": 5,
-        "w": 2.6,
-        "dir": "v",
-        "fr": 0.6,
-        "c": "#86a9c0",
-        "h": 0.9
-      },
-      "mk": {
-        "n": 6,
-        "fr": 0.55
-      },
-      "kaynak": "Tahmini görünüm (OSM etiketleri + genel mimari); fotoğraf kaynağıyla doğrulanmadı, bkz. EKSIKLER.md",
-      "not": "Merkez Kütüphanesi: uzun cephelerde cam giydirme okuma salonları, taş kaplı sağır uç duvarlar, girişte saçak, çatıda ışıklık şeritleri."
+      "h": 13.0,
+      "wc": "#e5e7ea",
+      "rc": "#31363c",
+      "kaynak": "Google Maps (uydu, Ağustos 2025 Street View ve yer fotoğrafları: C BLOK / Yeni Kütüphane) — src/kutuphane-hamam.js ile baştan modellendi",
+      "not": "Merkez Kütüphanesi (C Blok): L-biçimli 2+1 kat kırık beyaz kompozit panel gövde, koyu antrasit dikey kenet metal beşik çatı ve çatı ışıklıkları, cam kalkan ucu, 1 katlı GB pavyonu + YTÜ amblemi, batık iç avlu, Y-direkler ve aşağı inen geniş merdivenler."
     }
   },
   "_aciklama_ayrinti": "fs/es: cephe tipi (0 delikli pencere, 1 bant pencere, 2 cam giydirme, 3 üstte pencere bandı, 4 penceresiz, 5 dikey şerit); ec: uç cephe rengi; fh/bay: kat yüksekliği, pencere aralığı; par: çatı korkuluğu; sb: yatay bantlar; col: sütun dizisi; can: saçak; sk: ışıklık şeritleri; pir: cam piramit (ya da piramit dizisi); kubbe: sekizgen kasnaklı kubbe; mk: çatı makineleri; kes: {kenar, oran, ...}: dikdörtgeni kenara paralel bölüp ek bina yapar; kn: [{a,b,tip duvar|cam,...}] a..b kenarları boyunca kavisli duvar ya da cam bant",
