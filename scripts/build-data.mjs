@@ -130,13 +130,15 @@ function joinRings(geoms) {
 const ROOF_SHAPES = /hipped|gabled|pyramidal|half-hipped|mansard|gambrel/;
 // Kaynaklı elle düzeltmeler (data/overrides.json): OSM id → özellikler
 const OVERRIDES = rd('../data/overrides.json').buildings;
+// Çakışan ya da kampüste bulunmayan OSM yapı kayıtları (18001 TM trafo, Tarihi Hamam'ı kesen 525244085, çakışan çatı 624678130)
+const SKIP_BUILDINGS = new Set([1159893747, 525244085, 624678130]);
 
 for (const e of elements) {
   const t = e.tags || {};
   if (e.type === 'node' && t.natural === 'tree') { const p = proj(e); if (inBox(p) && !inPoly(p[0], p[1], campus)) trees.push(p); continue; }
   const members = e.type === 'relation' ? (e.members || []).filter((m) => m.geometry) : [];
   const outers = e.type === 'relation' ? joinRings(members.filter((m) => m.role === 'outer').map((m) => m.geometry)) : e.geometry ? [ring(e.geometry)] : [];
-  if (!outers.length || e.id === CAMPUS_WAY) continue;
+  if (!outers.length || e.id === CAMPUS_WAY || SKIP_BUILDINGS.has(e.id)) continue;
   if (t.building) {
     const inners = e.type === 'relation' ? joinRings(members.filter((m) => m.role === 'inner').map((m) => m.geometry)) : [];
     for (const pts of outers) {
@@ -274,6 +276,8 @@ for (const r of vehicle) {
 for (let k = 0; k < H.length; k++) if (accW[k] > 0) H[k] += (accWH[k] / accW[k] - H[k]) * maxW[k];
 // Bina platformları yol kesişimlerinde bozulmasın: bina içlerini tekrar sabitle
 for (const b of buildings) platform(b.p, 0.01, b.b);
+
+// (Merkez Kütüphanesi ve Tarihi Hamam çukur avluları terrainMesh shader kesimi + walkSurface ile sağlanır)
 
 // ---------- Duvarlar: üst kotu iki yandaki zeminden ----------
 for (const w of walls) {

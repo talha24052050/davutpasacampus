@@ -23,6 +23,8 @@ import { createKimyaMetalurji } from './kimya-metalurji.js';
 import { createEgitimOtopark } from './egitim-otopark.js';
 import { createYurtCiti } from './yurt-cit.js';
 import { createRingTerminali } from './ring-terminali.js';
+import { createKutuphaneHamam } from './kutuphane-hamam.js';
+import { createYildizStore } from './yildiz-store.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -179,6 +181,7 @@ function modUygula(v) {
   if (!playing || v === player.v) return;
   if (v === 3) { const spot = otobusYeri(); if (!spot) { sysMsg('Yakında otobüse yer yok; daha açık bir yere git.'); return; } [player.x, player.z, player.rot] = spot; }
   player.inis = false;
+  clearInput();
   const was = player.v;
   if (was === 4) { // ringden in: kapı tarafına (sağa) in
     const rx = -Math.cos(player.rot), rz = Math.sin(player.rot);
@@ -210,6 +213,13 @@ const cam = { yaw: 0, pitch: 0.35, dist: 9, auto: true };
 const keys = new Set();
 let playing = false;
 const typing = () => document.activeElement && /INPUT|TEXTAREA/.test(document.activeElement.tagName);
+const JOY_KEY = { w: 'KeyW', a: 'KeyA', s: 'KeyS', d: 'KeyD', arrowup: 'ArrowUp', arrowdown: 'ArrowDown', arrowleft: 'ArrowLeft', arrowright: 'ArrowRight' };
+function clearInput() {
+  keys.clear();
+  fly.up = false;
+  fly.down = false;
+  stopJoy();
+}
 
 addEventListener('keydown', (e) => {
   if (typing()) {
@@ -221,7 +231,7 @@ addEventListener('keydown', (e) => {
     return;
   }
   if (!playing) return;
-  if ((e.ctrlKey && e.code !== 'ControlLeft') || e.metaKey || e.altKey) return;
+  if ((e.ctrlKey && e.code !== 'ControlLeft') || e.metaKey || e.altKey) { clearInput(); return; }
   if (tur.aktif) { e.preventDefault(); turBitir(); return; }
   if (e.code === 'KeyO' && !menu?.isOpen()) { e.preventDefault(); fotoModu(); return; }
   if (e.key === 'Escape' && document.body.classList.contains('foto')) { e.preventDefault(); fotoModu(false); return; }
@@ -230,20 +240,28 @@ addEventListener('keydown', (e) => {
     if (arkadas?.isOpen()) { e.preventDefault(); arkadas.close(); return; }
     if (cuzdan?.isOpen()) { e.preventDefault(); cuzdan.close(); return; }
     if (!$('places').hidden) { e.preventDefault(); togglePlaces(false); return; }
-    if (menu) { e.preventDefault(); menu.toggle(); return; } // açık panel yoksa Esc menüyü açar/kapatır
+    if (menu) { e.preventDefault(); clearInput(); menu.toggle(); return; } // açık panel yoksa Esc menüyü açar/kapatır
   }
-  if (e.key === 'Enter') { e.preventDefault(); openChat(true); $('chat-input').focus(); return; }
-  if (e.key === 'm' || e.key === 'M') { e.preventDefault(); toggleMap(); return; }
-  if (e.key === 'g' || e.key === 'G') { e.preventDefault(); togglePlaces(); return; }
-  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); arkadas?.toggle(); return; }
-  if ((e.key === 'k' || e.key === 'K') && !SOLO) { e.preventDefault(); cuzdan?.toggle(); return; }
+  if (e.key === 'Enter') { e.preventDefault(); clearInput(); openChat(true); $('chat-input').focus(); return; }
+  if (e.key === 'm' || e.key === 'M') { e.preventDefault(); clearInput(); toggleMap(); return; }
+  if (e.key === 'g' || e.key === 'G') { e.preventDefault(); clearInput(); togglePlaces(); return; }
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); clearInput(); arkadas?.toggle(); return; }
+  if ((e.key === 'k' || e.key === 'K') && !SOLO) { e.preventDefault(); clearInput(); cuzdan?.toggle(); return; }
   if (e.key === ' ') { e.preventDefault(); if (player.v === 0 && player.jy === 0 && !kutuphane.oturuyor()) player.vy = 5.2; }
   if (/^Digit[1-4]$/.test(e.code)) { setMode(+e.code[5] - 1); return; }
   if (e.code === 'KeyE') { promptAct?.(); return; }
   keys.add(e.code);
 });
-addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('blur', () => keys.clear());
+addEventListener('keyup', (e) => {
+  keys.delete(e.code);
+  const mapped = JOY_KEY[e.key?.toLowerCase()];
+  if (mapped) keys.delete(mapped);
+  if (e.key === 'Shift') { keys.delete('ShiftLeft'); keys.delete('ShiftRight'); }
+});
+addEventListener('blur', clearInput);
+document.addEventListener('visibilitychange', () => { if (document.hidden) clearInput(); });
+addEventListener('contextmenu', clearInput);
+document.addEventListener('focusin', () => { if (typing()) clearInput(); });
 
 // Fare/dokunmatik ile kamera
 const canvas = renderer.domElement;
@@ -264,7 +282,7 @@ canvas.addEventListener('pointermove', (e) => {
   p.x = e.clientX; p.y = e.clientY;
 });
 const endPtr = (e) => { pointers.delete(e.pointerId); pinch = 0; };
-canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr);
+canvas.addEventListener('pointerup', endPtr); canvas.addEventListener('pointercancel', endPtr); canvas.addEventListener('lostpointercapture', endPtr);
 canvas.addEventListener('wheel', (e) => { e.preventDefault(); cam.dist = THREE.MathUtils.clamp(cam.dist * Math.exp(e.deltaY * 0.001), 3, 400); }, { passive: false });
 
 // Dokunmatik joystick
@@ -273,7 +291,7 @@ const joyEl = $('joy'), knob = $('joy-knob');
 joyEl.addEventListener('pointerdown', (e) => { joy.id = e.pointerId; joyEl.setPointerCapture(e.pointerId); moveJoy(e); });
 joyEl.addEventListener('pointermove', (e) => { if (e.pointerId === joy.id) moveJoy(e); });
 const stopJoy = () => { joy.id = null; joy.x = joy.y = 0; knob.style.transform = ''; };
-joyEl.addEventListener('pointerup', stopJoy); joyEl.addEventListener('pointercancel', stopJoy);
+joyEl.addEventListener('pointerup', stopJoy); joyEl.addEventListener('pointercancel', stopJoy); joyEl.addEventListener('lostpointercapture', stopJoy);
 function moveJoy(e) {
   const r = joyEl.getBoundingClientRect(), R = r.width / 2;
   let dx = e.clientX - r.left - R, dy = e.clientY - r.top - R; const d = Math.hypot(dx, dy);
@@ -284,7 +302,7 @@ function moveJoy(e) {
 
 function inputAxes() {
   let fw = 0, rt = 0;
-  if (playing && !typing()) {
+  if (playing && !typing() && !menu?.isOpen()) {
     if (keys.has('KeyW') || keys.has('ArrowUp')) fw += 1;
     if (keys.has('KeyS') || keys.has('ArrowDown')) fw -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) rt += 1;
@@ -655,6 +673,7 @@ $('chat-form').addEventListener('submit', (e) => {
 // ---------- Ağaç süsleme ----------
 // Paneli açınca karakteri ağaca döndür, kamerayı ağacı gösterecek şekilde arkaya al
 function openDecor(i) {
+  clearInput();
   const t = world.bigTrees[i]; decor.open(i);
   if (player.v === 0) player.rot = Math.atan2(t.x - player.x, t.z - player.z);
   cam.auto = false; cam.yaw = Math.atan2(player.x - t.x, player.z - t.z); cam.pitch = Math.max(cam.pitch, 0.3); cam.dist = Math.max(cam.dist, 12);
@@ -683,6 +702,8 @@ createKimyaMetalurji({ scene, world, data });
 createEgitimOtopark({ scene, world, data });
 createYurtCiti({ scene, world, data });
 createRingTerminali({ scene, world, data });
+createKutuphaneHamam({ scene, world, data });
+createYildizStore({ scene, world, data });
 initLabels(); // tüm modüller (ring, kütüphane, sahne, yemekhane, A Kapısı) etiketlerini ekledikten sonra oluştur
 if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { tur, top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
 $('chat-toggle').addEventListener('click', () => { openChat($('chat').dataset.open !== 'true'); canvas.focus(); });
@@ -836,7 +857,7 @@ function drawMap() {
   c.fillStyle = '#fff'; c.font = 'italic 900 11px "Arial Black", Impact, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('K', nx, ny + 0.5);
   c.restore();
 }
-function toggleMap() { $('map-panel').hidden = !$('map-panel').hidden; $('map-btn').setAttribute('aria-pressed', !$('map-panel').hidden); canvas.focus(); }
+function toggleMap() { $('map-panel').hidden = !$('map-panel').hidden; if (!$('map-panel').hidden) clearInput(); $('map-btn').setAttribute('aria-pressed', !$('map-panel').hidden); canvas.focus(); }
 $('map-btn').addEventListener('click', toggleMap);
 // Radara tıkla → oraya ışınlan (dönüşü ve mobil ölçeğini geri al); tekerlek → yakınlaş/uzaklaş
 map.addEventListener('click', (e) => {
@@ -850,6 +871,7 @@ map.addEventListener('wheel', (e) => { e.preventDefault(); radarRange = THREE.Ma
 
 // ---------- Gezi (ışınlanma) menüsü ----------
 function teleport(x, z, yaw = null) {
+  clearInput();
   if (player.v >= 3) setMode(0);
   for (let rad = 0; rad < 120; rad += 3) {
     for (let a = 0; a < 16; a++) {
@@ -872,7 +894,7 @@ for (const p of world.places) {
   b.textContent = p.name; b.onclick = () => { teleport(p.x, p.z, p.yaw ?? null); togglePlaces(false); };
   li.appendChild(b); placesList.appendChild(li);
 }
-function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; if (!el.hidden) { arkadas?.close(); cuzdan?.close(); } else canvas.focus(); }
+function togglePlaces(force) { const el = $('places'); el.hidden = force === undefined ? !el.hidden : !force; if (!el.hidden) { clearInput(); arkadas?.close(); cuzdan?.close(); } else canvas.focus(); }
 $('places-btn').addEventListener('click', () => togglePlaces());
 $('places-close').addEventListener('click', () => togglePlaces(false));
 
