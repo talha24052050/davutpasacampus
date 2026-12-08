@@ -25,6 +25,8 @@ import { createYurtCiti } from './yurt-cit.js';
 import { createRingTerminali } from './ring-terminali.js';
 import { createKutuphaneHamam } from './kutuphane-hamam.js';
 import { createYildizStore } from './yildiz-store.js';
+import { createKislaMescidi } from './kisla-mescidi.js';
+import { createYtuCamisi } from './ytu-camisi.js';
 import { makeScooter, makeCarpet, makeBus, BUS_SEATS, DRIVER_SEAT } from './vehicles.js';
 import { FAKULTELER, FAKULTE_MAP, VARSAYILAN_FAKULTE, fakulteTemizle, hakimiyetHesapla, hakimiyetMesaji } from './fakulte-ortak.js';
 
@@ -704,6 +706,8 @@ createYurtCiti({ scene, world, data });
 createRingTerminali({ scene, world, data });
 createKutuphaneHamam({ scene, world, data });
 createYildizStore({ scene, world, data });
+createKislaMescidi({ scene, world, data });
+createYtuCamisi({ scene, world, data });
 initLabels(); // tüm modüller (ring, kütüphane, sahne, yemekhane, A Kapısı) etiketlerini ekledikten sonra oluştur
 if (new URLSearchParams(location.search).has('test')) Object.assign(window.__oyun, { tur, top, yildiz, emote, sahne, world, me, meEnt, cam, renderer, scene });
 $('chat-toggle').addEventListener('click', () => { openChat($('chat').dataset.open !== 'true'); canvas.focus(); });

@@ -434,7 +434,7 @@ export async function buildWorld(scene, data, renderer) {
       colliders.push({ p: b.p, ho: b.ho, top: b.b + 12.6, x0: Math.min(...xs), x1: Math.max(...xs), z0: Math.min(...zs), z1: Math.max(...zs) });
       return;
     }
-    if (b.id === 1389339349 || b.id === 524505348) return; // Merkez Kütüphanesi (kutuphane-hamam.js) & Yıldız Store (yildiz-store.js) özel modellenir
+    if (b.id === 1389339349 || b.id === 524505348 || b.id === 525244829 || b.id === 524030546 || b.id === 524032888 || b.id === 524030547 || b.id === 524026680 || b.id === 524027560) return; // Merkez Kütüphanesi, Yıldız Store, Kışla Mescidi & YTÜ Camisi özel modellenir
     let g;
     try { g = new THREE.ExtrudeGeometry(shapeOf(b.p, b.ho), { depth: b.h + 2, bevelEnabled: false, curveSegments: 1 }).rotateX(-Math.PI / 2); } catch { return; }
     g.translate(0, b.b - 2, 0);

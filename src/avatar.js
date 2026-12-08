@@ -51,7 +51,7 @@ const mat = (c) => { if (!matCache.has(c)) matCache.set(c, new THREE.MeshLambert
 const POSES = {
   stand: { y: 0, leg: 0, arm: 0, spread: 0 },
   ride: { y: 0.2, leg: 0, arm: -0.75, spread: 0 },
-  sit: { y: -0.72, leg: -1.45, arm: -0.25, spread: 0.35 },
+  sit: { y: -0.52, leg: -1.56, arm: -0.32, spread: 0.42 },
   seat: { y: 0.16, leg: -1.2, arm: -0.15, spread: 0.05 }, // otobüs koltuğu (oturak 0.98 m)
   drive: { y: 0.16, leg: -1.2, arm: -1.0, spread: 0.05 }, // şoför: eller direksiyonda
 };
