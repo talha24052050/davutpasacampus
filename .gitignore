@@ -5,3 +5,5 @@ public/bundle.js
 .DS_Store
 kayit/
 public/bundle.js.map
+kayit/yonetim.json
+kayit/yonetim-cikti.json

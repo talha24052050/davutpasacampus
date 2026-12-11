@@ -3,7 +3,7 @@
 // Çalıştır: npm run build && npm start   (PORT ortam değişkeni, varsayılan 8080)
 import http from 'node:http';
 import { readFile, writeFile, mkdir, rename, stat } from 'node:fs/promises';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, unlinkSync } from 'node:fs';
 import { createHmac, randomBytes } from 'node:crypto';
 import { gzip } from 'node:zlib';
 import { promisify } from 'node:util';
@@ -695,3 +695,20 @@ setInterval(() => {
 // Kapanırken (Ctrl+C, servis durdurma) bekleyen hesap/bakiye değişikliklerini diske yaz
 for (const sinyal of ['SIGINT', 'SIGTERM']) process.on(sinyal, () => { hesaplar.hemenKaydet(); process.exit(0); });
 server.listen(PORT, () => console.log(`YTÜ kampüsü: http://localhost:${PORT}`));
+
+// Yönetici komutları: yalnızca sunucunun bilgisayarından, KAYIT_DIR/yonetim.json dosyası yazılarak (ağdan erişilemez).
+// {"liste": true} → yonetim-cikti.json'a çevrimiçi oyuncular ve konumları; {"isinla": {"hesap"|"ad", "x", "z", "text"}} → oyuncuyu ışınla
+const YONETIM = path.join(KAYIT_DIR, 'yonetim.json'), YONETIM_CIKTI = path.join(KAYIT_DIR, 'yonetim-cikti.json');
+setInterval(() => {
+  let k; try { k = JSON.parse(readFileSync(YONETIM, 'utf8')); } catch { return; }
+  try { unlinkSync(YONETIM); } catch { /* yoksay */ }
+  const sonuc = { t: Date.now(), isinlanan: [] };
+  const i = k && k.isinla;
+  if (i && Number.isFinite(i.x) && Number.isFinite(i.z)) {
+    for (const p of players.values()) if ((i.hesap && p.hesap === i.hesap) || (i.ad && p.name === i.ad)) {
+      sendTo(p, { t: 'isinla', x: i.x, z: i.z, text: typeof i.text === 'string' ? i.text.slice(0, 120) : '' }); sonuc.isinlanan.push(p.name);
+    }
+  }
+  sonuc.liste = [...players.values()].map((p) => ({ ad: p.name, hesap: p.hesap, x: Math.round(p.x), z: Math.round(p.z), v: p.v }));
+  try { writeFileSync(YONETIM_CIKTI, JSON.stringify(sonuc, null, 1), { mode: 0o600 }); } catch (e) { console.warn('Yönetim çıktısı yazılamadı:', e.message); }
+}, 1000);

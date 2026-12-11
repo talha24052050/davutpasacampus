@@ -588,6 +588,7 @@ const net = new Net({
       if (m.v && m.v === aracBekle) { aracBekle = 0; if (m.v === 4) player.bus = aracSofor; modUygula(m.v); }
       if (m.text) sysMsg(m.text);
     } else if (m.t === 'arac_red') { if (m.v === aracBekle) aracBekle = 0; sysMsg(`💸 ${m.text} Cüzdanına bak (K).`); }
+    else if (m.t === 'isinla') { if (Number.isFinite(m.x) && Number.isFinite(m.z)) { if (player.v === 1 || player.v === 2) aractanIn(); teleport(m.x, m.z); } if (m.text) sysMsg(m.text); }
     else if (m.t === 'arac_bitti') { if (!aracBekle) aractanIn(); if (m.text) sysMsg(m.text); }
     else if (m.t === 'kk_uyari') sysMsg(`💸 Bakiyen bitti! ${m.sn} sn içinde para kazanmazsan ${ARAC[m.v]?.ad || 'araç'} ${m.v === 2 ? 'yavaşça yere iner' : 'durur'}.`);
     else if (m.t === 'harca_tamam') harcaTamam(m);

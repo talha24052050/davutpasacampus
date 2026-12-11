@@ -143,6 +143,13 @@ Windows PowerShell örneği:
 $env:SMTP_URL="smtps://adres%40gmail.com:uygulama-sifresi@smtp.gmail.com:465"; $env:MAIL_FROM="YTÜ Kampüs <adres@gmail.com>"; npm start
 ```
 
+### Yönetici komutları
+
+Sunucunun çalıştığı bilgisayardan `kayit/yonetim.json` dosyası yazılarak kullanılır (ağdan erişilemez); sunucu saniyede bir okur, siler ve sonucu `kayit/yonetim-cikti.json`'a yazar:
+
+- `{"liste": true}`: çevrimiçi oyuncular, hesapları ve konumları
+- `{"isinla": {"hesap": "kullanici", "x": -206, "z": -131, "text": "Büyük Ev'e ışınlandın"}}`: oyuncuyu bir noktaya ışınlar (`hesap` yerine görünen ad için `ad`)
+
 ### Kalıcı veriler
 Sunucu yalnızca `kayit/` klasörüne yazar (git'e girmez). Sunucuyu taşırken bu klasörü de taşı ve yedekle:
 - `hesaplar.json`: hesaplar ve KK bakiyeleri (aldığın ürünler, keşfettiğin binalar)
