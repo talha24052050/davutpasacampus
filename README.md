@@ -148,6 +148,7 @@ $env:SMTP_URL="smtps://adres%40gmail.com:uygulama-sifresi@smtp.gmail.com:465"; $
 Sunucunun çalıştığı bilgisayardan `kayit/yonetim.json` dosyası yazılarak kullanılır (ağdan erişilemez); sunucu saniyede bir okur, siler ve sonucu `kayit/yonetim-cikti.json`'a yazar:
 
 - `{"liste": true}`: çevrimiçi oyuncular, hesapları ve konumları
+- `{"duyuru": "Yayına katılın!"}`: herkesin sohbet kutusuna 📢 duyuru
 - `{"isinla": {"hesap": "kullanici", "x": -206, "z": -131, "text": "Büyük Ev'e ışınlandın"}}`: oyuncuyu bir noktaya ışınlar (`hesap` yerine görünen ad için `ad`)
 
 ### Kalıcı veriler

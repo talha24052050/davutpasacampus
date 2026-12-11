@@ -697,7 +697,7 @@ for (const sinyal of ['SIGINT', 'SIGTERM']) process.on(sinyal, () => { hesaplar.
 server.listen(PORT, () => console.log(`YTÜ kampüsü: http://localhost:${PORT}`));
 
 // Yönetici komutları: yalnızca sunucunun bilgisayarından, KAYIT_DIR/yonetim.json dosyası yazılarak (ağdan erişilemez).
-// {"liste": true} → yonetim-cikti.json'a çevrimiçi oyuncular ve konumları; {"isinla": {"hesap"|"ad", "x", "z", "text"}} → oyuncuyu ışınla
+// {"liste": true} → yonetim-cikti.json'a çevrimiçi oyuncular ve konumları; {"duyuru": "metin"} → herkese duyuru; {"isinla": {"hesap"|"ad", "x", "z", "text"}} → oyuncuyu ışınla
 const YONETIM = path.join(KAYIT_DIR, 'yonetim.json'), YONETIM_CIKTI = path.join(KAYIT_DIR, 'yonetim-cikti.json');
 setInterval(() => {
   let k; try { k = JSON.parse(readFileSync(YONETIM, 'utf8')); } catch { return; }
@@ -709,6 +709,7 @@ setInterval(() => {
       sendTo(p, { t: 'isinla', x: i.x, z: i.z, text: typeof i.text === 'string' ? i.text.slice(0, 120) : '' }); sonuc.isinlanan.push(p.name);
     }
   }
+  if (k && typeof k.duyuru === 'string' && k.duyuru.trim()) { broadcast({ t: 'sys', text: '📢 ' + k.duyuru.trim().slice(0, 200) }); sonuc.duyuru = players.size; }
   sonuc.liste = [...players.values()].map((p) => ({ ad: p.name, hesap: p.hesap, x: Math.round(p.x), z: Math.round(p.z), v: p.v }));
   try { writeFileSync(YONETIM_CIKTI, JSON.stringify(sonuc, null, 1), { mode: 0o600 }); } catch (e) { console.warn('Yönetim çıktısı yazılamadı:', e.message); }
 }, 1000);
